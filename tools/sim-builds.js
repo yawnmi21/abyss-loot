@@ -6,27 +6,7 @@ const load = require('./load-game');
 const [F = 51, MIN = 10, IL = 60] = process.argv.slice(2).map(Number);
 const G = load();
 const S = G.S;
-let id = 100000;
-
-// 造一件裝備：s=部位類型、b=底材索引、ks=詞綴鍵（前 3 前綴、後 3 後綴）、set=套裝代號
-const it = (s, b, ks, set) => ({
-  id: id++, s, b, il: IL, r: set ? 4 : 2, m: 1, set,
-  a: ks.map((k) => { const a = G.AFK[k]; return { k, v: a[5] ? 2 : Math.round(a[2](G.LV(k, IL)) * 0.95), t: 2 }; }),
-  imp: G.mkImp(s, b, IL),
-});
-const DEFA = ['life', 'arm', 'dred', 'rf', 'rc', 'rl'];
-const DEFE = ['life', 'eva', 'es', 'rf', 'rc', 'rl'];
-const base = () => ({ hm: it('hm', 0, DEFA), ch: it('ch', 0, DEFA), bt: it('bt', 1, ['life', 'eva', 'dred', 'rf', 'rc', 'ms']), bl: it('bl', 3, ['life', 'arm', 'dred', 'lifep', 'rc', 'rl']) });
-
-const BUILDS = {
-  '均衡基準（單手劍＋盾）': () => ({ ...base(), wp: it('wp', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cm']), oh: it('oh', 0, DEFA), gl: it('gl', 0, ['flat', 'life', 'arm', 'as', 'cc', 'rf']), am: it('am', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cm']), r1: it('rg', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cm']), r2: it('rg', 0, ['flat', 'inc', 'life', 'as', 'rf', 'rl']) }),
-  '暴擊匕首（處刑人）': () => ({ ...base(), wp: it('wp', 2, ['flat', 'inc', 'life', 'as', 'cc', 'cm'], 'E'), oh: it('oh', 1, DEFE), gl: it('gl', 1, ['flat', 'life', 'eva', 'as', 'cc', 'cm'], 'E'), am: it('am', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cm'], 'E'), r1: it('rg', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cm']), r2: it('rg', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cm']) }),
-  '法杖範圍連鎖': () => ({ ...base(), wp: it('wp', 3, ['flat', 'inc', 'life', 'area', 'chain', 'as']), gl: it('gl', 0, ['flat', 'life', 'arm', 'area', 'chain', 'as']), am: it('am', 0, ['flat', 'inc', 'life', 'area', 'chain', 'cc']), r1: it('rg', 0, ['flat', 'inc', 'life', 'area', 'chain', 'as']), r2: it('rg', 0, ['flat', 'inc', 'life', 'area', 'chain', 'rf']) }),
-  '技能觸發（秘術師）': () => ({ ...base(), wp: it('wp', 0, ['flat', 'inc', 'skd', 'as', 'cc', 'cm']), oh: it('oh', 2, ['skd', 'nova', 'orb', 'rf', 'rc', 'rl'], 'F'), bl: it('bl', 2, ['skd', 'dash', 'life', 'rf', 'rc', 'rl'], 'F'), hm: it('hm', 2, ['skd', 'orb', 'life', 'rf', 'rc', 'rl'], 'F'), gl: it('gl', 0, ['flat', 'skd', 'dash', 'as', 'cc', 'area']), am: it('am', 0, ['skd', 'nova', 'orb', 'area', 'cc', 'cm']), r1: it('rg', 0, ['skd', 'orb', 'flat', 'as', 'area', 'cc']), r2: it('rg', 0, ['skd', 'dash', 'nova', 'as', 'area', 'rf']) }),
-  '燃燒點燃': () => ({ ...base(), wp: it('wp', 0, ['flat', 'inc', 'burn', 'as', 'area', 'chain']), oh: it('oh', 2, ['skd', 'burn', 'es', 'rf', 'rc', 'rl']), gl: it('gl', 0, ['flat', 'burn', 'skd', 'as', 'area', 'chain']), am: it('am', 0, ['burn', 'skd', 'inc', 'as', 'area', 'chain']), r1: it('rg', 0, ['burn', 'skd', 'flat', 'as', 'area', 'chain']), r2: it('rg', 0, ['burn', 'skd', 'flat', 'as', 'area', 'rf']) }),
-  '荊棘坦克（鐵壁守望）': () => ({ ...base(), wp: it('wp', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cm']), oh: it('oh', 0, DEFA, 'B'), hm: it('hm', 0, DEFA, 'B'), ch: it('ch', 0, DEFA, 'B'), gl: it('gl', 0, ['life', 'arm', 'dred', 'as', 'rf', 'rc']), am: it('am', 2, ['life', 'arm', 'dred', 'lifep', 'rf', 'rl']), r1: it('rg', 0, ['life', 'flat', 'dred', 'lifep', 'rf', 'rc']), r2: it('rg', 0, ['life', 'flat', 'dred', 'lifep', 'rc', 'rl']) }),
-  '擊退控場（戰斧）': () => ({ ...base(), wp: it('wp', 1, ['flat', 'inc', 'life', 'kb', 'chill', 'as']), oh: it('oh', 0, DEFA), gl: it('gl', 0, ['flat', 'life', 'arm', 'kb', 'chill', 'area']), am: it('am', 0, ['nova', 'inc', 'life', 'kb', 'chill', 'area']), r1: it('rg', 0, ['flat', 'inc', 'life', 'kb', 'chill', 'as']), r2: it('rg', 0, ['flat', 'inc', 'nova', 'kb', 'chill', 'rf']) }),
-};
+const BUILDS = require('./builds')(G, IL);
 
 console.log(`第 ${F} 層${F % 10 === 0 ? '（守衛層：測的是打王速度）' : ''} · 每流派 ${MIN} 分鐘 · 物品等級 ${IL} 全 T2`);
 for (const [name, mkEq] of Object.entries(BUILDS)) {

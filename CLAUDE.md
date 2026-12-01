@@ -1,6 +1,6 @@
 # 深淵刷寶（abyss-loot）
 
-PoE／暗黑風格的刷寶 × 無限增量掛機遊戲。單一 `index.html`，無建置步驟、無外部相依（字體用系統字體）。後續新增依 `ROADMAP.md` 的順序，每一項都照 `SOP.md` 的 7 步流程（設計先經使用者確認 → 實作規範 → 數值驗證 → 測試清單 → 文件與發布 → 回報）。
+PoE／暗黑風格的刷寶 × 無限增量掛機遊戲。單一 `index.html`，無建置步驟、無外部相依（字體用系統字體）。**功能已凍結**：只做 `ROADMAP.md` 已列出的項目（依序）。新增英雄、傳奇、套裝、底材、詞綴、怪物等內容照 `SOP.md`（每種內容的資料表位置、要接的地方、強度目標、發布檢查表）；設計卡要先經使用者確認。
 已發布為 claude.ai artifact：https://claude.ai/artifact/1fG9DMR8foRxYXYQaTHSLn
 
 ## 給 Claude 的工作規則
@@ -41,6 +41,7 @@ node tools/sim-progress.js 240              # 4 小時成長曲線（會換裝�
 node tools/sim-progress.js 300 --no-rebirth # 不轉生，看撞牆位置
 node tools/sim-builds.js 50 10 60           # 流派比較：第 50 層、10 分鐘、物品等級 60
 python tools/screenshot.py 15               # 手機尺寸截圖到 shots/
+node tools/sim-effect.js legend ign3 燃燒     # 新內容有／無對照（legend／hero／set），流派範本在 tools/builds.js
 ```
 
 模擬有隨機性，結論要看 2～3 次的趨勢。死亡數請看 `S.dc`（舊版曾用日誌計數，日誌只留 60 行會嚴重低估）。
