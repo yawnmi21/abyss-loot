@@ -177,7 +177,7 @@ const NA=1.4,CR=1.03,EZ=f=>Math.min(1,.45+.055*f),monAtk=f=>4*1.12**(f-1)*NA*CR*
 const KEY='abyss-loot-v1';
 
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-let sub={char:'eq',abyss:'key',more:'codex'},armReb=false,aeT=0,OFF=null,tab='char',sel=null,armReset=false,armImp=false,nC=0,corMsg='',emb=0,EM=[],FZ=[],metT=0,TUR=[],TU={},zT=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0;
+let sub={char:'eq',abyss:'key',more:'codex'},armReb=false,aeT=0,OFF=null,tab='char',sel=null,armReset=false,armImp=false,nC=0,hz=false,corMsg='',emb=0,EM=[],FZ=[],metT=0,TUR=[],TU={},zT=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0;
 const roll=(a,il,m)=>{const av=TB.filter(t=>il>=t[0]);let u=R()*av.reduce((s,t)=>s+t[3],0),i=0;for(;i<av.length-1;i++){u-=av[i][3];if(u<=0)break}
   const L=LV(a[0],il);return{k:a[0],v:a[5]?a[2](il):Math.max(1,Math.round(a[2](L)*(av[i][1]+R()*(av[i][2]-av[i][1]))*m)),t:5-i}};
 function reval(x,it){const a=AFK[x.k];if(!x.t||a[5])return;const b=TB[5-x.t];x.v=Math.max(1,Math.round(a[2](LV(x.k,it.il))*(b[1]+R()*(b[2]-b[1]))*(it.m||1)))}
@@ -234,7 +234,7 @@ function bestRaw(it){let o=null;for(const l of locsOf(it.s)){const e={...S.eq,[l
   if(it.s==='wp'&&!TH(it)&&TH(S.eq.wp)){let bv=LG(stats(e));for(const x of S.inv)if(x.s==='oh'){const v=LG(stats({...e,oh:x}));if(v>bv){bv=v;pair=x}}if(pair)e.oh=pair}
   const s=stats(e),rel=LG(s)-LG(ST);if(!o||rel>o.rel)o={loc:l,rel,pair,dA:s.A-ST.A,dD:s.D-ST.D,pA:s.A/ST.A-1,pD:s.D/ST.D-1}}return o}
 function own(loc){const s=stats({...S.eq,[loc]:null});return{A:ST.A-s.A,D:ST.D-s.D}}
-const boss=()=>S.run?S.run.ph===1:S.f%10===0,kpf=()=>S.run?(S.run.ph?1:KNEED):boss()?1:8,MAXN=()=>(S.f<4?2:3)+Math.floor(S.f/15);
+const boss=()=>S.run?S.run.ph===1:S.f%10===0,kpf=()=>S.run?(S.run.ph?1:KNEED):boss()?1:hz?HZN:8,SPI=()=>hz?.15:Math.max(.3,.6-.004*S.f),HZN=24,MAXN=()=>(S.f<4?2:3)+Math.floor(S.f/15);
 const theme=()=>THEME[Math.floor((S.f-1)/5)%THEME.length],bk=()=>BOSSK[Math.floor(S.f/10)%BOSSK.length];
 const mname=()=>boss()?`守衛・${theme()}之主（${bk()[0]}）`:theme();
 function log(t,c){S.log.unshift([t,c||'']);S.log.length=Math.min(S.log.length,60);if(tab==='more'&&sub.more==='log')dirty=true}
@@ -242,26 +242,26 @@ const iname=it=>(it.n?it.n+' ':'')+bname(it)+(it.en?' +'+it.en:''),EN_=it=>it.en
 function give(it){if(S.salv[it.r]||(it.r<3&&S.min>0&&score(it)<S.min)){S.sh+=SH[it.r];forge(it,SH[it.r]);return}
   if(S.inv.length>=CAP()){S.sh+=SH[it.r];log(`背包已滿，自動分解 ${iname(it)}`,'dim');return}
   it.nw=1;if(OFF&&(!OFF.bi||score(it)>score(OFF.bi)))OFF.bi=it;S.inv.push(it);if(it.r>=1)log(`掉落：<span class="r${it.r}" style="color:var(--rc)">${iname(it)}</span> <span class="dim">iLv${it.il}</span>`);dirty=true}
-function kill(e){S.kc=(S.kc||0)+(e.mini?0:1);if(e.mini){S.xp+=1;return}const f=S.f,b=e.b,el=e.el,xm=b?5:el?3:1;S.xp+=Math.ceil(3*1.13**f*xm*(1+.2*TL('xp')));
+function kill(e){S.kc=(S.kc||0)+(e.mini?0:1);if(e.mini){S.xp+=1;return}const f=S.f,b=e.b,el=e.el,xm=(b?5:el?3:1)*(hz?.5:1);S.xp+=Math.ceil(3*1.13**f*xm*(1+.2*TL('xp')));
   while(S.xp>=Math.floor(15*1.22**S.lv)){S.xp-=Math.floor(15*1.22**S.lv);S.lv++;recalc();S.hp=ST.mhp;dirty=true;log(`升級！等級 ${S.lv}`,'grn')}
-  const il=f+(b?2:el?1:0),mf=ST.mf+(el?50:0)+(S.run?S.run.r:0),dr=ST.drop*(S.run?1+S.run.q/100:1);
+  const il=f+(b?2:el?1:0),mf=ST.mf+(el?50:0)+(S.run?S.run.r:0),dr=ST.drop*(S.run?1+S.run.q/100:1)*(hz?.5:1);
   if(R()<.006*(1+mf/100)*(b?4:el?3:1)*dr)give(mkSet(il));else if(b||el||R()<.3*dr)give(mk(il,rollR(mf,b?2:el?1:0)));
   if(b&&!S.run&&R()<.6)addKey(f,ri(1,2));
   for(const c of CUR)if(R()<c[3]*(b?5:el?3:1)*(1+f/80)*(ST.drop>1?1.5:1)){S.c[c[0]]++;log(`獲得 ${c[1]}`,'dim');dirty=true}
   if(el)log(`擊殺精英 ${MT[e.ty].n}`,'dim');
   S.k++;if(S.run&&S.k>=kpf()){if(S.run.ph)runEnd(true);else{S.run.ph=1;S.k=0;clearField();log('鑰石層：守衛現身！','grn')}return}
-  if(S.k>=kpf()){if(b)log(`擊敗第 ${f} 層守衛！`,'grn');if((S.auto&&S.hold<=0)||b)nextFloor();else S.k=kpf()}}
-function nextFloor(){S.f++;S.k=0;if(S.f>S.mx){S.mx=S.f;if(S.mx===20&&!S.hero)log('英雄已解鎖！到「英雄」分頁選擇。','grn');S.best=Math.max(S.best,S.mx);recalc();dirty=true}clearField()}
+  if(S.k>=kpf()){if(b)log(`擊敗第 ${f} 層守衛！`,'grn');if(hz){hz=false;const c=pick(CUR.slice(0,5)),n=ri(1,3),g=Math.round(20*(1+f/10));S.c[c[0]]+=n;S.sh+=g;log(`擊退怪群！獲得 ${c[1]} ×${n}、碎片 +${g}`,'grn');dirty=true}if((S.auto&&S.hold<=0)||b)nextFloor();else S.k=kpf()}}
+function nextFloor(){S.f++;S.k=0;if(S.f>S.mx){S.mx=S.f;if(S.mx===20&&!S.hero)log('英雄已解鎖！到「英雄」分頁選擇。','grn');S.best=Math.max(S.best,S.mx);recalc();dirty=true}clearField();if(S.f>=10&&!boss()&&R()<.12){hz=true;log(`第 ${S.f} 層：怪群來襲！`,'dim')}}
 
 const now=()=>performance.now(),D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function edge(){const sd=ri(0,3);return[sd<2?R()*FW:sd===2?-12:FW+12,sd>=2?R()*FH:sd===0?-12:FH+12]}
 function spawnE(ty,x,y,mini){const f=S.f,b=ty==='B',T=b?MT.n:MT[ty],el=!b&&!mini&&R()<.07*(S.run&&S.run.m.elite?3:1);if(x==null)[x,y]=edge();
   let hp=monHp(f)*T.hp*(b?5:1)*(el?3:1)*(mini?.3:1),atk=b?monAtk(f)/NA*1.3:monAtk(f)*T.atk*(el?1.4:1);
-  if(S.run){if(S.run.m.hp)hp*=1.4;if(S.run.m.atk)atk*=1.3}
+  if(S.run){if(S.run.m.hp)hp*=1.4;if(S.run.m.atk)atk*=1.3}if(hz&&!b&&!mini){hp*=.4;atk*=.8}
   let mx={...(T.mx||{ph:1})};if(el){const k=pick(['fi','co','li']);for(const q in mx)mx[q]*=.7;mx[k]=(mx[k]||0)+.3}
   EN.push({mx,ty:b?'B':ty,x,y,hp,max:hp,atk,aps:.9,at:0,ab:0,spd:(b?24:30+R()*12)*T.spd*(S.run&&S.run.m.spd?1.3:1),r:(b?17:T.r)+(el?3:0),b,el,mini,bt:0,bd:0,sl:0,sp:0,fz:0,ot:0})}
 function pickType(){const p=Object.keys(MT).filter(k=>S.f>=MT[k].f);let u=R()*p.reduce((s,k)=>s+MT[k].w,0);for(const k of p){u-=MT[k].w;if(u<=0)return k}return'n'}
-const clearField=()=>{EN=[];PR=[];DZ=[];spT=0;EM=[];FZ=[]};
+const clearField=()=>{EN=[];PR=[];DZ=[];spT=0;EM=[];FZ=[];hz=false};
 function fx(o){if(OFF)return;o.t0=now();FX.push(o);if(FX.length>140)FX.shift()}
 const DNC={met:'#ffb347',tur:'#c8d0d8',hit:'#fff1dc',nova:'#9fd3ff',dash:'#ffb35c',orb:'#ff8a3c',burn:'#ff7a3a',thorn:'#d08bff'};let dnN=0;
 function dn(x,y,v,src,cr){if(OFF||S.dn===false||v<.5)return;if(FX.length>110&&!cr)return;fx({k:'dn',x:x+(R()*12-6),y,s:fmt(v)+(cr?'!':''),c:cr?'#ffd23a':DNC[src]||'#fff',sz:cr?19:src==='burn'?11:src==='hit'?14:13,d:cr?900:700})}
@@ -298,7 +298,7 @@ function tick(dt){if(dead>0){dead-=dt;if(dead<=0){S.hp=ST.mhp;S.es=ST.es;clearFi
   if(S.hold>0)S.hold-=dt;if(S.ae&&(aeT+=dt)>=10){aeT=0;const n=S.inv.length;equipAll();if(S.inv.length!==n||1)dirty=true}
   if(!S.run&&S.auto&&S.hold<=0&&!boss()&&S.k>=kpf()&&!EN.length)nextFloor();
   const live=EN.filter(e=>!e.mini).length,need=(S.run||(S.auto&&S.hold<=0)||boss())?kpf()-S.k:99;spT+=dt;
-  if(live<Math.min(boss()?1:MAXN(),need)&&spT>=.6){spT=0;spawnE(boss()?'B':pickType())}
+  const cap=Math.min(boss()?1:hz?14:MAXN(),need);if(live<cap&&spT>=SPI()){spT=0;if(boss())spawnE('B');else{const[x,y]=edge(),n=Math.min(cap-live,1+Math.floor(S.f/25));for(let i=0;i<n;i++)spawnE(pickType(),x+R()*24-12,y+R()*24-12)}}// 深層成群出現，範圍流派才有發揮空間
   const dz=DZ.find(z=>D(H,z)<z.r+H.r+4),tg=nearest(H),reach=H.r+14*(1+ST.area/100),hs=70*(1+ST.ms/100)*dt;
   if(dz){const d=D(H,dz)||1;H.x+=(H.x-dz.x)/d*hs*1.3;H.y+=(H.y-dz.y)/d*hs*1.3}
   else if(tg)stepTo(H,tg,hs,reach+tg.r-2);else stepTo(H,{x:FW/2,y:FH/2},40*dt,0);
@@ -367,7 +367,7 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight,dp=window.devicePixelRa
     else{c.font='bold 13px -apple-system,"PingFang TC",sans-serif';c.textAlign='center';c.fillText(f.s,f.x,f.y-(1-a)*16)}}
   c.globalAlpha=1;if(dead>0){c.fillStyle='#000a';c.fillRect(0,0,w,h);c.fillStyle='#ff6b6b';c.font='bold 18px -apple-system,"PingFang TC",sans-serif';c.textAlign='center';c.fillText('復活中…',w/2,h/2)}}
 
-function top(){$('fl').firstChild.textContent=S.run?`鑰石 ${S.f} 層`:`第 ${S.f} 層`;$('kl').textContent=dead>0?'復活中…':S.run?(S.run.t!=null?`剩餘 ${Math.ceil(S.run.t)} 秒 · `:'')+S.run.mods.map(k=>KM[k][0]).join('・'):S.hold>0&&S.auto?`整備中 ${Math.ceil(S.hold)} 秒`:S.f<S.mx?'最深 '+S.mx:'';if(S.hero==='ash'&&dead<=0){const m=EMAX(),k=$('kl').textContent;$('kl').textContent=(k?k+' · ':'')+(HB(3)==='b'?`餘燼護體 ${Math.min(10,emb)}`:emb>=m?(HB(3)==='a'?`天火 ${emb}（+${(emb-m)*15}%）點擊施放`:'隕石就緒：點擊戰場'):`餘燼 ${emb}/${m}`)}
+function top(){$('fl').firstChild.textContent=S.run?`鑰石 ${S.f} 層`:`第 ${S.f} 層`;$('kl').textContent=dead>0?'復活中…':S.run?(S.run.t!=null?`剩餘 ${Math.ceil(S.run.t)} 秒 · `:'')+S.run.mods.map(k=>KM[k][0]).join('・'):hz?'怪群來襲':S.hold>0&&S.auto?`整備中 ${Math.ceil(S.hold)} 秒`:S.f<S.mx?'最深 '+S.mx:'';if(S.hero==='ash'&&dead<=0){const m=EMAX(),k=$('kl').textContent;$('kl').textContent=(k?k+' · ':'')+(HB(3)==='b'?`餘燼護體 ${Math.min(10,emb)}`:emb>=m?(HB(3)==='a'?`天火 ${emb}（+${(emb-m)*15}%）點擊施放`:'隕石就緒：點擊戰場'):`餘燼 ${emb}/${m}`)}
   const bo=boss()&&EN.find(e=>e.b);$('mn').textContent=mname();$('mn').className='mn'+(boss()?' boss':'');
   $('mhp').style.width=(bo?Math.max(0,bo.hp/bo.max):Math.min(S.k,kpf())/kpf())*100+'%';
   $('mtx').textContent=bo?`${fmt(Math.max(0,bo.hp))} / ${fmt(bo.max)}`:`擊殺 ${Math.min(S.k,kpf())} / ${kpf()}`;
@@ -423,7 +423,7 @@ function render(){dirty=false;
     <div class="box"><h3>說明</h3><p class="dim">死亡會退回 3 層並整備 60 秒。離線或切到背景時最多結算 4 小時（「長眠」天賦可延長）。進度存在這台裝置的瀏覽器裡。</p></div>
     <button id="bReset" class="dng" style="width:100%">${armReset?'再按一次確認重置':'重置存檔'}</button>`;
   else if(v==='codex')h=`<div class="box"><h3>傳奇特效（已收集 ${UK.filter(k=>S.uq[k]).length} / ${UK.length}）</h3><table class="cg nw">${UK.map(k=>S.uq[k]?`<tr><td style="color:var(--c3)">${UNQ[k][0]}</td><td class="dim">${UNQ[k][1]}</td></tr>`:'<tr><td class="dim">？？？</td><td class="dim">尚未取得</td></tr>').join('')}</table><p class="dim" style="margin:8px 0 0">每件傳奇裝備帶一種特效，同一特效重複裝備不疊加。</p></div><div class="box"><h3>怪物</h3><table class="cg nw">${Object.values(MT).map(m=>`<tr><td>${m.n}${S.f>=m.f?'':' <span class="dim">（第 '+m.f+' 層出現）</span>'}</td><td class="dim">${m.d}</td></tr>`).join('')}
-    <tr><td>精英</td><td class="dim">金框，3 倍血量，附加隨機元素傷害，必掉魔法以上</td></tr></table></div>
+    <tr><td>精英</td><td class="dim">金框，3 倍血量，附加隨機元素傷害，必掉魔法以上</td></tr><tr><td>怪群</td><td class="dim">第 10 層起偶爾出現：24 隻弱小怪物湧入，擊退後獲得通貨與碎片</td></tr></table></div>
     <div class="box"><h3>傷害類型</h3><table class="cg nw"><tr><td>物理</td><td class="dim">雜兵、疾行者、重裝；護甲減免</td></tr><tr><td>冰冷</td><td class="dim">弓手一半傷害</td></tr><tr><td>火焰</td><td class="dim">自爆蟲、守衛震地</td></tr><tr><td>閃電</td><td class="dim">分裂者一半傷害、守衛彈幕</td></tr></table>
     <p class="dim" style="margin:8px 0 0">抗性上限 75%。每 10 層抗性 −6%，最多 −60%（目前 −${PEN(S.f)}%）。受到的傷害降低上限 40%。</p></div><div class="box"><h3>守衛（每 10 層輪替）</h3><table class="cg nw">${BOSSK.map(b=>`<tr><td>${b[0]}</td><td class="dim">${b[1]}</td></tr>`).join('')}</table></div><div class="box"><h3>詞綴規則</h3><p class="dim">每件最多 3 前綴 + 3 後綴（魔法各 1）。詞綴分 T5～T1，物品等級 1／10／25／45／70 解鎖更高階，T1 最稀有。</p></div>`;
   else h=`<div class="log">${S.log.map(l=>`<p class="${l[1]}">${l[0]}</p>`).join('')||'<p class="dim">尚無紀錄</p>'}</div>`;
