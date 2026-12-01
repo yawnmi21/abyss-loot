@@ -71,7 +71,7 @@ button:disabled{opacity:.35;cursor:default}button.on{border-color:var(--em);colo
 table.cg{width:100%;border-collapse:collapse;font-size:14px}.cg td{padding:6px;border-top:1px solid #ffffff0d;vertical-align:middle}.cg tr:first-child td{border-top:0}.cg td:last-child{text-align:right;white-space:nowrap}
 .sc{font-weight:700;font-variant-numeric:tabular-nums}.lk{font-size:11px;padding:0 5px;border:1px solid var(--dim);border-radius:4px;color:var(--dim);margin-left:4px}
 .bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-select,input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--pn2);border:1px solid var(--ln2);border-radius:10px;min-height:44px;padding:0 10px}input[type=number]{width:6.5em}
+select,input[type=number],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--pn2);border:1px solid var(--ln2);border-radius:10px;min-height:44px;padding:0 10px}input[type=number]{width:6.5em}textarea{width:100%;padding:8px 10px;font-size:13px;resize:vertical}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style></head><body>
 <div class="wrap">
@@ -156,7 +156,7 @@ const NA=1.4,CR=1.03,EZ=f=>Math.min(1,.45+.055*f),monAtk=f=>4*1.12**(f-1)*NA*CR*
 const KEY='abyss-loot-v1';
 
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-let armReb=false,aeT=0,OFF=null,tab='char',sel=null,armReset=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0;
+let armReb=false,aeT=0,OFF=null,tab='char',sel=null,armReset=false,armImp=false,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0;
 const roll=(a,il,m)=>{const av=TB.filter(t=>il>=t[0]);let u=R()*av.reduce((s,t)=>s+t[3],0),i=0;for(;i<av.length-1;i++){u-=av[i][3];if(u<=0)break}
   const L=LV(a[0],il);return{k:a[0],v:a[5]?a[2](il):Math.max(1,Math.round(a[2](L)*(av[i][1]+R()*(av[i][2]-av[i][1]))*m)),t:5-i}};
 function reval(x,it){const a=AFK[x.k];if(!x.t||a[5])return;const b=TB[5-x.t];x.v=Math.max(1,Math.round(a[2](LV(x.k,it.il))*(b[1]+R()*(b[2]-b[1]))*(it.m||1)))}
@@ -193,9 +193,10 @@ function stats(eq){const t=Z();for(const it of Object.values(eq)){if(!it)continu
   const h=monAtk(S.mx),dr=Math.min(.8,arm/(arm+3*h)),dg=Math.min(.6,t.eva/(t.eva+4*h)),reg=1+t.reg+mhp*.005,pen=PEN(S.mx);
   const res={ph:dr,fi:Math.min(75,t.rf+t.ra-pen)/100,co:Math.min(75,t.rc+t.ra-pen)/100,li:Math.min(75,t.rl+t.ra-pen)/100},dred=Math.min(40,t.dred);
   const take=Object.entries(MIX0).reduce((s,[k,w])=>s+w*(1-res[k]),0)*(1-dred/100);
-  const A=dps*(1+t.area/250)*(1+t.chain*.3)*(1+t.burn*skm/200)+dmg*skm*(t.nova*.0075+t.dash*.006+t.orb*.03);
+  // 攻擊戰力 = 實戰單體每秒傷害 × √清怪倍率（以 sim-builds.js 實測打王 DPS 校正：點燃不吃攻速、新星每 4 秒、衝刺每 3 秒、火球約每秒 1.2 次）
+  const one=dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm+dmg*skm/100*(t.nova/4+t.dash/3+t.orb*1.2),A=one*Math.sqrt((1+t.area/250)*(1+t.chain*.3));
   const D=(mhp+t.es)/(take*(1-dg)*(1-blk/100))*(1+Math.min(2,(reg+t.loh*aps)/(h*2)))*(1+t.thorn*.3)*(t.cheat?1.2:1)*(1+Math.min(.5,t.kb/80))*(1+chill/200)*(1+t.nova/1000);
-  return{...t,dmg,aps,cc,cm,skm,mhp,arm,blk,chill,dps,dr,dg,reg,A,D,res,dred,pen}}
+  return{...t,dmg,aps,cc,cm,skm,mhp,arm,blk,chill,dps,one,dr,dg,reg,A,D,res,dred,pen}}
 const recalc=()=>{ST=stats(S.eq);S.hp=Math.min(S.hp,ST.mhp);S.es=Math.min(S.es||0,ST.es)};
 function trial(it,loc){const e={...S.eq,[loc]:it};if(it.s==='wp'&&BASES.wp[it.b].th)e.oh=null;if(it.s==='oh'&&e.wp&&BASES.wp[e.wp.b].th)e.wp=null;return stats(e)}
 const TH=w=>!!(w&&w.s==='wp'&&BASES.wp[w.b].th),LG=s=>Math.log(s.A)+Math.log(s.D);
@@ -353,6 +354,9 @@ function render(){dirty=false;
     <div class="box"><h3>通貨合成</h3><div class="row"><button data-rc="tr,5,al" ${S.c.tr<5?'disabled':''}>5 蛻變 → 1 點金</button><button data-rc="au,5,al" ${S.c.au<5?'disabled':''}>5 增幅 → 1 點金</button><button data-rc="al,4,ch" ${S.c.al<4?'disabled':''}>4 點金 → 1 混沌</button><button data-rc="ch,10,dv" ${S.c.ch<10?'disabled':''}>10 混沌 → 1 神聖</button></div></div>
     <div class="box"><h3>通貨用途</h3><table class="cg">${CUR.map(c=>`<tr><td>${c[1]}</td><td>${c[5]}</td></tr>`).join('')}</table></div>
     <div class="box"><h3>詞綴規則</h3><p class="dim" style="margin:0">每件最多 3 前綴 + 3 後綴（魔法各 1）。詞綴分 T5～T1，物品等級 1／10／25／45／70 解鎖更高階，T1 最稀有。</p></div>
+    <div class="box"><h3>存檔備份</h3><p class="dim" style="margin:0 0 8px">清除 Safari 網站資料或換手機會失去進度。先按「匯出」，把代碼貼到備忘錄保存；要還原時貼回下方再按「匯入」。</p>
+    <textarea id="tSave" rows="3" aria-label="存檔代碼" placeholder="存檔代碼">${saveTxt.replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;')}</textarea>
+    ${saveMsg?`<p style="margin:8px 0 0;color:var(--c2)">${saveMsg}</p>`:''}<div class="row" style="margin-top:8px"><button id="bExp">匯出並複製</button><button id="bImp" class="${armImp?'on':''}">${armImp?'再按一次確認覆蓋目前進度':'匯入'}</button></div></div>
     <button id="bReset">${armReset?'再按一次確認重置':'重置存檔'}</button>`;
   else if(tab==='reb')h=`<div class="box"><h3>深淵轉生</h3><p style="margin:0 0 6px">本輪最深 ${S.mx} 層 · 歷史最深 ${S.best} 層 · 已轉生 ${S.reb} 次 · 累計精華 ${fmt(S.essT)}</p>
     <p class="dim" style="margin:0 0 10px">重置樓層與等級；裝備、背包、通貨、碎片、強化全部保留。精華 = 5 ×（本輪最深 ÷ 10）^2.2，需達 30 層：50 層 ${ESS(50)}、100 層 ${ESS(100)}、150 層 ${ESS(150)}。</p>
@@ -410,9 +414,10 @@ function act(a){const[it,loc]=find(sel);if(!it)return;const close=()=>{sel=null;
   else if(a==='en'){const c=ENC(it);if(S.sh>=c){S.sh-=c;it.en=(it.en||0)+1;it.ens=(it.ens||0)+c;if(loc)recalc()}}
   else if(craft(it,a)){if(loc)recalc();log(`使用通貨於 ${iname(it)}`,'dim')}
   render()}
+document.addEventListener('input',e=>{if(e.target.id==='tSave'){saveTxt=e.target.value.trim();armImp=false}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='sSort'){S.sort=t.value;render()}else if(t.id==='sFlt'){S.flt=t.value;render()}else if(t.id==='iMin'){S.min=Math.max(0,Math.round(+t.value||0))}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.t){tab=b.dataset.t;armReset=false;armReb=false;render()}
+  if(b.dataset.t){tab=b.dataset.t;armReset=false;armReb=false;armImp=false;saveMsg='';render()}
   else if(b.dataset.id&&!b.closest('#sh')){sel=+b.dataset.id;sheet()}
   else if(b.dataset.act)act(b.dataset.act);
   else if(b.dataset.sv){const r=+b.dataset.sv;S.salv[r]=!S.salv[r];render()}
@@ -425,17 +430,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='bAE'){S.ae=!S.ae;render()}
   else if(b.id==='bBest'){equipAll();render()}
   else if(b.id==='bJunk'){const keep=S.inv.filter(i=>i.lk||i.en||i.r>=3||best(i).rel>.005);S.inv.filter(i=>!keep.includes(i)).forEach(i=>S.sh+=REF(i));S.inv=keep;render()}
-  else if(b.id==='bReset'){if(armReset){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{armReset=true;render()}}
+  else if(b.id==='bExp'){save();saveTxt=encSave(S);const ok=m=>{saveMsg=m;render()};ok('');navigator.clipboard?navigator.clipboard.writeText(saveTxt).then(()=>ok('已複製，請貼到備忘錄保存。'),()=>ok('無法自動複製，請長按代碼框全選後複製。')):ok('請長按代碼框全選後複製。')}
+  else if(b.id==='bImp'){const d=decSave(saveTxt);if(!d){armImp=false;saveMsg='存檔代碼無效：請確認整段都有貼上。';render()}
+    else if(armImp){LOCK=true;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}location.reload()}else{armImp=true;render()}}
+  else if(b.id==='bReset'){if(armReset){LOCK=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{armReset=true;render()}}
   else if(b.id==='bAuto')S.auto=!S.auto;
   else if(b.id==='bUp'&&S.f<S.mx){S.f++;S.k=0;clearField()}
   else if(b.id==='bDn'&&S.f>1){S.f--;S.k=0;S.auto=false;clearField()}
   top()});
 recalc();if(S.hp<=1)S.hp=ST.mhp;S.es=ST.es;FW=cv.clientWidth||360;FH=cv.clientHeight||240;H.x=FW/2;H.y=FH/2;
 if(!S.log.length)log('你踏入深淵。裝備會自動掉落，點擊即可比較與裝備。');render();top();
-(function loop(){draw();requestAnimationFrame(loop)})();
+// 每秒最多重畫 30 次：遊戲狀態每 50ms 才更新一次，畫 60 次只是讓手機發熱
+let lastD=-1e9;(function loop(t=0){if(t-lastD>=30){lastD=t;draw()}requestAnimationFrame(loop)})();
 if(typeof __SIM==='function')__SIM({mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
-const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(LOCK)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
+// 存檔代碼：UTF-8 JSON → base64（裝備名稱含中文，不能直接 btoa）
+function encSave(o){const b=new TextEncoder().encode(JSON.stringify(o));let t='';for(const x of b)t+=String.fromCharCode(x);return btoa(t)}
+function decSave(t){try{const b=atob(t.replace(/\s+/g,'')),d=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));return d&&typeof d==='object'&&d.eq&&Array.isArray(d.inv)&&d.f>=1?d:null}catch(e){return null}}
 function startOff(sec){if(sec<60)return;sec=Math.min(sec,(4+TL('off'))*3600);if(OFF){OFF.left+=sec;OFF.tot+=sec;return}OFF={left:sec,tot:sec,f:S.f,lv:S.lv,u:S.uid,c:{...S.c},sh:S.sh}}
 function runOff(){const n=Math.min(OFF.left,240);for(let t=0;t<n;t+=.05)tick(.05);OFF.left-=n;FX=[];$('ofl').textContent=`離線結算中 ${Math.round((1-OFF.left/OFF.tot)*100)}%`;
   if(OFF.left<=0){const m=Math.round(OFF.tot/60),cg=CUR.filter(c=>S.c[c[0]]>OFF.c[c[0]]).map(c=>`${c[1]} +${S.c[c[0]]-OFF.c[c[0]]}`).join('、');

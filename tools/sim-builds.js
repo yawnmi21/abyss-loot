@@ -33,7 +33,15 @@ for (const [name, mkEq] of Object.entries(BUILDS)) {
   Object.assign(S, { lv: 50, mx: F, f: F, best: F, k: 0, auto: false, hold: 0, tal: {}, kc: 0, dc: 0 });
   G.setEq(mkEq());
   const st = G.ST();
-  for (let t = 0; t < MIN * 60; t += 0.05) { G.step(0.05); if (S.f !== F) { S.f = F; S.k = 0; } }
+  // 實測對守衛的每秒傷害：只計守衛受傷期間（排除走位、生成空檔），用來校正面板「攻」
+  let bd = 0, bt = 0;
+  for (let t = 0; t < MIN * 60; t += 0.05) {
+    const hp0 = new Map(G.EN().filter((e) => e.b).map((e) => [e, Math.max(0, e.hp)]));
+    G.step(0.05); if (S.f !== F) { S.f = F; S.k = 0; }
+    let d = 0; for (const [e, h] of hp0) { if (h < e.max) bt += 0.05; d += h - Math.max(0, e.hp); }
+    bd += d;
+  }
   console.log(`${name.padEnd(12, '　')} 擊殺/分 ${(S.kc / MIN).toFixed(1).padStart(5)}  死亡 ${String(S.dc).padStart(3)}  ` +
-    `攻 ${st.A.toExponential(2)}  防 ${st.D.toExponential(2)}  單體DPS ${st.dps.toExponential(2)}`);
+    `攻 ${st.A.toExponential(2)}  防 ${st.D.toExponential(2)}  單體DPS ${st.dps.toExponential(2)}` +
+    (bt ? `  實測打王DPS ${(bd / bt).toExponential(2)}` : ''));
 }
