@@ -549,7 +549,7 @@ if(S.t)startOff((Date.now()-S.t)/1000);
 // Date.now, not performance.now: iOS stops the monotonic clock while the phone sleeps, losing offline time
 let last=Date.now(),saveT=0;
 setInterval(()=>{const t=Date.now();let dt=(t-last)/1000;last=t;
-  if(dt>30){startOff(dt);dt=0}if(OFF)runOff();else while(dt>0){const s=Math.min(.05,dt);tick(s);dt-=s}top();if(dirty)render();
+  if(dt>30){startOff(dt);dt=0}if(OFF)runOff();else while(dt>0){const s=Math.min(.05,dt);tick(s);dt-=s}top();if(dirty&&!document.activeElement?.matches?.('input,select,textarea'))render();// 輸入中不重繪，否則掉寶時輸入框會失去焦點
   if((saveT+=1)>=100){saveT=0;save()}},50);
 }
 </script></body></html>
