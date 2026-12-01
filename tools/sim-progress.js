@@ -1,5 +1,6 @@
 // 長時間成長曲線模擬：模擬一個「會換裝、會洗裝、會強化、會轉生」的玩家。
-// 用法：node tools/sim-progress.js [分鐘=240] [--no-rebirth] [--no-craft] [--every=30]
+// 用法：node tools/sim-progress.js [分鐘=240] [--no-rebirth] [--no-craft] [--every=30] [--hero=鍵:分支4碼]
+// 例：--hero=smith:a0a0（熔魂鐵匠，Lv20 選 A、Lv60 選 A；0 表示不選）。有英雄時會開啟普通～稀有自動分解。
 // 輸出：每隔 N 分鐘的樓層／等級／戰力／抗性，以及到達每 10 層的時間（分鐘）。
 const load = require('./load-game');
 const args = process.argv.slice(2);
@@ -10,6 +11,8 @@ const EVERY = +((args.find((a) => a.startsWith('--every=')) || '--every=30').spl
 
 const G = load();
 const S = G.S;
+const HERO = (args.find((a) => a.startsWith('--hero=')) || '').slice(7);
+if (HERO) { const [k, b = '0000'] = HERO.split(':'); S.hero = k; S.hb = { [k]: [...b].map((c) => (c === '0' ? null : c)) }; S.salv = { 0: true, 1: true, 2: true }; G.recalc(); }
 const reach = {};
 let bestMx = 0, bestAt = 0;
 
@@ -46,8 +49,8 @@ for (let m = 1; m <= MIN; m++) {
     }
     G.recalc();
   }
-  // 背包整理：留傳奇與套裝，其餘分解
-  S.inv = S.inv.filter((i) => { if (i.r >= 3) return true; S.sh += 1; return false; }).slice(-20);
+  // 背包整理：留傳奇與套裝，其餘分解（經過英雄的分解效果）
+  S.inv = S.inv.filter((i) => { if (i.r >= 3) return true; S.sh += 1; G.forge && G.forge(i, 1); return false; }).slice(-20);
   // 轉生策略：本輪 10 分鐘沒有新高就轉生，精華買最便宜的天賦
   if (S.mx > bestMx) { bestMx = S.mx; bestAt = m; }
   if (REB && G.ESS(S.mx) > 0 && m - bestAt >= 10) {

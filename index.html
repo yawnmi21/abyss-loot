@@ -157,10 +157,10 @@ KM={hp:['堅韌','怪物血量 +40%','掉落數量 +20%',20,0],atk:['兇暴','�
 HLV=[20,40,60,80],HERO={
  ash:{n:'餘燼祭司',d:'擊殺留下餘燼，會飛向你並被吸收。集滿 10 顆時點擊戰場召喚隕石；5 秒沒點會自動落在敵人最多的地方。',
   b:[['隕石落地留下火海 4 秒','餘燼上限 10 → 6，隕石範圍 ×0.8、傷害 ×0.65'],['吸收餘燼回復 1% 生命','集滿時立刻自動施放（不用等 5 秒）'],['隕石擊殺的敵人掉 2 顆餘燼','守衛每損失 10% 生命掉 1 顆餘燼'],
-   ['天火：不再自動施放；超過上限的每顆餘燼讓隕石傷害 +15%，沒有上限','餘燼護體：不再召喚隕石；每顆餘燼（最多 10）讓受到的傷害 −3%']]},
+   ['天火：不再自動施放；超過上限的每顆餘燼讓隕石傷害 +15%（最多 +150%）','餘燼護體：不再召喚隕石；每顆餘燼（最多 10）讓受到的傷害 −3%']]},
  smith:{n:'熔魂鐵匠',d:'被分解的魔法以上裝備會變成戰場砲台 10 秒：魔法 1 座、稀有 2 座、傳奇與套裝是巨砲。需要在工坊開啟自動分解。',
   b:[['砲台持續 20 秒','砲台繼承該裝備的點燃、緩速、連鎖詞綴'],['3 座以上時砲台之間連線放電','砲台消失時爆炸'],['分解返還碎片 +50%','傳奇巨砲存在期間，你獲得它的傳奇特效'],
-   ['熔爐之心：不再生成砲台；每分解一件裝備傷害 +0.1%（轉生重置）','鋼鐵軍團：普通裝備也會變成砲台、每次多 1 座、上限 6 → 11，但你的普攻傷害 −30%']]}},
+   ['熔爐之心：不再生成砲台；每分解一件裝備傷害 +0.1%（最多 +200%，轉生重置）','鋼鐵軍團：普通裝備也會變成砲台、每次多 1 座、上限 6 → 11，但你的普攻傷害 −30%']]}},
 LEG=['灰燼王冠','弒神者','深淵之心','永夜','星墜','血王遺恨','虛空低語','燼火誓約'];
 const THEME=['腐爛墓穴','蝙蝠洞窟','骸骨迴廊','沼澤巢穴','墮落修院','熔岩裂谷','虛空邊境','深淵王座'];
 const EL={ph:'物理',fi:'火焰',co:'冰冷',li:'閃電'},ELC={ph:'#ffd0c0',fi:'#ff7a3a',co:'#9fd3ff',li:'#f4e25c'};
@@ -216,7 +216,7 @@ function stats(eq){const t=Z();for(const it of Object.values(eq)){if(!it)continu
   const sc=setCount(eq);for(const k in sc)SETS[k].b.forEach((b,i)=>{if(sc[k]>=i+2)b[1](t)});
   const u=t.u={};for(const it of Object.values(eq))if(it&&it.u)u[it.u]=1;for(const k in TU)u[k]=1;
   if(u.chainF)t.area=(100+t.area)*.5-100;if(u.giant)t.area+=100;if(u.critN)t.nova=Math.max(t.nova,100);if(u.dashx)t.dash=Math.max(t.dash,100)*2;if(u.orb4)t.orb*=.75;if(u.glass){t.inc+=60;t.lifep-=30}if(u.exe)t.exe=1;
-  const w=eq.wp,aps=Math.min(5,(w?BASES.wp[w.b].aps:1.1)*(1+t.as/100)),dmg=(6+S.lv+t.wdmg+t.flat)*(1+t.inc/100)*1.1**TL('str')*(S.hero==='smith'&&HB(3)==='a'?1+S.fh/1000:1),cc=Math.min(75,5+t.cc),cm=150+t.cm,skm=(1+(t.inc+t.skd)/100)/(1+t.inc/100);
+  const w=eq.wp,aps=Math.min(5,(w?BASES.wp[w.b].aps:1.1)*(1+t.as/100)),dmg=(6+S.lv+t.wdmg+t.flat)*(1+t.inc/100)*1.1**TL('str')*(S.hero==='smith'&&HB(3)==='a'?1+Math.min(2000,S.fh)/1000:1),cc=Math.min(75,5+t.cc),cm=150+t.cm,skm=(1+(t.inc+t.skd)/100)/(1+t.inc/100);
   const mhp=(50+S.lv*12+t.life)*(1+t.lifep/100)*1.1**TL('vit'),arm=t.arm*(1+t.armp/100),blk=Math.min(60,t.blk),chill=Math.min(60,t.chill),dps=dmg*aps*(1+t.dbl)*(1+cc/100*(cm/100-1))*(u.exe?1.55:t.exe?1.15:1);
   const h=monAtk(S.mx),dr=Math.min(.8,arm/(arm+3*h)),dg=Math.min(.6,t.eva/(t.eva+4*h)),reg=1+t.reg+mhp*.005,pen=PEN(S.mx);
   const res={ph:dr,fi:Math.min(75,t.rf+t.ra-pen)/100,co:Math.min(75,t.rc+t.ra-pen)/100,li:Math.min(75,t.rl+t.ra-pen)/100},dred=Math.min(40,t.dred);
@@ -377,7 +377,7 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight,dp=window.devicePixelRa
     else{c.font='bold 13px -apple-system,"PingFang TC",sans-serif';c.textAlign='center';c.fillText(f.s,f.x,f.y-(1-a)*16)}}
   c.globalAlpha=1;if(dead>0){c.fillStyle='#000a';c.fillRect(0,0,w,h);c.fillStyle='#ff6b6b';c.font='bold 18px -apple-system,"PingFang TC",sans-serif';c.textAlign='center';c.fillText('復活中…',w/2,h/2)}}
 
-function top(){$('fl').firstChild.textContent=S.run?`鑰石 ${S.f} 層`:`第 ${S.f} 層`;$('kl').textContent=dead>0?'復活中…':S.run?(S.run.t!=null?`剩餘 ${Math.ceil(S.run.t)} 秒 · `:'')+S.run.mods.map(k=>KM[k][0]).join('・'):hz?'怪群來襲':S.hold>0&&S.auto?`整備中 ${Math.ceil(S.hold)} 秒`:S.f<S.mx?'最深 '+S.mx:'';if(S.hero==='ash'&&dead<=0){const m=EMAX(),k=$('kl').textContent;$('kl').textContent=(k?k+' · ':'')+(HB(3)==='b'?`餘燼護體 ${Math.min(10,emb)}`:emb>=m?(HB(3)==='a'?`天火 ${emb}（+${(emb-m)*15}%）點擊施放`:'隕石就緒：點擊戰場'):`餘燼 ${emb}/${m}`)}
+function top(){$('fl').firstChild.textContent=S.run?`鑰石 ${S.f} 層`:`第 ${S.f} 層`;$('kl').textContent=dead>0?'復活中…':S.run?(S.run.t!=null?`剩餘 ${Math.ceil(S.run.t)} 秒 · `:'')+S.run.mods.map(k=>KM[k][0]).join('・'):hz?'怪群來襲':S.hold>0&&S.auto?`整備中 ${Math.ceil(S.hold)} 秒`:S.f<S.mx?'最深 '+S.mx:'';if(S.hero==='ash'&&dead<=0){const m=EMAX(),k=$('kl').textContent;$('kl').textContent=(k?k+' · ':'')+(HB(3)==='b'?`餘燼護體 ${Math.min(10,emb)}`:emb>=m?(HB(3)==='a'?`天火 ${emb}（+${Math.min(10,emb-m)*15}%）點擊施放`:'隕石就緒：點擊戰場'):`餘燼 ${emb}/${m}`)}
   const bo=boss()&&EN.find(e=>e.b);$('mn').textContent=mname();$('mn').className='mn'+(boss()?' boss':'');
   $('mhp').style.width=(bo?Math.max(0,bo.hp/bo.max):Math.min(S.k,kpf())/kpf())*100+'%';
   $('mtx').textContent=bo?`${fmt(Math.max(0,bo.hp))} / ${fmt(bo.max)}`:`擊殺 ${Math.min(S.k,kpf())} / ${kpf()}`;
@@ -452,6 +452,10 @@ function charHtml(){const rs=k=>R0(ST.res[k]*100),pen=PEN(S.mx);
   return`<div class="pow"><div class="a"><span>攻擊戰力</span><b>${fmt(ST.A)}</b></div><div class="d"><span>防禦戰力</span><b>${fmt(ST.D)}</b></div></div>
   <div class="lbl" style="margin:0 2px 12px"><span>裝備評分 ${fmt(gscore())}</span><span>等級 ${S.lv} · 轉生 ${S.reb} 次 · 最深 ${S.best} 層</span></div>
   ${ch.length?`<p class="fxl">${ch.join(' · ')}</p>`:''}
+  ${(()=>{const sc=setCount(S.eq),rows=[];if(S.hero)rows.push(['英雄',HERO[S.hero].n]);
+    for(const k in sc)if(sc[k]>=2)rows.push([SETS[k].n+`（${sc[k]}/3）`,SETS[k].b.filter((b,i)=>sc[k]>=i+2).map(b=>b[0]).join('；')]);
+    for(const k of UK)if(ST.u[k])rows.push(['傳奇・'+UNQ[k][0],UNQ[k][1]]);
+    return rows.length?`<div class="box"><h3>啟用中</h3><table class="cg">${rows.map(r=>`<tr><td style="white-space:nowrap;vertical-align:top">${r[0]}</td><td class="dim" style="text-align:left">${r[1]}</td></tr>`).join('')}</table></div>`:''})()}
   <div class="cols">${grp('攻擊',[['單體 DPS',fmt(ST.dps)],['每擊傷害',fmt(ST.dmg)],['攻擊速度',ST.aps.toFixed(2)+' 次/秒'],['暴擊率',R0(ST.cc)+'%','暴擊傷害 ×'+(ST.cm/100).toFixed(2)],['攻擊範圍','+'+R0(ST.area)+'%'],['技能傷害','+'+R0(ST.skd)+'%']])}
   ${grp('防禦',[['生命',fmt(ST.mhp)],['能量護盾',fmt(ST.es)],['物理減傷',pct(ST.dr)],['閃避',pct(ST.dg)],['格擋',R0(ST.blk)+'%'],['傷害減免',R0(ST.dred)+'%']])}</div>
   <div class="box"><h3>元素抗性<small>上限 75%，第 ${S.mx} 層懲罰 −${pen}%</small></h3>${rb('火焰','fi','#ff7a3a')}${rb('冰冷','co','#9fd3ff')}${rb('閃電','li','#f4e25c')}</div>
@@ -548,7 +552,7 @@ recalc();if(S.hp<=1)S.hp=ST.mhp;S.es=ST.es;FW=cv.clientWidth||360;FH=cv.clientHe
 if(!S.log.length)log('你踏入深淵。裝備會自動掉落，點擊即可比較與裝備。');render();top();
 // 每秒最多重畫 30 次：遊戲狀態每 50ms 才更新一次，畫 60 次只是讓手機發熱
 let lastD=-1e9;(function loop(t=0){if(t-lastD>=30){lastD=t;draw()}requestAnimationFrame(loop)})();
-if(typeof __SIM==='function')__SIM({extract,imprint,autoSalv2:it=>autoSalv(it),setCK:k=>{craftK=k},benchAdd,primal,qual,give,autoSalv,meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
+if(typeof __SIM==='function')__SIM({forge,extract,imprint,autoSalv2:it=>autoSalv(it),setCK:k=>{craftK=k},benchAdd,primal,qual,give,autoSalv,meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
 const save=()=>{if(LOCK)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 // 存檔代碼：UTF-8 JSON → base64（裝備名稱含中文，不能直接 btoa）
@@ -561,7 +565,7 @@ function heroReset(){emb=0;EM=[];FZ=[];metT=0;TUR=[];if(Object.keys(TU).length){
 function heroA(dmg,skm,dps){if(S.hero==='ash'&&HB(3)!=='b')return dmg*skm*14*(HB(0)==='b'?.65:1)/16*(HB(0)==='a'?1.5:1);
   if(S.hero==='smith'&&HB(3)!=='a')return dmg*skm*(HB(3)==='b'?3:2)*(HB(0)==='a'?1.6:1)-(HB(3)==='b'?dps*.3:0);return 0}
 function dropEm(x,y,n){for(let i=0;i<n&&EM.length<40;i++)EM.push({x:x+R()*16-8,y:y+R()*16-8,t:10})}
-function meteor(x,y){const m=EMAX(),k=(HB(0)==='b'?.65:1)*(HB(3)==='a'?1+.15*Math.max(0,emb-m):1),d=ST.dmg*14*ST.skm*k,r=70*(1+ST.area/100)*(HB(0)==='b'?.8:1);
+function meteor(x,y){const m=EMAX(),k=(HB(0)==='b'?.65:1)*(HB(3)==='a'?1+.15*Math.min(10,Math.max(0,emb-m)):1),d=ST.dmg*14*ST.skm*k,r=70*(1+ST.area/100)*(HB(0)==='b'?.8:1);
   for(const e of EN)if(D(e,{x,y})<=r+e.r)hitE(e,d,'met');if(HB(0)==='a')FZ.push({x,y,r,t:4,d:d*.25});
   fx({k:'ring',x,y,r,c:'#ffb347',d:500,w:6});fx({k:'ring',x,y,r:r*.5,c:'#ff5a1a',d:350,w:4});emb=0;metT=0}
 function ashTick(dt){const m=EMAX();for(const o of EM){o.t-=dt;stepTo(o,H,110*dt,0);if(D(o,H)<H.r+28){o.t=0;emb=HB(3)==='a'?emb+1:Math.min(HB(3)==='b'?10:m,emb+1);if(HB(1)==='a')S.hp=Math.min(ST.mhp,S.hp+ST.mhp*.01)}}
