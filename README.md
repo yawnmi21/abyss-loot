@@ -11,6 +11,8 @@ PoE／暗黑風格的刷寶無限增量掛機遊戲。直接用瀏覽器開啟 `
 
 ## iOS 版（免費方案）
 
+**線上玩／安裝：https://yawnmi21.github.io/abyss-loot/** （推送到 `main` 會自動更新）
+
 **主要方式：網頁 App（PWA），完全免費、不需要 Mac 和 Apple 開發者帳號。**
 
 1. `npm run www` 產生 `www/`（遊戲＋圖示＋離線用的 `sw.js`）。

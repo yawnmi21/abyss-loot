@@ -16,6 +16,7 @@ PoE／暗黑風格的刷寶 × 無限增量掛機遊戲。單一 `index.html`，
 ## iOS 版
 
 - 使用者要**免費方案**：主力是 PWA（Safari「加入主畫面」），不需要 Mac 或付費開發者帳號。Capacitor 的 `ios/` 只是備用。
+- 網址：https://yawnmi21.github.io/abyss-loot/ 。推送到 `main` 就會由 `.github/workflows/pages.yml` 自動部署（公開 repo：yawnmi21/abyss-loot）。
 - 遊戲邏輯仍維持單一 `index.html`；PWA 外殼另有 `manifest.webmanifest`、`sw.js`（網路優先、失敗用快取）、圖示（`python tools/make-icon.py` 產生）。`sw.js` 只在 http(s) 註冊。
 - `<head>` 裡註冊 service worker 的小 `<script>` 必須在主腳本**之前**：`tools/load-game.js` 抓的是最後一個 `<script>`。
 - `ios/` 是 Capacitor 9 產生的 Xcode 專案（SPM）。`www/` 是建置產物（`npm run www` 從 `index.html` 複製），不要直接改。
