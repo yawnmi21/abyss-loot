@@ -22,12 +22,15 @@ function run(on, F) {
   G.EN().length = 0; G.heroReset();
   const eq = BUILDS[bname]();
   if (on && kind === 'legend') eq.am.u = key;
-  if (on && kind === 'hero') { S.hero = key; S.hb = { [key]: hb }; if (key === 'walk') S.mk = hb[2] === 'a' ? 30 : 20; } // 深淵行者以疊滿印記量測
+  if (on && kind === 'hero') { S.hero = key; S.hb = { [key]: hb }; } // 深淵行者以疊滿印記量測（setEq 之後設定）
   if (on && kind === 'set') {
     const st = G.SETS[key]; if (!st) { console.log('沒有這個套裝鍵：', key); process.exit(1); }
     for (const sl of st.s) { const loc = sl === 'rg' ? 'r1' : sl; if (eq[loc]) eq[loc].set = key; }
   }
+  const lh = kind === 'legend' && G.UNQ && G.UNQ[key] && G.UNQ[key][2]; // 英雄專屬傳奇：有／無都用該英雄（全 a 分支）量測
+  if (lh) { S.hero = lh; S.hb = { [lh]: ['a', 'a', 'a', 'a'] }; }
   G.setEq(eq);
+  if (S.hero === 'walk') { S.mk = (S.hb.walk[2] === 'a' ? 30 : 20) + (G.ST().u.walkH ? 10 : 0); G.recalc(); }
   const st = G.ST();
   let bd = 0, bt = 0;
   for (let t = 0; t < MIN * 60; t += 0.05) {
