@@ -1,6 +1,6 @@
 # 深淵刷寶（abyss-loot）
 
-PoE／暗黑風格的刷寶 × 無限增量掛機遊戲。單一 `index.html`，無建置步驟、無外部相依（字體用系統字體）。未來新增清單見 `ROADMAP.md`。
+PoE／暗黑風格的刷寶 × 無限增量掛機遊戲。單一 `index.html`，無建置步驟、無外部相依（字體用系統字體）。後續新增依 `ROADMAP.md` 的順序，每一項都照 `SOP.md` 的 7 步流程（設計先經使用者確認 → 實作規範 → 數值驗證 → 測試清單 → 文件與發布 → 回報）。
 已發布為 claude.ai artifact：https://claude.ai/artifact/1fG9DMR8foRxYXYQaTHSLn
 
 ## 給 Claude 的工作規則
