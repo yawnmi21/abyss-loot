@@ -69,7 +69,7 @@ button:disabled{opacity:.35;cursor:default}button.on{background:#ff9f0a2e;color:
 .sheet[hidden]{display:none}.sheet h2{margin:0;color:var(--rc);font:700 22px/1.25 var(--f)}
 .sheet ul{margin:12px 0;padding:2px 14px;list-style:none;background:var(--pn2);border-radius:10px}.sheet li{padding:8px 0;color:var(--c1);font-size:15px}.sheet li+li{border-top:.5px solid var(--ln)}
 .sheet li.imp{color:var(--ink)}.sheet li.cor{color:var(--red)}.sheet li.uq{color:var(--c3)}
-.row{display:flex;flex-wrap:wrap;gap:8px}.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts .full{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px}.chipg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts .full{grid-column:1/-1}
 .cmp{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0 12px}.cmp b{font-weight:600}
 table.cg{width:100%;border-collapse:collapse;font-size:15px}.cg td{padding:8px 6px;border-top:.5px solid var(--ln);vertical-align:middle}.cg tr:first-child td{border-top:0}.cg td:first-child{padding-left:0}.cg td:last-child{text-align:right;padding-right:0}
 .cg.nw td:first-child{white-space:nowrap}.cg button{white-space:nowrap}
@@ -202,7 +202,7 @@ if(S.v===1){S.v=2;S.c.au=0;S.c.dv=0;S.es=0;if(S.eq.rg){S.eq.r1=S.eq.rg;delete S.
   const fix=it=>{it.b=0;it.m=it.r===3?1.25:it.r===4?1.15:1;it.imp=mkImp(it.s,0,it.il);for(const a of it.a)if(a.t==null)a.t=0};
   S.inv.forEach(fix);Object.values(S.eq).forEach(x=>x&&fix(x));S.log.unshift(['裝備系統已更新：舊裝備保留詞綴，標示為「舊」，可用混沌石重洗。','grn'])}
 
-if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=UNQ[it.u][0]+SPN[it.s];
+if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=UNQ[it.u][0]+SPN[it.s];
 if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 const CAP=()=>40+10*(S.tal.bag||0),TL=k=>S.tal[k]||0,tcost=k=>{const t=TAL.find(x=>x[0]===k);return Math.ceil(t[3]*t[4]**TL(k))},ENC=it=>Math.ceil(10*1.18**(it.en||0)*(1+it.il/50)*(1-.05*TL('fg'))),REF=it=>SH[it.r]+Math.floor((it.ens||0)*.5);
 const Z=()=>({wdmg:0,flat:0,inc:0,as:0,cc:0,cm:0,life:0,lifep:0,arm:0,eva:0,es:0,blk:0,skd:0,reg:0,loh:0,mf:0,armp:0,dbl:0,thorn:0,cheat:0,drop:1,exe:0,area:0,ms:0,kb:0,burn:0,chill:0,chain:0,nova:0,dash:0,orb:0,rf:0,rc:0,rl:0,ra:0,dred:0});
@@ -239,7 +239,10 @@ const theme=()=>THEME[Math.floor((S.f-1)/5)%THEME.length],bk=()=>BOSSK[Math.floo
 const mname=()=>boss()?`守衛・${theme()}之主（${bk()[0]}）`:theme();
 function log(t,c){S.log.unshift([t,c||'']);S.log.length=Math.min(S.log.length,60);if(tab==='more'&&sub.more==='log')dirty=true}
 const iname=it=>(it.n?it.n+' ':'')+bname(it)+(it.en?' +'+it.en:''),EN_=it=>it.en?` +${it.en}`:'';
-function give(it){if(S.salv[it.r]||(it.r<3&&S.min>0&&score(it)<S.min)){S.sh+=SH[it.r];forge(it,SH[it.r]);return}
+// 過濾規則：傳奇、套裝不會自動分解；含「保留詞綴」達門檻的一律保留；其餘依稀有度、部位、評分門檻分解
+function keepAf(it){if(!S.fk.length)return false;let n=0;for(const x of it.a)if(S.fk.includes(x.k))n++;return n>=S.fn}
+function autoSalv(it){return it.r<3&&!keepAf(it)&&!!(S.salv[it.r]||S.fs[it.s]||(S.min>0&&score(it)<S.min))}
+function give(it){if(autoSalv(it)){S.sh+=SH[it.r];forge(it,SH[it.r]);return}
   if(S.inv.length>=CAP()){S.sh+=SH[it.r];log(`背包已滿，自動分解 ${iname(it)}`,'dim');return}
   it.nw=1;if(OFF&&(!OFF.bi||score(it)>score(OFF.bi)))OFF.bi=it;S.inv.push(it);if(it.r>=1)log(`掉落：<span class="r${it.r}" style="color:var(--rc)">${iname(it)}</span> <span class="dim">iLv${it.il}</span>`);dirty=true}
 function kill(e){S.kc=(S.kc||0)+(e.mini?0:1);if(e.mini){S.xp+=1;return}const f=S.f,b=e.b,el=e.el,xm=(b?5:el?3:1)*(hz?.5:1);S.xp+=Math.ceil(3*1.13**f*xm*(1+.2*TL('xp')));
@@ -413,7 +416,13 @@ function render(){dirty=false;
     <div class="box"><h3>通貨合成</h3><div class="acts"><button data-rc="tr,5,al" ${S.c.tr<5?'disabled':''}>5 蛻變 → 點金</button><button data-rc="au,5,al" ${S.c.au<5?'disabled':''}>5 增幅 → 點金</button><button data-rc="al,4,ch" ${S.c.al<4?'disabled':''}>4 點金 → 混沌</button><button data-rc="ch,10,dv" ${S.c.ch<10?'disabled':''}>10 混沌 → 神聖</button></div></div>
     <div class="box"><h3>自動分解</h3>${[0,1,2].map(r=>li(`<span class="r${r}" style="color:var(--rc)">${RN[r]}裝備</span>`,'',sw(S.salv[r],`data-sv="${r}"`))).join('')}
     ${li('評分門檻','低於此評分的普通到稀有裝備自動分解，0 為關閉',`<input type="number" id="iMin" min="0" step="10" value="${S.min}">`)}
-    <button id="bAll" style="width:100%;margin-top:8px">分解背包中這些稀有度</button></div>
+    </div>
+    <div class="box"><h3>依部位分解<small>普通到稀有</small></h3><div class="chipg">${TYPES.map(t=>`<button data-fs="${t}" class="${S.fs[t]?'on':''}">${TN[t]}</button>`).join('')}</div></div>
+    <div class="box"><h3>保留詞綴</h3><p class="dim" style="margin-bottom:10px">含有這些詞綴的裝備一律保留，優先於所有分解規則。</p>
+    <select id="sKeep" multiple size="6" aria-label="保留詞綴" style="width:100%;padding:6px 8px">${AF.map(a=>`<option value="${a[0]}"${S.fk.includes(a[0])?' selected':''}>${a[1].replace('{v}','X')}</option>`).join('')}</select>
+    ${li('至少符合幾條','',`<select id="sFn" aria-label="至少符合幾條">${[1,2,3].map(n=>`<option value="${n}"${S.fn===n?' selected':''}>${n} 條</option>`).join('')}</select>`)}
+    ${S.fk.length?`<p class="dim" style="font-size:14px">已選：${S.fk.map(k=>AFK[k][1].replace('{v}','X')).join('、')}</p>`:''}</div>
+    <button id="bAll" style="width:100%;margin-bottom:12px">依目前規則分解背包</button>
     <div class="box">${li('自動換上提升裝備','每 10 秒檢查，離線時也會換',sw(S.ae,'id="bAE"'))}</div>`;
   else if(v==='reb')h=`<div class="box"><h3>深淵轉生</h3><div class="kv"><div><span>本輪最深</span><b>${S.mx} 層</b></div><div><span>歷史最深</span><b>${S.best} 層</b></div><div><span>已轉生</span><b>${S.reb} 次</b></div><div><span>這次可獲得</span><b>${fmt(ESS(S.mx))} 精華</b></div></div>
     <p class="dim" style="margin:10px 0 12px">樓層與等級歸零；裝備、背包、通貨、碎片與強化全部保留。第 30 層起可轉生，越深精華越多。</p>
@@ -483,7 +492,7 @@ function act(a){const[it,loc]=find(sel);if(!it)return;const close=()=>{sel=null;
   else if(craft(it,a)){if(loc)recalc();log(`使用通貨於 ${iname(it)}`,'dim')}
   render()}
 document.addEventListener('input',e=>{if(e.target.id==='tSave'){saveTxt=e.target.value.trim();armImp=false}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='sSort'){S.sort=t.value;render()}else if(t.id==='sFlt'){S.flt=t.value;render()}else if(t.id==='iMin'){S.min=Math.max(0,Math.round(+t.value||0))}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='sSort'){S.sort=t.value;render()}else if(t.id==='sFlt'){S.flt=t.value;render()}else if(t.id==='iMin'){S.min=Math.max(0,Math.round(+t.value||0))}else if(t.id==='sKeep'){S.fk=[...t.selectedOptions].map(o=>o.value);render()}else if(t.id==='sFn'){S.fn=+t.value;render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t||b.dataset.sub){if(tab==='inv'&&b.dataset.t&&b.dataset.t!=='inv')S.inv.forEach(i=>delete i.nw);if(b.dataset.t)tab=b.dataset.t;else sub[tab]=b.dataset.sub;armReset=false;armReb=false;armImp=false;saveMsg='';render()}
   else if(b.id==='bOk'){$('sh').hidden=true;$('ov').hidden=true}
@@ -492,16 +501,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.key){startRun(+b.dataset.key);render()}
   else if(b.dataset.hero){const k=b.dataset.hero;if((!S.hero||S.hsw)&&!S.run&&(S.best>=20||S.mx>=20)){S.hsw=false;S.hero=k;S.hb[k]=S.hb[k]||[];heroReset();recalc();log(`英雄：${HERO[k].n}`,'grn')}render()}
   else if(b.dataset.hb&&S.hero&&!S.run){const i=+b.dataset.hb[0];(S.hb[S.hero]=S.hb[S.hero]||[])[i]=b.dataset.hb[1];heroReset();recalc();render()}
+  else if(b.dataset.fs){S.fs[b.dataset.fs]=!S.fs[b.dataset.fs];render()}
   else if(b.dataset.sv){const r=+b.dataset.sv;S.salv[r]=!S.salv[r];render()}
   else if(b.dataset.rc){const[f,n,t]=b.dataset.rc.split(',');if(S.c[f]>=+n){S.c[f]-=+n;S.c[t]++;render()}}
   else if(b.dataset.buy){const c=CUR.find(c=>c[0]===b.dataset.buy);if(S.sh>=c[4]){S.sh-=c[4];S.c[c[0]]++;render()}}
-  else if(b.id==='bAll'){const keep=S.inv.filter(i=>i.lk||i.en||!S.salv[i.r]);S.inv.filter(i=>!keep.includes(i)).forEach(i=>{S.sh+=REF(i);forge(i,REF(i))});S.inv=keep;render()}
+  else if(b.id==='bAll'){const keep=S.inv.filter(i=>i.lk||i.en||!autoSalv(i));S.inv.filter(i=>!keep.includes(i)).forEach(i=>{S.sh+=REF(i);forge(i,REF(i))});S.inv=keep;render()}
   else if(b.dataset.tal){buyTal(b.dataset.tal);render()}
   else if(b.id==='bReb'&&!S.run){if(armReb){armReb=false;rebirth()}else armReb=true;render()}
   else if(b.id==='bDN'){S.dn=S.dn===false;render()}
   else if(b.id==='bAE'){S.ae=!S.ae;render()}
   else if(b.id==='bBest'){equipAll();render()}
-  else if(b.id==='bJunk'){const keep=S.inv.filter(i=>i.lk||i.en||i.r>=3||best(i).rel>.005);S.inv.filter(i=>!keep.includes(i)).forEach(i=>{S.sh+=REF(i);forge(i,REF(i))});S.inv=keep;render()}
+  else if(b.id==='bJunk'){const keep=S.inv.filter(i=>i.lk||i.en||i.r>=3||keepAf(i)||best(i).rel>.005);S.inv.filter(i=>!keep.includes(i)).forEach(i=>{S.sh+=REF(i);forge(i,REF(i))});S.inv=keep;render()}
   else if(b.id==='bExp'){save();saveTxt=encSave(S);const ok=m=>{saveMsg=m;render()};ok('');navigator.clipboard?navigator.clipboard.writeText(saveTxt).then(()=>ok('已複製，請貼到備忘錄保存。'),()=>ok('無法自動複製，請長按代碼框全選後複製。')):ok('請長按代碼框全選後複製。')}
   else if(b.id==='bImp'){const d=decSave(saveTxt);if(!d){armImp=false;saveMsg='存檔代碼無效：請確認整段都有貼上。';render()}
     else if(armImp){LOCK=true;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}location.reload()}else{armImp=true;render()}}
@@ -514,7 +524,7 @@ recalc();if(S.hp<=1)S.hp=ST.mhp;S.es=ST.es;FW=cv.clientWidth||360;FH=cv.clientHe
 if(!S.log.length)log('你踏入深淵。裝備會自動掉落，點擊即可比較與裝備。');render();top();
 // 每秒最多重畫 30 次：遊戲狀態每 50ms 才更新一次，畫 60 次只是讓手機發熱
 let lastD=-1e9;(function loop(t=0){if(t-lastD>=30){lastD=t;draw()}requestAnimationFrame(loop)})();
-if(typeof __SIM==='function')__SIM({meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
+if(typeof __SIM==='function')__SIM({give,autoSalv,meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
 const save=()=>{if(LOCK)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 // 存檔代碼：UTF-8 JSON → base64（裝備名稱含中文，不能直接 btoa）
