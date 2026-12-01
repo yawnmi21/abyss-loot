@@ -122,7 +122,7 @@ const AF=[
  ['flat','附加 {v} 點傷害',il=>(2+il*.9)*G(il)+MH(il)/60,10,'p'],['inc','增加 {v}% 傷害',il=>8+il*.45,10,'p'],['life','+{v} 最大生命',il=>(10+il*3)*G(il)+.9*HS(il),10,'p'],
  ['arm','+{v} 護甲',il=>(6+il*4)*G(il)+.8*HS(il),7,'p'],['eva','+{v} 閃避',il=>(6+il*4)*G(il)+.8*HS(il),7,'p'],['es','+{v} 能量護盾',il=>(4+il*1.8)*G(il)+.6*HS(il),7,'p'],
  ['skd','增加 {v}% 技能傷害',il=>10+il*.5,5,'p'],['burn','擊中點燃，每秒 {v}% 傷害（3 秒）',il=>12+il*.4,5,'p'],
- ['nova','每 4 秒冰霜新星：{v}% 傷害並凍結',il=>60+il*1.5,2.5,'p'],['dash','每 3 秒衝刺斬：{v}% 傷害',il=>80+il*2,2.5,'p'],['orb','兩顆環繞火球：接觸 {v}% 傷害',il=>25+il*.8,2.5,'p'],
+ ['nova','每 4 秒冰霜新星：{v}% 傷害並凍結',il=>30+il*.75,2.5,'p'],['dash','每 3 秒衝刺斬：{v}% 傷害',il=>40+il,2.5,'p'],['orb','兩顆環繞火球：接觸 {v}% 傷害',il=>12+il*.4,2.5,'p'],
  ['as','增加 {v}% 攻擊速度',il=>4+il*.12,10,'s'],['cc','+{v}% 暴擊率',il=>1.5+il*.05,8,'s'],['cm','+{v}% 暴擊傷害',il=>10+il*.5,8,'s'],
  ['lifep','增加 {v}% 最大生命',il=>4+il*.2,8,'s'],['reg','每秒回復 {v} 生命',il=>(1+il*.4)*G(il)+.03*HS(il),7,'s'],['loh','擊中回復 {v} 生命',il=>(1+il*.4)*G(il)+.03*HS(il),6,'s'],
  ['mf','增加 {v}% 物品稀有度',il=>4+il*.3,6,'s'],['area','增加 {v}% 攻擊範圍',il=>10+il*.4,6,'s'],['ms','增加 {v}% 移動速度',il=>6+il*.15,6,'s'],
@@ -144,14 +144,14 @@ const SETS={
  C:{n:'血王遺產',s:['wp','ch','rg'],b:[['增加 30% 最大生命',t=>t.lifep+=30],['致命一擊改為回復 50% 生命（60 秒一次）',t=>t.cheat=1]]},
  D:{n:'掠奪者',s:['hm','rg','am'],b:[['增加 80% 物品稀有度',t=>t.mf+=80],['裝備掉落率翻倍、通貨掉率 +50%',t=>t.drop=2]]},
  E:{n:'處刑人',s:['gl','am','wp'],b:[['+10% 暴擊率、+50% 暴擊傷害',t=>{t.cc+=10;t.cm+=50}],['斬殺：敵人生命低於 25% 時傷害 ×2',t=>t.exe=1]]},
- F:{n:'秘術師',s:['oh','bl','hm'],b:[['增加 40% 技能傷害',t=>t.skd+=40],['獲得冰霜新星（120% 傷害）',t=>t.nova+=120]]},
+ F:{n:'秘術師',s:['oh','bl','hm'],b:[['增加 40% 技能傷害',t=>t.skd+=40],['獲得冰霜新星（80% 傷害）',t=>t.nova+=80]]},
  G:{n:'疾影',s:['bt','bl','gl'],b:[['閃避值 ×1.4',t=>t.eva*=1.4],['獲得衝刺斬（150% 傷害）、移動速度 +30%',t=>{t.dash+=150;t.ms+=30}]]}};
 const SPN={wp:'之刃',oh:'之盾',hm:'之盔',ch:'之鎧',gl:'之爪',bt:'之履',bl:'之帶',rg:'之戒',am:'之墜'};
 const PRE=['災厄','血腥','寂靜','骸骨','風暴','死亡','怨恨','暗影','烈焰','冰霜','荊棘','月蝕'],SUF=['之握','之冠','之牙','之誓','之脊','之環','之影','之歌','之痕','之門'];
 const UNQ={ign3:['燎原','點燃可疊加，最高 3 倍傷害'],chainF:['雷鳴','連鎖傷害不衰減；攻擊範圍減半'],critN:['霜爆','暴擊時觸發冰霜新星（冷卻 1 秒），並獲得至少 100% 冰霜新星'],
  orb4:['日冕','環繞火球變成 4 顆，每顆傷害 −25%'],glass:['玻璃','增加 60% 傷害；最大生命減少 30%'],giant:['巨人','增加 100% 攻擊範圍'],
  exe:['處刑','斬殺門檻提高到 40% 生命；對守衛傷害 ×1.3'],leech:['血祭','擊殺回復 8% 最大生命'],shat:['碎冰','凍結中的敵人死亡時爆炸，對周圍造成其最大生命 20% 傷害'],
- dashx:['疾影','衝刺斬冷卻 3 → 2 秒，並獲得至少 100% 衝刺斬']},UK=Object.keys(UNQ),
+ dashx:['疾影','衝刺斬傷害 ×2，並獲得至少 100% 衝刺斬']},UK=Object.keys(UNQ),
 KM={hp:['堅韌','怪物血量 +40%','掉落數量 +20%',20,0],atk:['兇暴','怪物傷害 +30%','稀有度 +25%',0,25],spd:['迅捷','怪物移動速度 +30%','掉落數量 +15%',15,0],
  pen:['侵蝕','你的抗性 −20%','稀有度 +30%',0,30],elite:['精英','精英出現率 ×3','掉落數量 +25%',25,0],time:['限時','限時 120 秒','完成必得一件傳奇',0,0]},KMK=Object.keys(KM),KNEED=40,
 HLV=[20,40,60,80],HERO={
@@ -211,14 +211,14 @@ function stats(eq){const t=Z();for(const it of Object.values(eq)){if(!it)continu
   t.ra+=3*TL('res');t.mf+=10*TL('grd');t.drop*=1+.05*TL('grd');t.es*=1.1**TL('vit');
   const sc=setCount(eq);for(const k in sc)SETS[k].b.forEach((b,i)=>{if(sc[k]>=i+2)b[1](t)});
   const u=t.u={};for(const it of Object.values(eq))if(it&&it.u)u[it.u]=1;for(const k in TU)u[k]=1;
-  if(u.chainF)t.area=(100+t.area)*.5-100;if(u.giant)t.area+=100;if(u.critN)t.nova=Math.max(t.nova,100);if(u.dashx)t.dash=Math.max(t.dash,100);if(u.orb4)t.orb*=.75;if(u.glass){t.inc+=60;t.lifep-=30}if(u.exe)t.exe=1;
-  const w=eq.wp,aps=Math.min(5,(w?BASES.wp[w.b].aps:1.1)*(1+t.as/100)),dmg=(6+S.lv+t.wdmg+t.flat)*(1+t.inc/100)*1.1**TL('str')*(S.hero==='smith'&&HB(3)==='a'?1+S.fh/1000:1),cc=Math.min(75,5+t.cc),cm=150+t.cm,skm=1+t.skd/100;
+  if(u.chainF)t.area=(100+t.area)*.5-100;if(u.giant)t.area+=100;if(u.critN)t.nova=Math.max(t.nova,100);if(u.dashx)t.dash=Math.max(t.dash,100)*2;if(u.orb4)t.orb*=.75;if(u.glass){t.inc+=60;t.lifep-=30}if(u.exe)t.exe=1;
+  const w=eq.wp,aps=Math.min(5,(w?BASES.wp[w.b].aps:1.1)*(1+t.as/100)),dmg=(6+S.lv+t.wdmg+t.flat)*(1+t.inc/100)*1.1**TL('str')*(S.hero==='smith'&&HB(3)==='a'?1+S.fh/1000:1),cc=Math.min(75,5+t.cc),cm=150+t.cm,skm=(1+(t.inc+t.skd)/100)/(1+t.inc/100);
   const mhp=(50+S.lv*12+t.life)*(1+t.lifep/100)*1.1**TL('vit'),arm=t.arm*(1+t.armp/100),blk=Math.min(60,t.blk),chill=Math.min(60,t.chill),dps=dmg*aps*(1+t.dbl)*(1+cc/100*(cm/100-1))*(u.exe?1.55:t.exe?1.15:1);
   const h=monAtk(S.mx),dr=Math.min(.8,arm/(arm+3*h)),dg=Math.min(.6,t.eva/(t.eva+4*h)),reg=1+t.reg+mhp*.005,pen=PEN(S.mx);
   const res={ph:dr,fi:Math.min(75,t.rf+t.ra-pen)/100,co:Math.min(75,t.rc+t.ra-pen)/100,li:Math.min(75,t.rl+t.ra-pen)/100},dred=Math.min(40,t.dred);
   const take=Object.entries(MIX0).reduce((s,[k,w])=>s+w*(1-res[k]),0)*(1-dred/100);
-  // 攻擊戰力 = 實戰單體每秒傷害 × √清怪倍率（以 sim-builds.js 實測打王 DPS 校正；傳奇特效的係數也是實測，疾影長靴實際效果遠大於冷卻比例：點燃不吃攻速、新星每 4 秒、衝刺每 3 秒、火球約每秒 1.2 次）
-  const one=dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(.25+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/(u.dashx?1:3)+t.orb*(u.orb4?2.4:1.2)),A=(one+heroA(dmg,skm,dps))*Math.sqrt((1+Math.max(-50,t.area)/250)*(1+t.chain*(u.chainF?.43:.3)));
+  // 攻擊戰力 = 實戰單體每秒傷害 × √清怪倍率（以 sim-builds.js 實測打王 DPS 校正；傳奇特效的係數也是實測：點燃不吃攻速、新星每 4 秒、衝刺每 3 秒、火球約每秒 1.2 次）
+  const one=dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(.25+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/3+t.orb*(u.orb4?2.4:1.2)),A=(one+heroA(dmg,skm,dps))*Math.sqrt((1+Math.max(-50,t.area)/250)*(1+t.chain*(u.chainF?.43:.3)));
   const D=(mhp+t.es)/(take*(1-dg)*(1-blk/100))*(1+Math.min(2,(reg+t.loh*aps)/(h*2)))*(1+t.thorn*.3)*(t.cheat?1.2:1)*(1+Math.min(.5,t.kb/80))*(1+chill/200)*(1+t.nova/1000);
   return{...t,dmg,aps,cc,cm,skm,mhp,arm,blk,chill,dps,one,dr,dg,reg,A,D,res,dred,pen}}
 let BV=0;
@@ -307,7 +307,7 @@ function tick(dt){if(dead>0){dead-=dt;if(dead<=0){S.hp=ST.mhp;S.es=ST.es;clearFi
   if(S.hero==='ash')ashTick(dt);else if(S.hero==='smith')smithTick(dt);
   if(tg&&D(H,tg)<=reach+tg.r+1&&pT>=iv){pT=0;swing(tg);if(R()<ST.dbl&&tg.hp>0)swing(tg)}
   if(ST.nova&&(nT+=dt)>=4&&EN.length){nT=0;nova()}
-  if(ST.dash&&(dT+=dt)>=(ST.u.dashx?2:3)&&dash())dT=0;
+  if(ST.dash&&(dT+=dt)>=3&&dash())dT=0;
   oA+=dt*3;const orbs=ST.orb?(ST.u.orb4?[0,1.571,3.142,4.712]:[0,Math.PI]).map(a=>({x:H.x+Math.cos(oA+a)*46,y:H.y+Math.sin(oA+a)*32})):[];
   for(const e of EN){if(e.hp<=0)continue;e.ot-=dt;
     for(const o of orbs)if(e.ot<=0&&D(o,e)<e.r+7){hitE(e,ST.dmg*ST.orb/100*ST.skm,'orb');e.ot=.5}
