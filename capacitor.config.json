@@ -1,0 +1,9 @@
+{
+  "appId": "com.abyssloot.app",
+  "appName": "深淵刷寶",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0e0b09"
+  }
+}
