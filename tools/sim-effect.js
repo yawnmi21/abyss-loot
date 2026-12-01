@@ -17,12 +17,12 @@ if (!bname) { console.log('找不到流派：', want, '\n可用：', Object.keys
 const hb = kind === 'hero' ? [...(a3 || '0000')].map((c) => (c === '0' ? null : c)) : [];
 
 function run(on, F) {
-  Object.assign(S, { lv: 85, mx: F, f: F, best: F, k: 0, auto: false, hold: 0, tal: {}, kc: 0, dc: 0, hero: null, hb: {}, fh: 0,
+  Object.assign(S, { lv: 85, mx: F, f: F, best: F, k: 0, auto: false, hold: 0, tal: {}, kc: 0, dc: 0, hero: null, hb: {}, fh: 0, mk: 0,
     salv: { 0: true, 1: true, 2: true } });
   G.EN().length = 0; G.heroReset();
   const eq = BUILDS[bname]();
   if (on && kind === 'legend') eq.am.u = key;
-  if (on && kind === 'hero') { S.hero = key; S.hb = { [key]: hb }; }
+  if (on && kind === 'hero') { S.hero = key; S.hb = { [key]: hb }; if (key === 'walk') S.mk = hb[2] === 'a' ? 30 : 20; } // 深淵行者以疊滿印記量測
   if (on && kind === 'set') {
     const st = G.SETS[key]; if (!st) { console.log('沒有這個套裝鍵：', key); process.exit(1); }
     for (const sl of st.s) { const loc = sl === 'rg' ? 'r1' : sl; if (eq[loc]) eq[loc].set = key; }
