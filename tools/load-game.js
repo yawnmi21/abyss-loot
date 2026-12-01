@@ -12,7 +12,7 @@ module.exports = function loadGame({ save = null, width = 360, height = 300 } = 
     set: () => true,
   });
   const el = (id) => ({
-    id, style: {}, classList: { add() {}, remove() {} }, setAttribute() {}, firstChild: {}, dataset: {},
+    id, style: {}, classList: { add() {}, remove() {} }, setAttribute() {}, addEventListener() {}, firstChild: {}, dataset: {},
     innerHTML: '', textContent: '',
     clientWidth: id === 'cv' ? width : 0, clientHeight: id === 'cv' ? height : 0,
     getContext: () => ctx2d,

@@ -149,6 +149,13 @@ const UNQ={ign3:['燎原之心','點燃可疊加，最高 3 倍傷害'],chainF:[
  dashx:['疾影長靴','衝刺斬冷卻 3 → 2 秒，並獲得至少 100% 衝刺斬']},UK=Object.keys(UNQ),
 KM={hp:['堅韌','怪物血量 +40%','掉落數量 +20%',20,0],atk:['兇暴','怪物傷害 +30%','稀有度 +25%',0,25],spd:['迅捷','怪物移動速度 +30%','掉落數量 +15%',15,0],
  pen:['侵蝕','你的抗性 −20%','稀有度 +30%',0,30],elite:['精英','精英出現率 ×3','掉落數量 +25%',25,0],time:['限時','限時 120 秒','完成必得一件傳奇',0,0]},KMK=Object.keys(KM),KNEED=40,
+HLV=[20,40,60,80],HERO={
+ ash:{n:'餘燼祭司',d:'擊殺留下餘燼，會飛向你並被吸收。集滿 10 顆時點擊戰場召喚隕石；5 秒沒點會自動落在敵人最多的地方。',
+  b:[['隕石落地留下火海 4 秒','餘燼上限 10 → 6，隕石範圍 ×0.8、傷害 ×0.65'],['吸收餘燼回復 1% 生命','集滿時立刻自動施放（不用等 5 秒）'],['隕石擊殺的敵人掉 2 顆餘燼','守衛每損失 10% 生命掉 1 顆餘燼'],
+   ['天火：不再自動施放；超過上限的每顆餘燼讓隕石傷害 +15%，沒有上限','餘燼護體：不再召喚隕石；每顆餘燼（最多 10）讓受到的傷害 −3%']]},
+ smith:{n:'熔魂鐵匠',d:'被分解的魔法以上裝備會變成戰場砲台 10 秒：魔法 1 座、稀有 2 座、傳奇與套裝是巨砲。需要在工坊開啟自動分解。',
+  b:[['砲台持續 20 秒','砲台繼承該裝備的點燃、緩速、連鎖詞綴'],['3 座以上時砲台之間連線放電','砲台消失時爆炸'],['分解返還碎片 +50%','傳奇巨砲存在期間，你獲得它的傳奇特效'],
+   ['熔爐之心：不再生成砲台；每分解一件裝備傷害 +0.1%（轉生重置）','鋼鐵軍團：普通裝備也會變成砲台、每次多 1 座、上限 6 → 11，但你的普攻傷害 −30%']]}},
 LEG=['灰燼王冠','弒神者','深淵之心','永夜','星墜','血王遺恨','虛空低語','燼火誓約'];
 const THEME=['腐爛墓穴','蝙蝠洞窟','骸骨迴廊','沼澤巢穴','墮落修院','熔岩裂谷','虛空邊境','深淵王座'];
 const EL={ph:'物理',fi:'火焰',co:'冰冷',li:'閃電'},ELC={ph:'#ffd0c0',fi:'#ff7a3a',co:'#9fd3ff',li:'#f4e25c'};
@@ -159,12 +166,13 @@ const TAL=[['str','深淵之力','全部傷害 ×1.1（每級相乘）',1,1.45,0
  ['xp','智慧','經驗 +20%',1,1.6,0],['res','元素親和','全部抗性 +3%',3,1.7,10],['st','捷徑','轉生後從第 5×等級 層開始（最多歷史最深的一半）',3,1.8,0],
  ['off','長眠','離線結算上限 +1 小時',5,2,8],['fg','鍛造大師','強化花費 −5%',4,1.7,10]];
 const ESS=d=>d<30?0:Math.floor(5*(d/10)**2.2);
+const HB=i=>S.hero&&S.lv>=HLV[i]?(S.hb[S.hero]||[])[i]||null:null;
 const PEN=f=>Math.min(60,Math.floor((f-1)/10)*6),MIX0={ph:.55,fi:.15,co:.15,li:.15};
 const NA=1.4,CR=1.03,EZ=f=>Math.min(1,.45+.055*f),monAtk=f=>4*1.12**(f-1)*NA*CR**(f-1)*EZ(f),monHp=f=>25*1.15**(f-1)*CR**(f-1)*EZ(f);
 const KEY='abyss-loot-v1';
 
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-let armReb=false,aeT=0,OFF=null,tab='char',sel=null,armReset=false,armImp=false,nC=0,corMsg='',saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0;
+let armReb=false,aeT=0,OFF=null,tab='char',sel=null,armReset=false,armImp=false,nC=0,corMsg='',emb=0,EM=[],FZ=[],metT=0,TUR=[],TU={},zT=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0;
 const roll=(a,il,m)=>{const av=TB.filter(t=>il>=t[0]);let u=R()*av.reduce((s,t)=>s+t[3],0),i=0;for(;i<av.length-1;i++){u-=av[i][3];if(u<=0)break}
   const L=LV(a[0],il);return{k:a[0],v:a[5]?a[2](il):Math.max(1,Math.round(a[2](L)*(av[i][1]+R()*(av[i][2]-av[i][1]))*m)),t:5-i}};
 function reval(x,it){const a=AFK[x.k];if(!x.t||a[5])return;const b=TB[5-x.t];x.v=Math.max(1,Math.round(a[2](LV(x.k,it.il))*(b[1]+R()*(b[2]-b[1]))*(it.m||1)))}
@@ -189,22 +197,22 @@ if(S.v===1){S.v=2;S.c.au=0;S.c.dv=0;S.es=0;if(S.eq.rg){S.eq.r1=S.eq.rg;delete S.
   const fix=it=>{it.b=0;it.m=it.r===3?1.25:it.r===4?1.15:1;it.imp=mkImp(it.s,0,it.il);for(const a of it.a)if(a.t==null)a.t=0};
   S.inv.forEach(fix);Object.values(S.eq).forEach(x=>x&&fix(x));S.log.unshift(['裝備系統已更新：舊裝備保留詞綴，標示為「舊」，可用混沌石重洗。','grn'])}
 
-if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
+if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 const TL=k=>S.tal[k]||0,tcost=k=>{const t=TAL.find(x=>x[0]===k);return Math.ceil(t[3]*t[4]**TL(k))},ENC=it=>Math.ceil(10*1.18**(it.en||0)*(1+it.il/50)*(1-.05*TL('fg'))),REF=it=>SH[it.r]+Math.floor((it.ens||0)*.5);
 const Z=()=>({wdmg:0,flat:0,inc:0,as:0,cc:0,cm:0,life:0,lifep:0,arm:0,eva:0,es:0,blk:0,skd:0,reg:0,loh:0,mf:0,armp:0,dbl:0,thorn:0,cheat:0,drop:1,exe:0,area:0,ms:0,kb:0,burn:0,chill:0,chain:0,nova:0,dash:0,orb:0,rf:0,rc:0,rl:0,ra:0,dred:0});
 const setCount=eq=>{const c={};for(const it of Object.values(eq))if(it&&it.set)c[it.set]=(c[it.set]||0)+1;return c};
 function stats(eq){const t=Z();for(const it of Object.values(eq)){if(!it)continue;const n=it.en||0,f=k=>k==='chain'?1:ESC.has(k)?1+.05*n:1+.01*n;for(const x of it.imp)t[x.k]+=x.v*f(x.k);for(const x of it.a)t[x.k]+=x.v*f(x.k)}
   t.ra+=3*TL('res');t.mf+=10*TL('grd');t.drop*=1+.05*TL('grd');t.es*=1.1**TL('vit');
   const sc=setCount(eq);for(const k in sc)SETS[k].b.forEach((b,i)=>{if(sc[k]>=i+2)b[1](t)});
-  const u=t.u={};for(const it of Object.values(eq))if(it&&it.u)u[it.u]=1;
+  const u=t.u={};for(const it of Object.values(eq))if(it&&it.u)u[it.u]=1;for(const k in TU)u[k]=1;
   if(u.chainF)t.area=(100+t.area)*.5-100;if(u.giant)t.area+=100;if(u.critN)t.nova=Math.max(t.nova,100);if(u.dashx)t.dash=Math.max(t.dash,100);if(u.orb4)t.orb*=.75;if(u.glass){t.inc+=60;t.lifep-=30}if(u.exe)t.exe=1;
-  const w=eq.wp,aps=Math.min(5,(w?BASES.wp[w.b].aps:1.1)*(1+t.as/100)),dmg=(6+S.lv+t.wdmg+t.flat)*(1+t.inc/100)*1.1**TL('str'),cc=Math.min(75,5+t.cc),cm=150+t.cm,skm=1+t.skd/100;
+  const w=eq.wp,aps=Math.min(5,(w?BASES.wp[w.b].aps:1.1)*(1+t.as/100)),dmg=(6+S.lv+t.wdmg+t.flat)*(1+t.inc/100)*1.1**TL('str')*(S.hero==='smith'&&HB(3)==='a'?1+S.fh/1000:1),cc=Math.min(75,5+t.cc),cm=150+t.cm,skm=1+t.skd/100;
   const mhp=(50+S.lv*12+t.life)*(1+t.lifep/100)*1.1**TL('vit'),arm=t.arm*(1+t.armp/100),blk=Math.min(60,t.blk),chill=Math.min(60,t.chill),dps=dmg*aps*(1+t.dbl)*(1+cc/100*(cm/100-1))*(u.exe?1.55:t.exe?1.15:1);
   const h=monAtk(S.mx),dr=Math.min(.8,arm/(arm+3*h)),dg=Math.min(.6,t.eva/(t.eva+4*h)),reg=1+t.reg+mhp*.005,pen=PEN(S.mx);
   const res={ph:dr,fi:Math.min(75,t.rf+t.ra-pen)/100,co:Math.min(75,t.rc+t.ra-pen)/100,li:Math.min(75,t.rl+t.ra-pen)/100},dred=Math.min(40,t.dred);
   const take=Object.entries(MIX0).reduce((s,[k,w])=>s+w*(1-res[k]),0)*(1-dred/100);
   // 攻擊戰力 = 實戰單體每秒傷害 × √清怪倍率（以 sim-builds.js 實測打王 DPS 校正；傳奇特效的係數也是實測，疾影長靴實際效果遠大於冷卻比例：點燃不吃攻速、新星每 4 秒、衝刺每 3 秒、火球約每秒 1.2 次）
-  const one=dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(.25+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/(u.dashx?1:3)+t.orb*(u.orb4?2.4:1.2)),A=one*Math.sqrt((1+Math.max(-50,t.area)/250)*(1+t.chain*(u.chainF?.43:.3)));
+  const one=dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(.25+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/(u.dashx?1:3)+t.orb*(u.orb4?2.4:1.2)),A=(one+heroA(dmg,skm,dps))*Math.sqrt((1+Math.max(-50,t.area)/250)*(1+t.chain*(u.chainF?.43:.3)));
   const D=(mhp+t.es)/(take*(1-dg)*(1-blk/100))*(1+Math.min(2,(reg+t.loh*aps)/(h*2)))*(1+t.thorn*.3)*(t.cheat?1.2:1)*(1+Math.min(.5,t.kb/80))*(1+chill/200)*(1+t.nova/1000);
   return{...t,dmg,aps,cc,cm,skm,mhp,arm,blk,chill,dps,one,dr,dg,reg,A,D,res,dred,pen}}
 const recalc=()=>{ST=stats(S.eq);S.hp=Math.min(S.hp,ST.mhp);S.es=Math.min(S.es||0,ST.es)};
@@ -221,7 +229,7 @@ const theme=()=>THEME[Math.floor((S.f-1)/5)%THEME.length],bk=()=>BOSSK[Math.floo
 const mname=()=>boss()?`守衛・${theme()}之主（${bk()[0]}）`:theme();
 function log(t,c){S.log.unshift([t,c||'']);S.log.length=Math.min(S.log.length,60);if(tab==='log')dirty=true}
 const iname=it=>(it.n?it.n+' ':'')+bname(it)+(it.en?' +'+it.en:''),EN_=it=>it.en?` +${it.en}`:'';
-function give(it){if(S.salv[it.r]||(it.r<3&&S.min>0&&score(it)<S.min)){S.sh+=SH[it.r];return}
+function give(it){if(S.salv[it.r]||(it.r<3&&S.min>0&&score(it)<S.min)){S.sh+=SH[it.r];forge(it,SH[it.r]);return}
   if(S.inv.length>=40){S.sh+=SH[it.r];log(`背包已滿，自動分解 ${iname(it)}`,'dim');return}
   S.inv.push(it);if(it.r>=1)log(`掉落：<span class="r${it.r}" style="color:var(--rc)">${iname(it)}</span> <span class="dim">iLv${it.il}</span>`);dirty=true}
 function kill(e){S.kc=(S.kc||0)+(e.mini?0:1);if(e.mini){S.xp+=1;return}const f=S.f,b=e.b,el=e.el,xm=b?5:el?3:1;S.xp+=Math.ceil(3*1.13**f*xm*(1+.2*TL('xp')));
@@ -232,7 +240,7 @@ function kill(e){S.kc=(S.kc||0)+(e.mini?0:1);if(e.mini){S.xp+=1;return}const f=S
   for(const c of CUR)if(R()<c[3]*(b?5:el?3:1)*(1+f/80)*(ST.drop>1?1.5:1)){S.c[c[0]]++;log(`獲得 ${c[1]}`,'dim');dirty=true}
   if(el)log(`擊殺精英 ${MT[e.ty].n}`,'dim');
   S.k++;if(S.run&&S.k>=kpf()){if(S.run.ph)runEnd(true);else{S.run.ph=1;S.k=0;clearField();log('鑰石層：守衛現身！','grn')}return}
-  if(S.k>=kpf()){if(b)log(`擊敗第 ${f} 層守衛！`,'grn');if((S.auto&&S.hold<=0)||b){S.f++;S.k=0;if(S.f>S.mx){S.mx=S.f;S.best=Math.max(S.best,S.mx);recalc();dirty=true}clearField()}else S.k=kpf()}}
+  if(S.k>=kpf()){if(b)log(`擊敗第 ${f} 層守衛！`,'grn');if((S.auto&&S.hold<=0)||b){S.f++;S.k=0;if(S.f>S.mx){S.mx=S.f;if(S.mx===20&&!S.hero)log('英雄已解鎖！到「英雄」分頁選擇。','grn');S.best=Math.max(S.best,S.mx);recalc();dirty=true}clearField()}else S.k=kpf()}}
 
 const now=()=>performance.now(),D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function edge(){const sd=ri(0,3);return[sd<2?R()*FW:sd===2?-12:FW+12,sd>=2?R()*FH:sd===0?-12:FH+12]}
@@ -242,16 +250,16 @@ function spawnE(ty,x,y,mini){const f=S.f,b=ty==='B',T=b?MT.n:MT[ty],el=!b&&!mini
   let mx={...(T.mx||{ph:1})};if(el){const k=pick(['fi','co','li']);for(const q in mx)mx[q]*=.7;mx[k]=(mx[k]||0)+.3}
   EN.push({mx,ty:b?'B':ty,x,y,hp,max:hp,atk,aps:.9,at:0,ab:0,spd:(b?24:30+R()*12)*T.spd*(S.run&&S.run.m.spd?1.3:1),r:(b?17:T.r)+(el?3:0),b,el,mini,bt:0,bd:0,sl:0,sp:0,fz:0,ot:0})}
 function pickType(){const p=Object.keys(MT).filter(k=>S.f>=MT[k].f);let u=R()*p.reduce((s,k)=>s+MT[k].w,0);for(const k of p){u-=MT[k].w;if(u<=0)return k}return'n'}
-const clearField=()=>{EN=[];PR=[];DZ=[];spT=0};
+const clearField=()=>{EN=[];PR=[];DZ=[];spT=0;EM=[];FZ=[]};
 function fx(o){if(OFF)return;o.t0=now();FX.push(o);if(FX.length>140)FX.shift()}
-const DNC={hit:'#fff1dc',nova:'#9fd3ff',dash:'#ffb35c',orb:'#ff8a3c',burn:'#ff7a3a',thorn:'#d08bff'};let dnN=0;
+const DNC={met:'#ffb347',tur:'#c8d0d8',hit:'#fff1dc',nova:'#9fd3ff',dash:'#ffb35c',orb:'#ff8a3c',burn:'#ff7a3a',thorn:'#d08bff'};let dnN=0;
 function dn(x,y,v,src,cr){if(OFF||S.dn===false||v<.5)return;if(FX.length>110&&!cr)return;fx({k:'dn',x:x+(R()*12-6),y,s:fmt(v)+(cr?'!':''),c:cr?'#ffd23a':DNC[src]||'#fff',sz:cr?19:src==='burn'?11:src==='hit'?14:13,d:cr?900:700})}
 function nearest(p,ex){let bst=null,bd=1e9;for(const e of EN){if(e.hp<=0||(ex&&ex.has(e)))continue;const d=D(p,e);if(d<bd){bd=d;bst=e}}return bst}
 function stepTo(p,q,dist,stop){const d=D(p,q);if(d<=stop)return;const m=Math.min(dist,d-stop);p.x+=(q.x-p.x)/d*m;p.y+=(q.y-p.y)/d*m}
-function hitE(e,d,src,cr){if(e.hp<=0)return;if(ST.exe&&e.hp<e.max*(ST.u.exe?.4:.25))d*=2;if(e.b&&ST.u.exe)d*=1.3;e.hp-=d;dn(e.x,e.y-e.r-4,d,src,cr);
+function hitE(e,d,src,cr){if(e.hp<=0)return;if(src==='met')e.ms=1;if(ST.exe&&e.hp<e.max*(ST.u.exe?.4:.25))d*=2;if(e.b&&ST.u.exe)d*=1.3;e.hp-=d;dn(e.x,e.y-e.r-4,d,src,cr);if(e.b&&S.hero==='ash'&&HB(2)==='b'){const q=Math.floor((1-Math.max(0,e.hp)/e.max)*10);while((e.eg||0)<q){e.eg=(e.eg||0)+1;dropEm(e.x,e.y,1)}}
   if(ST.burn){e.bt=3;const nb=d*ST.burn/100*ST.skm;e.bd=ST.u.ign3?Math.min(e.bd+nb,Math.max(e.bd,nb*3)):Math.max(e.bd,nb)}if(ST.chill){e.sl=2;e.sp=ST.chill/100}
   if(ST.kb&&src==='hit'){const dd=D(H,e)||1,k=ST.kb*(e.b||e.ty==='t'?.3:1);e.x+=(e.x-H.x)/dd*k;e.y+=(e.y-H.y)/dd*k}}
-function swing(tg){let d=ST.dmg;const cr=R()*100<ST.cc;if(cr)d*=ST.cm/100;const sr=20*(1+ST.area/100),hs=new Set();
+function swing(tg){let d=ST.dmg*(S.hero==='smith'&&HB(3)==='b'?.7:1);const cr=R()*100<ST.cc;if(cr)d*=ST.cm/100;const sr=20*(1+ST.area/100),hs=new Set();
   for(const e of EN)if(e.hp>0&&D(e,tg)<=sr+e.r){hitE(e,d,'hit',cr);hs.add(e)}
   fx({k:'ring',x:tg.x,y:tg.y,r:sr,c:cr?'#ffd23a':'#ffb35c',d:180,w:cr?3:2});
   let l=tg;for(let i=0;i<ST.chain;i++){const n=nearest(l,hs);if(!n||D(l,n)>130)break;hitE(n,d*(ST.u.chainF?1:.7),'hit');hs.add(n);fx({k:'line',x:l.x,y:l.y,x2:n.x,y2:n.y,c:'#9fd3ff',d:220});l=n}
@@ -264,7 +272,7 @@ function dash(){let t=null,bd=-1;for(const e of EN){const d=D(H,e);if(e.hp>0&&d>
 function hurt(atk,e,mx){mx=mx||(e&&e.mx)||{ph:1};if(R()<Math.min(.6,ST.eva/(ST.eva+4*atk))){fx({k:'txt',x:H.x,y:H.y-16,s:'閃避',c:'#9fd3ff',d:500});return}
   if(R()*100<ST.blk){fx({k:'txt',x:H.x,y:H.y-16,s:'格擋',c:'#ffe08a',d:500});return}
   const pen=PEN(S.f)+(S.run&&S.run.m.pen?20:0);let tk=0;for(const k in mx){const a=atk*mx[k];tk+=k==='ph'?a*(1-Math.min(.8,ST.arm/(ST.arm+3*a))):a*(1-Math.min(75,(ST[{fi:'rf',co:'rc',li:'rl'}[k]]||0)+ST.ra-pen)/100)}
-  tk*=1-ST.dred/100;esD=2;if(ST.thorn&&e&&!e.rg){e.hp-=tk*ST.thorn;dn(e.x,e.y-e.r-4,tk*ST.thorn,'thorn')}
+  tk*=1-ST.dred/100;if(S.hero==='ash'&&HB(3)==='b')tk*=1-.03*Math.min(10,emb);esD=2;if(ST.thorn&&e&&!e.rg){e.hp-=tk*ST.thorn;dn(e.x,e.y-e.r-4,tk*ST.thorn,'thorn')}
   if(S.es>0){const a=Math.min(S.es,tk);S.es-=a;if(a>=.5)dn(H.x,H.y-18,a,'nova');tk-=a}S.hp-=tk;if(tk>=.5&&!OFF&&S.dn!==false)fx({k:'dn',x:H.x+(R()*10-5),y:H.y-14,s:'-'+fmt(tk),c:'#ff5a5a',sz:14,d:700});
   if(S.hp<=0&&ST.cheat&&cd<=0){S.hp=ST.mhp*.5;cd=60;log('血王遺產發動：逃過一死','grn')}
   if(S.hp<=0)die(e)}
@@ -284,6 +292,7 @@ function tick(dt){if(dead>0){dead-=dt;if(dead<=0){S.hp=ST.mhp;S.es=ST.es;clearFi
   else if(tg)stepTo(H,tg,hs,reach+tg.r-2);else stepTo(H,{x:FW/2,y:FH/2},40*dt,0);
   H.x=Math.max(H.r,Math.min(FW-H.r,H.x));H.y=Math.max(H.r,Math.min(FH-H.r,H.y));
   const iv=1/ST.aps;pT=Math.min(pT+dt,iv);
+  if(S.hero==='ash')ashTick(dt);else if(S.hero==='smith')smithTick(dt);
   if(tg&&D(H,tg)<=reach+tg.r+1&&pT>=iv){pT=0;swing(tg);if(R()<ST.dbl&&tg.hp>0)swing(tg)}
   if(ST.nova&&(nT+=dt)>=4&&EN.length){nT=0;nova()}
   if(ST.dash&&(dT+=dt)>=(ST.u.dashx?2:3)&&dash())dT=0;
@@ -304,9 +313,10 @@ function tick(dt){if(dead>0){dead-=dt;if(dead<=0){S.hp=ST.mhp;S.es=ST.es;clearFi
   for(const e of EN){if(!e.in&&e.x>=e.r&&e.y>=e.r&&e.x<=FW-e.r&&e.y<=FH-e.r)e.in=1;if(e.in){e.x=Math.max(e.r,Math.min(FW-e.r,e.x));e.y=Math.max(e.r,Math.min(FH-e.r,e.y))}}
   for(let i=0;i<EN.length;i++)for(let j=i+1;j<EN.length;j++){const a=EN[i],c=EN[j],d=D(a,c)||.01,m=a.r+c.r-d;if(m>0){const ux=(c.x-a.x)/d*m/2,uy=(c.y-a.y)/d*m/2;a.x-=ux;a.y-=uy;c.x+=ux;c.y+=uy}}
   const ded=EN.filter(e=>e.hp<=0);if(ded.length){EN=EN.filter(e=>e.hp>0);const f0=S.f;
-    for(const e of ded){if(S.f!==f0)break;if(ST.u.shat&&e.fz>0)for(const o of EN)if(D(o,e)<=70+o.r)hitE(o,e.max*.2,'nova');if(ST.u.leech&&!e.mini)S.hp=Math.min(ST.mhp,S.hp+ST.mhp*.08);if(e.ty==='s'&&!e.mini)for(let i=0;i<2;i++)spawnE('q',e.x+R()*16-8,e.y+R()*16-8,1);kill(e)}}}
+    for(const e of ded){if(S.f!==f0)break;if(ST.u.shat&&e.fz>0)for(const o of EN)if(D(o,e)<=70+o.r)hitE(o,e.max*.2,'nova');if(S.hero==='ash'&&!e.mini)dropEm(e.x,e.y,e.ms&&HB(2)==='a'?2:1);if(ST.u.leech&&!e.mini)S.hp=Math.min(ST.mhp,S.hp+ST.mhp*.08);if(e.ty==='s'&&!e.mini)for(let i=0;i<2;i++)spawnE('q',e.x+R()*16-8,e.y+R()*16-8,1);kill(e)}}}
 
 const cv=$('cv');
+cv.addEventListener('pointerdown',ev=>{if(S.hero!=='ash'||HB(3)==='b'||emb<EMAX()||dead>0)return;const r=cv.getBoundingClientRect();meteor(ev.clientX-r.left,ev.clientY-r.top)});
 function shape(c,e){const r=e.r,x=e.x,y=e.y;c.beginPath();
   if(e.ty==='q'){c.moveTo(x,y-r*1.2);c.lineTo(x+r,y+r*.8);c.lineTo(x-r,y+r*.8);c.closePath()}
   else if(e.ty==='t')c.rect(x-r,y-r,r*2,r*2);
@@ -326,7 +336,13 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight,dp=window.devicePixelRa
     c.fillStyle='#ffe9a8';const s=Math.max(1.5,e.r*.18);c.fillRect(e.x-e.r*.45,e.y-e.r*.2,s,s);c.fillRect(e.x+e.r*.45-s,e.y-e.r*.2,s,s);
     if(e.hp<e.max){c.fillStyle='#000a';c.fillRect(e.x-e.r,e.y-e.r-8,e.r*2,3);c.fillStyle='#e0404a';c.fillRect(e.x-e.r,e.y-e.r-8,e.r*2*Math.max(0,e.hp/e.max),3)}}
   for(const p of PR){const k=Object.keys(p.mx).sort((a,b)=>p.mx[b]-p.mx[a])[0];c.fillStyle=ELC[k];c.beginPath();c.arc(p.x,p.y,3,0,7);c.fill()}
-  if(ST.orb){c.fillStyle='#ff9a3c';for(const a of[0,Math.PI]){c.beginPath();c.arc(H.x+Math.cos(oA+a)*32,H.y+Math.sin(oA+a)*32,5,0,7);c.fill()}}
+  if(ST.orb){c.fillStyle='#ff9a3c';for(const a of(ST.u.orb4?[0,1.571,3.142,4.712]:[0,Math.PI])){c.beginPath();c.arc(H.x+Math.cos(oA+a)*46,H.y+Math.sin(oA+a)*32,5,0,7);c.fill()}}
+  for(const z of FZ){c.fillStyle=`rgba(255,110,30,${.1+.15*z.t/4})`;c.beginPath();c.arc(z.x,z.y,z.r,0,7);c.fill()}
+  c.fillStyle='#ffb347';for(const o of EM){c.globalAlpha=Math.min(1,o.t/2);c.beginPath();c.arc(o.x,o.y,3.5,0,7);c.fill()}c.globalAlpha=1;
+  if(S.hero==='ash'&&HB(3)==='b')for(let i=0;i<Math.min(10,emb);i++){const a=t/500+i*.628;c.beginPath();c.arc(H.x+Math.cos(a)*20,H.y+Math.sin(a)*20,3,0,7);c.fill()}
+  if(S.hero==='ash'&&HB(3)!=='b'&&emb>=EMAX()){c.strokeStyle='#ffb347';c.lineWidth=3;c.globalAlpha=.5+.4*Math.sin(t/150);c.beginPath();c.arc(H.x,H.y,H.r+8,0,7);c.stroke();c.globalAlpha=1}
+  for(const T of TUR){const z=T.big?9:6;c.fillStyle=T.big?'#ff8f1f':T.m>1?'#f4e25c':T.m<1?'#d9d3c5':'#8796ff';c.fillRect(T.x-z,T.y-z,z*2,z*2);c.strokeStyle='#000a';c.lineWidth=2;c.strokeRect(T.x-z,T.y-z,z*2,z*2);
+    c.fillStyle='#000a';c.fillRect(T.x-z,T.y+z+2,z*2,2);c.fillStyle='#c8d0d8';c.fillRect(T.x-z,T.y+z+2,z*2*Math.max(0,T.t/(HB(0)==='a'?20:10)),2)}
   const g=c.createRadialGradient(H.x,H.y,2,H.x,H.y,28);g.addColorStop(0,'#ff7a1a70');g.addColorStop(1,'#ff7a1a00');c.fillStyle=g;c.beginPath();c.arc(H.x,H.y,28,0,7);c.fill();
   c.fillStyle=dead>0?'#555':'#ffd08a';c.beginPath();c.arc(H.x,H.y,H.r,0,7);c.fill();c.strokeStyle=S.es>1?'#7fd8ff':'#7a3a10';c.lineWidth=2;c.stroke();
   FX=FX.filter(f=>t-f.t0<f.d);for(const f of FX){const a=1-(t-f.t0)/f.d;c.globalAlpha=a;c.strokeStyle=c.fillStyle=f.c;c.lineWidth=f.w||2;
@@ -335,7 +351,7 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight,dp=window.devicePixelRa
     else{c.font='bold 13px "Noto Sans TC",sans-serif';c.textAlign='center';c.fillText(f.s,f.x,f.y-(1-a)*16)}}
   c.globalAlpha=1;if(dead>0){c.fillStyle='#000a';c.fillRect(0,0,w,h);c.fillStyle='#ff6b6b';c.font='bold 18px "Noto Sans TC",sans-serif';c.textAlign='center';c.fillText('復活中…',w/2,h/2)}}
 
-function top(){$('fl').firstChild.textContent=S.run?`鑰石 ${S.f} 層`:`第 ${S.f} 層`;$('kl').textContent=dead>0?'復活中…':S.run?(S.run.t!=null?`剩餘 ${Math.ceil(S.run.t)} 秒 · `:'')+S.run.mods.map(k=>KM[k][0]).join('・'):S.hold>0&&S.auto?`整備中 ${Math.ceil(S.hold)} 秒`:S.f<S.mx?'最深 '+S.mx:'';
+function top(){$('fl').firstChild.textContent=S.run?`鑰石 ${S.f} 層`:`第 ${S.f} 層`;$('kl').textContent=dead>0?'復活中…':S.run?(S.run.t!=null?`剩餘 ${Math.ceil(S.run.t)} 秒 · `:'')+S.run.mods.map(k=>KM[k][0]).join('・'):S.hold>0&&S.auto?`整備中 ${Math.ceil(S.hold)} 秒`:S.f<S.mx?'最深 '+S.mx:'';if(S.hero==='ash'&&dead<=0){const m=EMAX(),k=$('kl').textContent;$('kl').textContent=(k?k+' · ':'')+(HB(3)==='b'?`餘燼護體 ${Math.min(10,emb)}`:emb>=m?(HB(3)==='a'?`天火 ${emb}（+${(emb-m)*15}%）點擊施放`:'隕石就緒：點擊戰場'):`餘燼 ${emb}/${m}`)}
   const bo=boss()&&EN.find(e=>e.b);$('mn').textContent=mname();$('mn').className='mn'+(boss()?' boss':'');
   $('mhp').style.width=(bo?Math.max(0,bo.hp/bo.max):Math.min(S.k,kpf())/kpf())*100+'%';
   $('mtx').textContent=bo?`${fmt(Math.max(0,bo.hp))} / ${fmt(bo.max)}`:`擊殺 ${Math.min(S.k,kpf())} / ${kpf()}`;
@@ -350,7 +366,7 @@ function tile(it,loc){const sc=loc?null:best(it),up=sc&&sc.rel>.005;
 function render(){dirty=false;
   $('mA').textContent=fmt(ST.A);$('mD').textContent=fmt(ST.D);$('mS').textContent='評分 '+fmt(gscore());
   $('cur').innerHTML=CUR.map(c=>`<span><i style="background:${c[2]}"></i>${c[1]} ${S.c[c[0]]}</span>`).join('')+`<span><i style="background:#bbb"></i>碎片 ${fmt(S.sh)}</span>`+(S.essT?`<span><i style="background:#ff3d6e"></i>深淵精華 ${fmt(S.ess)}</span>`:'');
-  $('tabs').innerHTML=[['char','角色'],['inv',S.inv.length>=36?`背包 ${S.inv.length}/40 ⚠`:`背包 ${S.inv.length}/40`],['eq','裝備'],['key',S.run?'鑰石 ⚔':S.ks.length?`鑰石 ${S.ks.length}`:'鑰石'],['shop','工坊'],['reb',S.mx>=30?'轉生 ✦':'轉生'],['codex','圖鑑'],['log','日誌']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
+  $('tabs').innerHTML=[['char','角色'],['inv',S.inv.length>=36?`背包 ${S.inv.length}/40 ⚠`:`背包 ${S.inv.length}/40`],['eq','裝備'],['hero',!S.hero&&(S.best>=20||S.mx>=20)||S.hsw?'英雄 ✦':'英雄'],['key',S.run?'鑰石 ⚔':S.ks.length?`鑰石 ${S.ks.length}`:'鑰石'],['shop','工坊'],['reb',S.mx>=30?'轉生 ✦':'轉生'],['codex','圖鑑'],['log','日誌']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
   let h='';
   if(tab==='char')h=charHtml();
   else if(tab==='inv'){const SF={up:(a,b)=>b[1]-a[1]||score(b[0])-score(a[0]),score:(a,b)=>score(b[0])-score(a[0]),r:(a,b)=>b[0].r-a[0].r||score(b[0])-score(a[0]),il:(a,b)=>b[0].il-a[0].il||score(b[0])-score(a[0])};
@@ -359,6 +375,9 @@ function render(){dirty=false;
     <select id="sFlt" aria-label="部位">${[['all','全部部位'],...TYPES.map(t=>[t,TN[t]])].map(o=>`<option value="${o[0]}"${S.flt===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
     <button id="bBest">一鍵換上最佳</button><button id="bJunk">分解未鎖定且無提升</button></div>`+(L.length?`<div class="grid">${L.map(x=>tile(x[0])).join('')}</div>`:'<p class="dim">沒有符合的裝備。綠框代表裝上後攻防總和會提升。</p>')}
   else if(tab==='eq')h=`<div class="eq">${LOCS.map(([l,n])=>S.eq[l]?tile(S.eq[l],l):`<div class="it r0" style="opacity:.5"><em>${n}</em>空</div>`).join('')}</div><div class="sets">${Object.keys(SETS).map(k=>`<div class="box">${setBlock(k,setCount(S.eq))}</div>`).join('')}</div>`;
+  else if(tab==='hero')h=!S.hero&&S.best<20&&S.mx<20?'<div class="box"><h3>英雄</h3><p class="dim" style="margin:0">第一次到達第 20 層時解鎖。</p></div>':
+    `${S.hero?'':'<div class="box"><p style="margin:0;color:var(--c2)">選擇你的英雄。之後只有轉生時能更換。</p></div>'}${S.hsw&&S.hero?'<div class="box"><p style="margin:0;color:var(--c2)">剛轉生：這一輪可以更換一次英雄。</p></div>':''}
+    ${Object.entries(HERO).map(([k,o])=>`<div class="box"${S.hero===k?' style="border-color:var(--em)"':''}><h3>${o.n}${S.hero===k?' ✓':''}</h3><p style="margin:0 0 8px">${o.d}</p>${S.hero===k?o.b.map((p,i)=>`<div style="margin-top:12px"><b>Lv${HLV[i]}</b>${S.lv<HLV[i]?` <span class="dim">（目前 Lv${S.lv}，先選好，到等級後生效）</span>`:''}<div class="row" style="margin-top:6px">${p.map((x,j)=>`<button data-hb="${i}${'ab'[j]}" class="${(S.hb[k]||[])[i]==='ab'[j]?'on':''}" ${S.run?'disabled':''} style="flex:1 1 100%;text-align:left;padding:8px 12px">${x}</button>`).join('')}</div></div>`).join(''):`<button data-hero="${k}" ${S.hero&&!S.hsw||S.run?'disabled':''}>${S.hero?'更換為此英雄':'選擇'}</button>`}</div>`).join('')}<p class="dim">更多英雄開發中。</p>`;
   else if(tab==='key')h=`${S.run?`<div class="box"><h3>挑戰中：第 ${S.run.lv} 層鑰石</h3><p style="margin:0">${S.run.mods.map(k=>`${KM[k][0]}：${KM[k][1]} → ${KM[k][2]}`).join('<br>')}</p><p class="dim" style="margin:6px 0 0">擊殺 ${KNEED} 隻後守衛現身，擊敗即完成。死亡${S.run.t!=null?'或時間到':''}即失敗。</p></div>`:''}
     <div class="box"><h3>深淵鑰石（${S.ks.length}/12）</h3><p class="dim" style="margin:0 0 8px">守衛有 60% 機率掉落鑰石。開啟後挑戰該層：擊殺 ${KNEED} 隻再打倒守衛。完成可得寶箱（稀有以上）與更高層的鑰石；詞綴越多，難度和報酬越高，下一把鑰石也升得越多。失敗只消耗鑰石，不影響目前樓層。</p>${S.kb?`<p style="margin:0 0 8px">最高完成：第 ${S.kb} 層</p>`:''}
     ${S.ks.length?`<table class="cg">${S.ks.map(k=>`<tr><td><b>第 ${k.lv} 層</b>${k.lv>S.mx?' <span style="color:var(--atk)">高於最深</span>':''}<br>${k.m.map(x=>`<span class="dim">${KM[x][1]} →</span> ${KM[x][2]}`).join('<br>')}</td><td><button data-key="${k.id}" ${S.run||dead>0?'disabled':''}>開啟</button></td></tr>`).join('')}</table>`:'<p class="dim" style="margin:0">還沒有鑰石。擊敗第 10 層起的守衛就有機會掉落。</p>'}</div>`;
@@ -417,7 +436,7 @@ function equip(it){const b=best(it),put=(x,l)=>{S.inv=S.inv.filter(i=>i!==x);if(
 function equipAll(){for(let g=0;g<30;g++){let bi=null,bv=.005;for(const i of S.inv){const r=best(i).rel;if(r>bv){bv=r;bi=i}}if(!bi)break;equip(bi)}}
 function rebirth(){const g=ESS(S.mx);if(g<=0)return false;S.ess+=g;S.essT+=g;S.reb++;S.best=Math.max(S.best,S.mx);
   const st=Math.max(1,Math.min(Math.floor(S.best/2),5*TL('st')));log(`第 ${S.reb} 次轉生：獲得 ${g} 深淵精華，從第 ${st} 層重新出發`,'grn');
-  S.f=st;S.mx=st;S.k=0;S.lv=1;S.xp=0;S.hold=0;clearField();recalc();S.hp=ST.mhp;S.es=ST.es;return true}
+  S.f=st;S.mx=st;S.k=0;S.lv=1;S.xp=0;S.hold=0;S.fh=0;if(S.hero)S.hsw=true;heroReset();clearField();recalc();S.hp=ST.mhp;S.es=ST.es;return true}
 function buyTal(k){const t=TAL.find(x=>x[0]===k),c=tcost(k);if(S.ess<c||(t[5]&&TL(k)>=t[5]))return false;S.ess-=c;S.tal[k]=TL(k)+1;recalc();return true}
 function corrupt(it){it.cor=1;const u=R();
   if(u<.3){const k=pick(CORK.filter(k=>!it.imp.some(x=>x.k===k))),a=AFK[k];it.imp.push({k,v:a[5]?1:Math.max(1,Math.round(a[2](LV(k,it.il))*TB[4][1])),c:1});return`獲得特殊詞綴「${TX[k].replace('{v}',it.imp[it.imp.length-1].v)}」`}
@@ -431,7 +450,7 @@ function act(a){const[it,loc]=find(sel);if(!it)return;const close=()=>{sel=null;
   if(a!=='vo')corMsg='';if(a==='x')return close();
   if(a==='eq'){equip(it);close()}else if(a==='un'){S.eq[loc]=null;S.inv.push(it);recalc();close()}
   else if(a==='lk'){it.lk=!it.lk}
-  else if(a==='sv'&&!it.lk){S.inv=S.inv.filter(i=>i!==it);S.sh+=REF(it);close()}
+  else if(a==='sv'&&!it.lk){S.inv=S.inv.filter(i=>i!==it);S.sh+=REF(it);forge(it,REF(it));close()}
   else if(a==='en'){const c=ENC(it);if(S.sh>=c){S.sh-=c;it.en=(it.en||0)+1;it.ens=(it.ens||0)+c;if(loc)recalc()}}
   else if(craft(it,a)){if(loc)recalc();log(`使用通貨於 ${iname(it)}`,'dim')}
   render()}
@@ -442,21 +461,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.id&&!b.closest('#sh')){sel=+b.dataset.id;corMsg='';sheet()}
   else if(b.dataset.act)act(b.dataset.act);
   else if(b.dataset.key){startRun(+b.dataset.key);render()}
+  else if(b.dataset.hero){const k=b.dataset.hero;if((!S.hero||S.hsw)&&!S.run&&(S.best>=20||S.mx>=20)){S.hsw=false;S.hero=k;S.hb[k]=S.hb[k]||[];heroReset();recalc();log(`英雄：${HERO[k].n}`,'grn')}render()}
+  else if(b.dataset.hb&&S.hero&&!S.run){const i=+b.dataset.hb[0];(S.hb[S.hero]=S.hb[S.hero]||[])[i]=b.dataset.hb[1];heroReset();recalc();render()}
   else if(b.dataset.sv){const r=+b.dataset.sv;S.salv[r]=!S.salv[r];render()}
   else if(b.dataset.rc){const[f,n,t]=b.dataset.rc.split(',');if(S.c[f]>=+n){S.c[f]-=+n;S.c[t]++;render()}}
   else if(b.dataset.buy){const c=CUR.find(c=>c[0]===b.dataset.buy);if(S.sh>=c[4]){S.sh-=c[4];S.c[c[0]]++;render()}}
-  else if(b.id==='bAll'){const keep=S.inv.filter(i=>i.lk||i.en||!S.salv[i.r]);S.inv.filter(i=>!keep.includes(i)).forEach(i=>S.sh+=REF(i));S.inv=keep;render()}
+  else if(b.id==='bAll'){const keep=S.inv.filter(i=>i.lk||i.en||!S.salv[i.r]);S.inv.filter(i=>!keep.includes(i)).forEach(i=>{S.sh+=REF(i);forge(i,REF(i))});S.inv=keep;render()}
   else if(b.dataset.tal){buyTal(b.dataset.tal);render()}
   else if(b.id==='bReb'&&!S.run){if(armReb){armReb=false;rebirth()}else armReb=true;render()}
   else if(b.id==='bDN'){S.dn=S.dn===false;render()}
   else if(b.id==='bAE'){S.ae=!S.ae;render()}
   else if(b.id==='bBest'){equipAll();render()}
-  else if(b.id==='bJunk'){const keep=S.inv.filter(i=>i.lk||i.en||i.r>=3||best(i).rel>.005);S.inv.filter(i=>!keep.includes(i)).forEach(i=>S.sh+=REF(i));S.inv=keep;render()}
+  else if(b.id==='bJunk'){const keep=S.inv.filter(i=>i.lk||i.en||i.r>=3||best(i).rel>.005);S.inv.filter(i=>!keep.includes(i)).forEach(i=>{S.sh+=REF(i);forge(i,REF(i))});S.inv=keep;render()}
   else if(b.id==='bExp'){save();saveTxt=encSave(S);const ok=m=>{saveMsg=m;render()};ok('');navigator.clipboard?navigator.clipboard.writeText(saveTxt).then(()=>ok('已複製，請貼到備忘錄保存。'),()=>ok('無法自動複製，請長按代碼框全選後複製。')):ok('請長按代碼框全選後複製。')}
   else if(b.id==='bImp'){const d=decSave(saveTxt);if(!d){armImp=false;saveMsg='存檔代碼無效：請確認整段都有貼上。';render()}
     else if(armImp){LOCK=true;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}location.reload()}else{armImp=true;render()}}
   else if(b.id==='bReset'){if(armReset){LOCK=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{armReset=true;render()}}
-  else if(b.id==='bAuto')S.auto=!S.auto;
+  else if(b.id==='bAuto'){S.auto=!S.auto;if(S.auto&&!S.run&&S.k>=kpf()){S.k=0;if(S.f<S.mx)S.f++;clearField()}}// 已清完的樓層才開自動推進時，原本會卡住不再生怪
   else if(b.id==='bUp'&&S.f<S.mx&&!S.run){S.f++;S.k=0;clearField()}
   else if(b.id==='bDn'&&S.f>1&&!S.run){S.f--;S.k=0;S.auto=false;clearField()}
   top()});
@@ -464,12 +485,41 @@ recalc();if(S.hp<=1)S.hp=ST.mhp;S.es=ST.es;FW=cv.clientWidth||360;FH=cv.clientHe
 if(!S.log.length)log('你踏入深淵。裝備會自動掉落，點擊即可比較與裝備。');render();top();
 // 每秒最多重畫 30 次：遊戲狀態每 50ms 才更新一次，畫 60 次只是讓手機發熱
 let lastD=-1e9;(function loop(t=0){if(t-lastD>=30){lastD=t;draw()}requestAnimationFrame(loop)})();
-if(typeof __SIM==='function')__SIM({craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
+if(typeof __SIM==='function')__SIM({meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
 const save=()=>{if(LOCK)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 // 存檔代碼：UTF-8 JSON → base64（裝備名稱含中文，不能直接 btoa）
 function encSave(o){const b=new TextEncoder().encode(JSON.stringify(o));let t='';for(const x of b)t+=String.fromCharCode(x);return btoa(t)}
 function decSave(t){try{const b=atob(t.replace(/\s+/g,'')),d=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));return d&&typeof d==='object'&&d.eq&&Array.isArray(d.inv)&&d.f>=1?d:null}catch(e){return null}}
+// ===== 英雄 =====
+function EMAX(){return HB(0)==='b'?6:10}
+function heroReset(){emb=0;EM=[];FZ=[];metT=0;TUR=[];if(Object.keys(TU).length){TU={};recalc()}}
+// 英雄對攻擊戰力的貢獻（係數以 sim 實測校正）
+function heroA(dmg,skm,dps){if(S.hero==='ash'&&HB(3)!=='b')return dmg*skm*14*(HB(0)==='b'?.65:1)/16*(HB(0)==='a'?1.5:1);
+  if(S.hero==='smith'&&HB(3)!=='a')return dmg*skm*(HB(3)==='b'?3:2)*(HB(0)==='a'?1.6:1)-(HB(3)==='b'?dps*.3:0);return 0}
+function dropEm(x,y,n){for(let i=0;i<n&&EM.length<40;i++)EM.push({x:x+R()*16-8,y:y+R()*16-8,t:10})}
+function meteor(x,y){const m=EMAX(),k=(HB(0)==='b'?.65:1)*(HB(3)==='a'?1+.15*Math.max(0,emb-m):1),d=ST.dmg*14*ST.skm*k,r=70*(1+ST.area/100)*(HB(0)==='b'?.8:1);
+  for(const e of EN)if(D(e,{x,y})<=r+e.r)hitE(e,d,'met');if(HB(0)==='a')FZ.push({x,y,r,t:4,d:d*.25});
+  fx({k:'ring',x,y,r,c:'#ffb347',d:500,w:6});fx({k:'ring',x,y,r:r*.5,c:'#ff5a1a',d:350,w:4});emb=0;metT=0}
+function ashTick(dt){const m=EMAX();for(const o of EM){o.t-=dt;stepTo(o,H,110*dt,0);if(D(o,H)<H.r+28){o.t=0;emb=HB(3)==='a'?emb+1:Math.min(HB(3)==='b'?10:m,emb+1);if(HB(1)==='a')S.hp=Math.min(ST.mhp,S.hp+ST.mhp*.01)}}
+  EM=EM.filter(o=>o.t>0);for(const z of FZ){z.t-=dt;for(const e of EN)if(e.hp>0&&D(e,z)<=z.r+e.r)e.hp-=z.d*dt}FZ=FZ.filter(z=>z.t>0);
+  if(HB(3)!=='b'&&emb>=m&&HB(3)!=='a'&&EN.length&&(metT+=dt)>=(HB(1)==='b'?0:5)){let best=EN[0],bn=-1;for(const e of EN){let n=0;for(const o of EN)if(D(e,o)<60)n++;if(n>bn){bn=n;best=e}}meteor(best.x,best.y)}}
+function forge(it,sh){if(S.hero!=='smith'||!ST)return;if(HB(3)==='a'){S.fh++;recalc();return}const L=HB(3)==='b';if(it.r<1&&!L)return;if(HB(2)==='a')S.sh+=Math.round(sh*.5);
+  const cap=HB(3)==='b'?11:6,big=it.r>=3,has=k=>it.a.some(x=>x.k===k);
+  for(let i=0;i<(it.r===2?2:1)+(L?1:0);i++){if(TUR.length>=cap)turEnd(TUR.shift());
+    TUR.push({x:Math.max(10,Math.min(FW-10,H.x+R()*90-45)),y:Math.max(10,Math.min(FH-10,H.y+R()*90-45)),t:HB(0)==='a'?20:10,m:big?4:it.r===2?1.5:it.r===1?1:.7,big,cd:R(),
+      af:HB(0)==='b'?{burn:has('burn'),chill:has('chill'),chain:has('chain')}:null,u:HB(2)==='b'&&it.r===3&&it.u?it.u:null})}
+  if(TUR.some(T=>T.u))setTU()}
+function setTU(){const n={};for(const T of TUR)if(T.u)n[T.u]=1;if(Object.keys(n).join()!==Object.keys(TU).join()){TU=n;recalc()}}
+function turEnd(T){if(HB(1)==='b'){for(const e of EN)if(D(e,T)<=60+e.r)hitE(e,ST.dmg*3*T.m*ST.skm,'tur');fx({k:'ring',x:T.x,y:T.y,r:60,c:'#c8d0d8',d:350,w:4})}}
+function segD(p,a,b){const vx=b.x-a.x,vy=b.y-a.y,L=vx*vx+vy*vy||1,u=Math.max(0,Math.min(1,((p.x-a.x)*vx+(p.y-a.y)*vy)/L));return Math.hypot(a.x+vx*u-p.x,a.y+vy*u-p.y)}
+function smithTick(dt){for(const T of TUR){T.t-=dt;if((T.cd-=dt)>0)continue;let tg=null,bd=170;for(const e of EN)if(e.hp>0&&D(T,e)<bd){bd=D(T,e);tg=e}if(!tg)continue;
+    T.cd=T.big?1.5:1;const d=ST.dmg*T.m*ST.skm;hitE(tg,d,'tur');fx({k:'line',x:T.x,y:T.y,x2:tg.x,y2:tg.y,c:T.big?'#ff8f1f':'#c8d0d8',d:160,w:T.big?4:2});
+    if(T.big)for(const e of EN)if(e!==tg&&D(e,tg)<=40+e.r)hitE(e,d*.5,'tur');
+    if(T.af){if(T.af.burn){tg.bt=3;tg.bd=Math.max(tg.bd,d*.4)}if(T.af.chill){tg.sl=2;tg.sp=Math.max(tg.sp,.3)}if(T.af.chain){let n=null,nd=100;for(const e of EN)if(e!==tg&&e.hp>0&&D(e,tg)<nd){nd=D(e,tg);n=e}if(n)hitE(n,d*.7,'tur')}}}
+  const gone=TUR.filter(T=>T.t<=0);if(gone.length){TUR=TUR.filter(T=>T.t>0);gone.forEach(turEnd);setTU()}
+  if(HB(1)==='a'&&TUR.length>=3&&(zT+=dt)>=.5){zT=0;for(let i=0;i<TUR.length;i++){const a=TUR[i],b=TUR[(i+1)%TUR.length];fx({k:'line',x:a.x,y:a.y,x2:b.x,y2:b.y,c:'#9fd3ff',d:200,w:2});
+    for(const e of EN)if(e.hp>0&&segD(e,a,b)<e.r+6)hitE(e,ST.dmg*.6*ST.skm,'tur')}}}
 function addKey(lv,n){if(S.ks.length>=12){log('鑰石已滿 12 個，新的鑰石消散了','dim');return}const m=[];while(m.length<n){const k=pick(KMK);if(!m.includes(k))m.push(k)}
   S.ks.push({id:++S.uid,lv,m});S.ks.sort((a,b)=>b.lv-a.lv);log(`獲得第 ${lv} 層深淵鑰石（${m.map(k=>KM[k][0]).join('、')}）`,'grn');dirty=true}
 function startRun(id){const i=S.ks.findIndex(k=>k.id===id);if(i<0||S.run||dead>0)return;const k=S.ks.splice(i,1)[0],m={};k.m.forEach(x=>m[x]=1);
