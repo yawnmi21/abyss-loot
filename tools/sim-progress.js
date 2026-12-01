@@ -18,7 +18,7 @@ let bestMx = 0, bestAt = 0;
 
 const tryCraft = (kind, pickFn) => {
   while (S.c[kind] > 0) {
-    const cand = Object.values(S.eq).filter(pickFn);
+    const cand = Object.values(S.eq).filter((x) => x && !x.cor && pickFn(x)); // 已腐化的裝備 craft 會拒絕且不扣通貨，留著會無窮迴圈
     if (!cand.length) break;
     const x = cand[Math.floor(Math.random() * cand.length)];
     const c = JSON.parse(JSON.stringify(x));
@@ -39,6 +39,7 @@ for (let m = 1; m <= MIN; m++) {
     tryCraft('ex', (x) => x && x.r >= 2 && x.a.length < 6);
     tryCraft('dv', (x) => x && x.r >= 2 && x.a.some((a) => a.t));
     tryCraft('ch', (x) => x && x.r === 2);
+    if (S.hero === 'cor') tryCraft('vo', (x) => x && x.r >= 2 && !x.cor); // 腐化之子：把身上裝備拿去腐化（變好才換上）
     G.equipAll();
     // 碎片：優先強化身上最便宜的一件
     for (let g = 0; g < 200; g++) {
