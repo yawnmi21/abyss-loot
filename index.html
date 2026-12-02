@@ -133,7 +133,7 @@ const AF=[
 const ESC=new Set(['flat','life','arm','eva','es','reg','loh','wdmg']),LV=(k,il)=>ESC.has(k)?il:Math.min(il,70);
 const AFK=Object.fromEntries(AF.map(a=>[a[0],a]));
 const TX={...Object.fromEntries(AF.map(a=>[a[0],a[1]])),wdmg:'武器傷害 {v}',blk:'+{v}% 格擋率'};
-const TB=[[1,.55,.7,40],[10,.7,.8,30],[25,.8,.9,18],[45,.9,1,9],[70,1,1.12,3]];
+const TB=[[1,.55,.7,40],[10,.7,.8,30],[25,.8,.9,18],[45,.9,1,9],[70,1,1.12,3],[100,1.12,1.25,1]];// 最後一階是 T0（t:0），舊詞綴沒有 t
 const CUR=[['tr','蛻變石','#9fd3ff',.04,15,'普通 → 魔法'],['au','增幅石','#7fb0ff',.04,15,'魔法裝備補一條詞綴'],['al','點金石','#f4e25c',.02,40,'魔法 → 稀有'],
  ['ch','混沌石','#c58bff',.014,100,'重洗稀有裝備全部詞綴'],['dv','神聖石','#fff3c4',.004,200,'重骰詞綴數值，階級不變'],['ex','崇高石','#ff8f1f',.003,250,'稀有、傳奇、套裝加一條詞綴'],['vo','腐化石','#ff5a4a',.003,300,'賭一把：特殊詞綴／升階／重洗／不變，腐化後無法再改'],['es','精髓','#5ac8fa',.002,400,'重洗成稀有，並保證一條指定詞綴']];
 // 腐化特殊詞綴：數值約 T1 下限，連鎖固定 +1
@@ -148,7 +148,7 @@ const SETS={
  F:{n:'秘術師',s:['oh','bl','hm'],b:[['增加 40% 技能傷害',t=>t.skd+=40],['獲得冰霜新星（80% 傷害）',t=>t.nova+=80]]},
  G:{n:'疾影',s:['bt','bl','gl'],b:[['閃避值 ×1.4',t=>t.eva*=1.4],['獲得衝刺斬（150% 傷害）、移動速度 +30%',t=>{t.dash+=150;t.ms+=30}]]}};
 const SPN={wp:'之刃',oh:'之盾',hm:'之盔',ch:'之鎧',gl:'之爪',bt:'之履',bl:'之帶',rg:'之戒',am:'之墜'};
-const PRE=['災厄','血腥','寂靜','骸骨','風暴','死亡','怨恨','暗影','烈焰','冰霜','荊棘','月蝕'],SUF=['之握','之冠','之牙','之誓','之脊','之環','之影','之歌','之痕','之門'];
+const PRE=['災厄','血腥','寂靜','骸骨','風暴','死亡','怨恨','暗影','烈焰','冰霜','荊棘','月蝕'],SUF={wp:['之牙','之刃','之鋒','之脊','之痕'],oh:['之壁','之盾','之門','之誓'],hm:['之冠','之盔','之顱','之冕'],ch:['之鎧','之甲','之心','之袍'],gl:['之握','之爪','之掌','之拳'],bt:['之履','之步','之蹤','之徑'],bl:['之帶','之束','之索','之環'],rg:['之環','之誓','之戒','之印'],am:['之墜','之歌','之印','之心']};// 稀有名稱字尾依部位
 const UNQ={ign3:['燎原','點燃可疊加，最高 3 倍傷害'],chainF:['雷鳴','連鎖傷害不衰減；攻擊範圍減半'],critN:['霜爆','暴擊時觸發冰霜新星（冷卻 1 秒），並獲得至少 100% 冰霜新星'],
  orb4:['日冕','環繞火球變成 4 顆，每顆傷害 −25%'],glass:['玻璃','增加 60% 傷害；最大生命減少 30%'],giant:['巨人','增加 100% 攻擊範圍'],
  exe:['處刑','斬殺門檻提高到 40% 生命；對守衛傷害 ×1.3'],leech:['血祭','擊殺回復 8% 最大生命'],shat:['碎冰','凍結中的敵人死亡時爆炸，對周圍造成其最大生命 20% 傷害'],
@@ -195,7 +195,7 @@ let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 let sub={char:'eq',abyss:'key',more:'codex'},armReb=false,aeT=0,OFF=null,tab='char',sel=null,armReset=false,armImp=false,armExt=false,impK='',craftK='',nC=0,hz=false,corMsg='',emb=0,TWN={x:0,y:0,a:0,ph:10,sun:1,ext:0,e:0,ec:0},EM=[],FZ=[],metT=0,TUR=[],TU={},zT=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0;
 const roll=(a,il,m)=>{const av=TB.filter(t=>il>=t[0]);let u=R()*av.reduce((s,t)=>s+t[3],0),i=0;for(;i<av.length-1;i++){u-=av[i][3];if(u<=0)break}
   const L=LV(a[0],il);return{k:a[0],v:a[5]?a[2](il):Math.max(1,Math.round(a[2](L)*(av[i][1]+R()*(av[i][2]-av[i][1]))*m)),t:5-i}};
-function reval(x,it){const a=AFK[x.k];if(!x.t||a[5])return;const b=TB[5-x.t];x.v=Math.max(1,Math.round(a[2](LV(x.k,it.il))*(b[1]+R()*(b[2]-b[1]))*(it.m||1)))}
+function reval(x,it){const a=AFK[x.k];if(x.t==null||a[5])return;const b=TB[5-x.t];x.v=Math.max(1,Math.round(a[2](LV(x.k,it.il))*(b[1]+R()*(b[2]-b[1]))*(it.m||1)))}
 function addAf(it,n){const cap=it.r===1?1:3;for(let i=0;i<n;i++){const c={p:0,s:0};for(const x of it.a)c[AFK[x.k][4]]++;
   const pool=AF.filter(a=>!it.a.some(x=>x.k===a[0])&&c[a[4]]<cap);if(!pool.length)return;
   let u=R()*pool.reduce((s,x)=>s+x[3],0),a=pool[pool.length-1];for(const x of pool){u-=x[3];if(u<=0){a=x;break}}it.a.push(roll(a,it.il,it.m||1))}}
@@ -205,13 +205,13 @@ function mkImp(s,b,il,q){const B=BASES[s][b],o=B.imp.map(([k,f])=>({k,v:Math.max
 function primal(it,f){if(f<100||it.r<2||R()>=.004*(1+(f-100)/100))return it;it.pr=1;it.imp=mkImp(it.s,it.b,it.il,1);const tb=TB.filter(t=>it.il>=t[0]).length-1;
   for(const x of it.a){const a=AFK[x.k];if(a[5])continue;x.t=5-tb;x.v=Math.max(1,Math.ceil(a[2](LV(x.k,it.il))*TB[tb][2]*(it.m||1)))}
   it.n='太古'+(it.n||bname(it));log(`太古裝備！${it.n}`,'grn');return it}
-const nm=it=>{it.n=it.r===2?pick(PRE)+pick(SUF):it.r===3?(UNQ[it.u]?UNQ[it.u][0]+SPN[it.s]:pick(LEG)):it.n||''};
+const nm=it=>{it.n=it.r===2?pick(PRE)+pick(SUF[it.s]):it.r===3?(UNQ[it.u]?UNQ[it.u][0]+SPN[it.s]:pick(LEG)):it.n||''};
 function pickU(){const w=UK.map(k=>S.hero&&UNQ[k][2]===S.hero?2:1);let x=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<UK.length;i++)if((x-=w[i])<0)return UK[i];return UK[0]}
 function mk(il,r){const s=pick(TYPES),b=ri(0,BASES[s].length-1),it={id:++S.uid,s,b,il,r,m:r===3?1.25:1,a:[],imp:mkImp(s,b,il)};if(r===3){it.u=pickU();S.uq[it.u]=1}addAf(it,[0,ri(1,2),ri(3,5),6][r]);nm(it);return it}
 function mkSet(il){const k=pick(Object.keys(SETS)),s=pick(SETS[k].s),b=ri(0,BASES[s].length-1),it={id:++S.uid,s,b,il,r:4,m:1.15,set:k,n:SETS[k].n+SPN[s],a:[],imp:mkImp(s,b,il)};addAf(it,4);return it}
-const TW={0:1.2,5:1,4:1.5,3:2.2,2:3.2,1:4.5};
-function qual(x,it){const a=AFK[x.k];if(!x.t||a[5])return .5;const b=TB[5-x.t],base=a[2](LV(x.k,it.il))*(it.m||1);return Math.max(0,Math.min(1,(x.v/base-b[1])/(b[2]-b[1])))}
-function score(it){const hk=it.a.length+'|'+(it.en||0)+'|'+it.a.map(x=>x.v).join();if(it._s!=null&&it._h===hk)return it._s;let p=0;for(const x of it.a)p+=TW[x.t||0]*(.8+.4*qual(x,it))*(AFK[x.k][3]<5?1.3:1);
+const TW={o:1.2,0:6.5,5:1,4:1.5,3:2.2,2:3.2,1:4.5};
+function qual(x,it){const a=AFK[x.k];if(x.t==null||a[5])return .5;const b=TB[5-x.t],base=a[2](LV(x.k,it.il))*(it.m||1);return Math.max(0,Math.min(1,(x.v/base-b[1])/(b[2]-b[1])))}
+function score(it){const hk=it.a.length+'|'+(it.en||0)+'|'+it.a.map(x=>x.v).join();if(it._s!=null&&it._h===hk)return it._s;let p=0;for(const x of it.a)p+=TW[x.t??'o']*(.8+.4*qual(x,it))*(AFK[x.k][3]<5?1.3:1);
   const s=Math.round((8+p*10+(it.set?15:0)+(it.r===3?10:0))*(1+it.il/40)*(1+.03*(it.en||0)));Object.defineProperty(it,'_s',{value:s,writable:true,enumerable:false,configurable:true});Object.defineProperty(it,'_h',{value:hk,writable:true,enumerable:false,configurable:true});return s}
 const gscore=()=>Object.values(S.eq).reduce((s,x)=>s+(x?score(x):0),0);
 const scol=s=>s>=800?'var(--c3)':s>=400?'var(--c2)':s>=150?'var(--c1)':'var(--c0)';
@@ -222,7 +222,8 @@ if(S.v===1){S.v=2;S.c.au=0;S.c.dv=0;S.es=0;if(S.eq.rg){S.eq.r1=S.eq.rg;delete S.
   const fix=it=>{it.b=0;it.m=it.r===3?1.25:it.r===4?1.15:1;it.imp=mkImp(it.s,0,it.il);for(const a of it.a)if(a.t==null)a.t=0};
   S.inv.forEach(fix);Object.values(S.eq).forEach(x=>x&&fix(x));S.log.unshift(['裝備系統已更新：舊裝備保留詞綴，標示為「舊」，可用混沌石重洗。','grn'])}
 
-if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+UNQ[it.u][0]+SPN[it.s];
+if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
+for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+UNQ[it.u][0]+SPN[it.s];
 if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 const CAP=()=>40+10*(S.tal.bag||0),TL=k=>S.tal[k]||0,tcost=k=>{const t=TAL.find(x=>x[0]===k);return Math.ceil(t[3]*t[4]**TL(k))},ENC=it=>Math.ceil(10*1.18**(it.en||0)*(1+it.il/50)*(1-.05*TL('fg'))),REF=it=>SH[it.r]+Math.floor((it.ens||0)*.5);
 const Z=()=>({wdmg:0,flat:0,inc:0,as:0,cc:0,cm:0,life:0,lifep:0,arm:0,eva:0,es:0,blk:0,skd:0,reg:0,loh:0,mf:0,armp:0,dbl:0,thorn:0,cheat:0,drop:1,exe:0,area:0,ms:0,kb:0,burn:0,chill:0,chain:0,nova:0,dash:0,orb:0,rf:0,rc:0,rl:0,ra:0,dred:0});
@@ -491,11 +492,11 @@ function sheet(){const[it,loc]=find(sel),sh=$('sh');if(!it){sel=null;sh.hidden=t
   const B=BASES[it.s][it.b],line=x=>TX[x.k].replace('{v}',x.v>=1e4?fmt(x.v):x.v);let cmp;
   if(loc){const o=own(loc);cmp=`<div class="cmp"><span>本件提供　攻擊 ${sgn(o.A)}</span><span>防禦 ${sgn(o.D)}</span></div>`}
   else{const b=best(it);cmp=`<div class="cmp"><span>裝上（${LN[b.loc]}${b.pair?'，搭配 '+iname(b.pair):''}）　攻擊 ${sgn(b.dA,b.pA)}</span><span>防禦 ${sgn(b.dD,b.pD)}</span></div>`}
-  const can=it.cor?(cor2(it)?{vo:true}:{}):{tr:it.r===0,au:it.r===1&&it.a.length<2,al:it.r===1,ch:it.r===2&&!it.pr,dv:it.r>=2&&!it.pr&&it.a.some(x=>x.t),ex:it.r>=2&&it.a.length<6,vo:it.r>=1,es:it.r<=2&&!it.pr};
+  const can=it.cor?(cor2(it)?{vo:true}:{}):{tr:it.r===0,au:it.r===1&&it.a.length<2,al:it.r===1,ch:it.r===2&&!it.pr,dv:it.r>=2&&!it.pr&&it.a.some(x=>x.t!=null),ex:it.r>=2&&it.a.length<6,vo:it.r>=1,es:it.r<=2&&!it.pr};
   sh.className='sheet r'+it.r;sh.hidden=false;$('ov').hidden=false;
   sh.innerHTML=`<h2>${it.n||bname(it)}${EN_(it)}</h2><div><span class="sc" style="color:${scol(score(it))}">裝備評分 ${score(it)}</span>${it.pr?'<span class="tag pr">太古</span>':''}${it.im?'<span class="tag act">刻印</span>':''}${it.lk?'<span class="tag">已鎖定</span>':''}${it.cor?`<span class="tag cor">${it.cor===2?'雙重腐化':'已腐化'}</span>`:''}</div><div class="dim">${it.n?bname(it)+' · ':''}${TN[it.s]}${B.th?'（雙手）':''} · ${RN[it.r]} · 物品等級 ${it.il}${B.aps?` · 攻速 ${B.aps}`:''}${loc?' · 已裝備':''}</div>
   ${it.set?setBlock(it.set,setCount(loc?S.eq:{...S.eq,[best(it).loc]:it})):''}${corMsg?`<p style="margin:6px 0;color:var(--c2)">${corMsg}</p>`:''}<ul>${it.imp.map(x=>`<li class="imp${x.c?' cor':''}">${line(x)}${x.c?'<span class="tg">腐化</span>':''}</li>`).join('')}
-  ${it.a.map((x,i)=>`<li>${line(x)}<span class="tg">${x.cr?'工藝 · ':''}${AFK[x.k][4]==='p'?'前綴':'後綴'} ${x.t?'T'+x.t+' · '+Math.round(qual(x,it)*100)+'%':'舊'}</span></li>`).join('')||'<li class="dim">無詞綴</li>'}${UNQ[it.u]?`<li class="uq">傳奇特效：${UNQ[it.u][1]}</li>`:''}</ul>${cmp}
+  ${it.a.map((x,i)=>`<li>${line(x)}<span class="tg">${x.cr?'工藝 · ':''}${AFK[x.k][4]==='p'?'前綴':'後綴'} ${x.t!=null?'T'+x.t+' · '+Math.round(qual(x,it)*100)+'%':'舊'}</span></li>`).join('')||'<li class="dim">無詞綴</li>'}${UNQ[it.u]?`<li class="uq">傳奇特效：${UNQ[it.u][1]}</li>`:''}</ul>${cmp}
   ${it.cor?'':(()=>{const opts=AF.filter(a=>!it.a.some(x=>x.k===a[0]));if(!AFK[craftK]||it.a.some(x=>x.k===craftK))craftK=opts[0]?opts[0][0]:'';const bc=BCOST(it),bx=bench(it);
     return`<div class="box" style="background:var(--pn2);margin-bottom:12px"><h3>打造</h3><select id="sAf" aria-label="指定詞綴" style="width:100%;margin-bottom:10px">${opts.map(a=>`<option value="${a[0]}"${a[0]===craftK?' selected':''}>${a[4]==='p'?'前綴':'後綴'}｜${a[1].replace('{v}','X')}</option>`).join('')}</select>
     <div class="acts">${can.es?`<button data-act="es" ${S.c.es<1?'disabled':''}>精髓（${S.c.es}）</button>`:''}${bx?`<button data-act="unb">移除工藝詞綴</button>`:`<button data-act="bench" ${it.r<1||S.sh<bc||!afFree(it,craftK)?'disabled':''}>工藝台 · ${fmt(bc)} 碎片</button>`}</div>
@@ -533,7 +534,7 @@ function corrupt2(it){it.cor=2;const u=R();
   it._gone=1;return'二次腐化：裝備在深淵中碎裂了'}
 const cor2=it=>it.cor===1&&S.hero==='cor'&&HB(1)==='a';
 function craft(it,a){if((it.cor&&!(a==='vo'&&cor2(it)))||S.c[a]<1)return false;if(a==='es'&&(it.r>2||it.pr||!AFK[craftK]))return false;S.c[a]--;
-  if(a==='es'){it.r=2;it.a=[roll(AFK[craftK],it.il,it.m||1)];addAf(it,ri(2,4));nm(it);corMsg=`精髓：保證「${TX[craftK].replace('{v}',it.a[0].v)}」`;return true}if(a==='vo'){const m=corrupt(it);corMsg=`腐化：${m}`;log(`${iname(it)} ${corMsg}`,m==='沒有變化'?'dim':'grn');return true}
+  if(a==='es'){const wr=it.r===2&&it.n;it.r=2;it.a=[roll(AFK[craftK],it.il,it.m||1)];addAf(it,ri(2,4));if(!wr)nm(it);corMsg=`精髓：保證「${TX[craftK].replace('{v}',it.a[0].v)}」`;return true}if(a==='vo'){const m=corrupt(it);corMsg=`腐化：${m}`;log(`${iname(it)} ${corMsg}`,m==='沒有變化'?'dim':'grn');return true}
   if(a==='tr'){it.r=1;addAf(it,ri(1,2))}else if(a==='au')addAf(it,1);else if(a==='al'){it.r=2;addAf(it,ri(3,4)-it.a.length);nm(it)}
   else if(a==='ch'){it.a=[];addAf(it,ri(3,5))}else if(a==='dv')it.a.forEach(x=>reval(x,it));else if(a==='ex')addAf(it,1);return true}
 function act(a){const[it,loc]=find(sel);if(!it)return;const close=()=>{sel=null;$('sh').hidden=true;$('ov').hidden=true};
