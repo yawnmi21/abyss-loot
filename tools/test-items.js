@@ -23,4 +23,15 @@ S.tal = {}; G.setEq(B['均衡基準（單手劍＋盾）']()); const wp0 = S.eq.
 S.tal = { lo: 2 }; G.swLo(1); assert(!S.eq.wp && S.li === 1 && S.lo[0].wp === wp0);
 G.swLo(2); assert(S.li === 2 && S.lo[1] && !S.lo[2]); G.swLo(0); assert(S.eq.wp === wp0 && S.li === 0 && S.lo[0] === null);
 G.swLo(3); assert.strictEqual(S.li, 0);
-console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項、裝備方案');
+// 6. 分部位詞綴：新掉落的詞綴都在該部位清單內；前後綴各 ≤3、技能 ≤1；稀有約 11.7% 有技能（7/9 部位 × 15%）
+const kind = (x) => G.AFK[x.k][4]; let rare = 0, sk = 0;
+for (let i = 0; i < 6000; i++) {
+  const it = G.mk(80, 1 + (i % 3)); for (const x of it.a) assert(G.okAf(it.s, x.k), `${it.s} 不該有 ${x.k}`);
+  assert(it.a.filter((x) => kind(x) === 'p').length <= 3 && it.a.filter((x) => kind(x) === 's').length <= 3 && it.a.filter((x) => kind(x) === 'k').length <= 1);
+  if (it.r === 2) { rare++; if (it.a.some((x) => kind(x) === 'k')) sk++; }
+}
+assert(sk / rare > 0.08 && sk / rare < 0.16, '稀有技能比例 ' + sk / rare);
+const c0 = G.mk(80, 2); S.c.ch = 99; for (let i = 0; i < 300; i++) { G.craft(c0, 'ch'); for (const x of c0.a) assert(G.okAf(c0.s, x.k)); }
+// 7. 精髓、工藝台不能加上該部位不允許的詞綴
+const bt = G.mk(80, 2); bt.s = 'bt'; G.setCK('cc'); S.c.es = 5; assert(!G.craft(bt, 'es')); S.sh = 1e9; assert(!G.benchAdd(bt, 'cc'));
+console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項、裝備方案、分部位詞綴（稀有技能 '+(sk/rare*100).toFixed(1)+'%）');
