@@ -12,4 +12,10 @@ const w = G.mk(60, 0); assert(G.craft(w, 'es')); assert(w.r === 2 && w.n && SUF[
 let t0 = 0; for (let i = 0; i < 3000; i++) { const it = G.mk(70, 2); assert(it.a.every((x) => x.t >= 1 || G.AFK[x.k][5])); }
 for (let i = 0; i < 3000; i++) { const it = G.mk(150, 2); for (const x of it.a) if (x.t === 0) { t0++; const q = G.qual(x, it); assert(q >= 0 && q <= 1, q); } assert(Number.isFinite(G.score(it))); }
 assert(t0 > 0, '物品等級 150 應該能出 T0');
-console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條');
+// 4. 元素轉換：主題弱點 +12%、抗性 −20%、精英抗性 −20%；純物理在抗物理的樓層 ×0.8
+const B = require('./builds')(G, 60), eq = B['均衡基準（單手劍＋盾）']();
+S.f = 40; G.setEq(eq); assert.deepStrictEqual(G.tres(), ['fi', 'ph']); assert(Math.abs(G.emul({}) - 0.8) < 1e-9);
+eq.am.a.push({ k: 'cvf', v: 60, t: 1 }); G.setEq(eq); assert(Math.abs(G.emul({}) - (0.4 * 0.8 + 0.6 * 1.12)) < 1e-9);
+assert(Math.abs(G.emul({ er: 'fi' }) - (0.4 * 0.8 + 0.6 * 0.92)) < 1e-9);
+eq.am.a.push({ k: 'cvc', v: 100, t: 1 }); G.setEq(eq); const cv = G.ST().cv; assert(Math.abs(cv.ph + cv.fi + cv.co + cv.li - 1) < 1e-9 && cv.ph === 0);
+console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項');
