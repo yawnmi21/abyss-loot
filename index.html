@@ -172,7 +172,10 @@ walk:{n:'深淵行者',d:'每通過一層且沒有死亡，疊 1 層「深淵印
    ['破界：每層印記的傷害改為 ×1.03（相乘）；受到的傷害每層 +1%','不滅行軍：死亡不會失去印記；每層印記的傷害改為 +3%、受到的傷害 −1%']]},
  twin:{n:'日蝕雙生',d:'身旁的「影」會跟著攻擊，造成你 15% 的傷害。日相（你的傷害 +20%）與月相（影的傷害 ×2、你受到的傷害 −15%）每 10 秒輪替；每 30 秒兩者重合成「日蝕」4 秒，你和影的傷害 +40%。',
   b:[['影的攻擊會穿透，擊中路線上所有敵人','日蝕持續 4 → 6 秒'],['月相期間影每次擊殺，月相延長 0.5 秒（每輪最多 +5 秒）','影專攻守衛，對守衛傷害 ×1.5'],['日相擊殺時 20% 機率留下日焰（範圍傷害）','日蝕期間造成傷害的 2% 轉為生命'],
-   ['雙日：影的傷害 15% → 35%，日相與月相同時生效','永蝕：日蝕間隔 30 → 8 秒，日蝕期間傷害改為 +200%']]}},
+   ['雙日：影的傷害 15% → 35%，日相與月相同時生效','永蝕：日蝕間隔 30 → 8 秒，日蝕期間傷害改為 +200%']]},
+ sleep:{n:'沉眠者',d:'普攻擊中時 50% 機率讓敵人沉睡 3 秒（只會慢慢夢遊、不攻擊；守衛不會睡著，改為減速 30%）。對沉睡的敵人傷害 +100%，但擊中會喚醒牠。離線結算時間上限 +1 小時、離線收益 +25%。',
+  b:[['驚醒：沉睡的敵人被喚醒時，額外受到一次 100% 傷害','熟睡：擊中不會喚醒敵人，但沉睡傷害加成減半'],['散夢：沉睡的敵人死亡時，周圍的敵人也會沉睡','守衛每 12 秒陷入 4 秒深眠：不行動、受到的傷害 +50%'],['每有一隻沉睡的敵人，你受到的傷害 −3%（最多 −30%）','離線收益 +25% → +75%（只在離線時有用）'],
+   ['長眠：沉睡機率 50% → 80%；普攻喚醒沉睡的敵人時，周圍敵人也受到 50% 的傷害','夢魘：沉睡的敵人（含深眠的守衛）每秒受到你 300% 傷害，不會喚醒；守衛深眠時間 ×2']]}},
 LEG=['灰燼王冠','弒神者','深淵之心','永夜','星墜','血王遺恨','虛空低語','燼火誓約'];
 const THEME=['腐爛墓穴','蝙蝠洞窟','骸骨迴廊','沼澤巢穴','墮落修院','熔岩裂谷','虛空邊境','深淵王座'];
 const EL={ph:'物理',fi:'火焰',co:'冰冷',li:'閃電'},ELC={ph:'#ffd0c0',fi:'#ff7a3a',co:'#9fd3ff',li:'#f4e25c'};
@@ -238,7 +241,7 @@ function stats(eq){const t=Z();for(const it of Object.values(eq)){if(!it)continu
   const take=Object.entries(MIX0).reduce((s,[k,w])=>s+w*(1-res[k]),0)*(1-dred/100);
   // 攻擊戰力 = 實戰單體每秒傷害 × √清怪倍率（以 sim-builds.js 實測打王 DPS 校正；傳奇特效的係數也是實測：點燃不吃攻速、新星每 4 秒、衝刺每 3 秒、火球約每秒 1.2 次）
   const one=t.thorn*arm*THK(S.mx)*(1+blk/200)*.5+dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(.25+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/3+t.orb*(u.orb4?2.4:1.2)),A=(one+heroA(dmg*(S.hero==='smith'&&u.smithH?(1+Math.min(100,cc)/100*(cm-100)/100)*(HB(0)==='a'?1.25:1.5):1),skm,dps,u))*Math.sqrt((1+Math.max(-50,t.area)/250)*(1+t.chain*(u.chainF?.43:.3)));
-  const D=(mhp+t.es)/(take*(S.hero==='twin'?(HB(3)==='a'?.85:.925):1)*(S.hero==='cor'&&HB(3)==='b'?1-.03*t.cn:1)*(t.mk?Math.max(.4,1+.01*t.mk*((HB(3)==='a'?1:HB(3)==='b'?-1:0)-(HB(2)==='b'?1:0))):1)*(1-dg)*(1-blk/100))*(1+Math.min(2,(reg+t.loh*aps)/(h*2)))*(t.cheat?1.2:1)*(1+Math.min(.5,t.kb/80))*(1+chill/200)*(1+t.nova/1000);
+  const D=(mhp+t.es)/(take*(S.hero==='sleep'?(HB(2)==='a'?.7:.85):1)*(S.hero==='twin'?(HB(3)==='a'?.85:.925):1)*(S.hero==='cor'&&HB(3)==='b'?1-.03*t.cn:1)*(t.mk?Math.max(.4,1+.01*t.mk*((HB(3)==='a'?1:HB(3)==='b'?-1:0)-(HB(2)==='b'?1:0))):1)*(1-dg)*(1-blk/100))*(1+Math.min(2,(reg+t.loh*aps)/(h*2)))*(t.cheat?1.2:1)*(1+Math.min(.5,t.kb/80))*(1+chill/200)*(1+t.nova/1000);
   return{...t,dmg,aps,cc,cm,skm,mhp,arm,blk,chill,dps,one,dr,dg,reg,A,D,res,dred,pen}}
 let BV=0;
 const recalc=()=>{BV++;ST=stats(S.eq);S.hp=Math.min(S.hp,ST.mhp);S.es=Math.min(S.es||0,ST.es)};
@@ -286,12 +289,13 @@ function spawnE(ty,x,y,mini){const f=S.f,b=ty==='B',T=b?MT.n:MT[ty],el=!b&&!mini
 function pickType(){const p=Object.keys(MT).filter(k=>S.f>=MT[k].f);let u=R()*p.reduce((s,k)=>s+MT[k].w,0);for(const k of p){u-=MT[k].w;if(u<=0)return k}return'n'}
 const clearField=()=>{EN=[];PR=[];DZ=[];spT=0;EM=[];FZ=[];hz=false};
 function fx(o){if(OFF)return;o.t0=now();FX.push(o);if(FX.length>140)FX.shift()}
-const DNC={met:'#ffb347',tur:'#c8d0d8',hit:'#fff1dc',nova:'#9fd3ff',dash:'#ffb35c',orb:'#ff8a3c',burn:'#ff7a3a',thorn:'#d08bff',tw:'#c9a8ff',tws:'#ffd23a'};let dnN=0;
+const DNC={met:'#ffb347',tur:'#c8d0d8',hit:'#fff1dc',nova:'#9fd3ff',dash:'#ffb35c',orb:'#ff8a3c',burn:'#ff7a3a',thorn:'#d08bff',tw:'#c9a8ff',tws:'#ffd23a',zz:'#b9c6ff'};let dnN=0;
 function dn(x,y,v,src,cr){if(OFF||S.dn===false||v<.5)return;if(FX.length>110&&!cr)return;fx({k:'dn',x:x+(R()*12-6),y,s:fmt(v)+(cr?'!':''),c:cr?'#ffd23a':DNC[src]||'#fff',sz:cr?19:src==='burn'?11:src==='hit'?14:13,d:cr?900:700})}
 function nearest(p,ex){let bst=null,bd=1e9;for(const e of EN){if(e.hp<=0||(ex&&ex.has(e)))continue;const d=D(p,e);if(d<bd){bd=d;bst=e}}return bst}
 function stepTo(p,q,dist,stop){const d=D(p,q);if(d<=stop)return;const m=Math.min(dist,d-stop);p.x+=(q.x-p.x)/d*m;p.y+=(q.y-p.y)/d*m}
 function hitE(e,d,src,cr){if(e.hp<=0)return;if(src==='met')e.ms=1;if(S.hero==='twin'){const m=twM();d*=(src==='tw'?(m.moon?2:1):(m.sun?1.2:1))*(m.ecl?(HB(3)==='b'?3:1.4):1);if(m.ecl&&HB(2)==='b')S.hp=Math.min(ST.mhp,S.hp+d*.02);if(src==='tw'&&HB(1)==='a'&&!TWN.sun&&TWN.ext<5&&e.hp<=d){TWN.ph+=.5;TWN.ext+=.5}}
-  if(S.hero==='cor'){if(e.cr)d*=1.2;else if(HB(2)==='a'&&ST.cn>=5&&src==='hit'&&R()<.15)e.cr=1;if(HB(2)==='b'&&S.hp<ST.mhp*.3)d*=(1+2*ST.cn*ST.cp/100)/(1+ST.cn*ST.cp/100)}if(ST.exe&&e.hp<e.max*(ST.u.exe?.4:.25))d*=2;if(e.b&&ST.u.exe)d*=1.3;e.hp-=d;dn(e.x,e.y-e.r-4,d,src,cr);if(e.b&&S.hero==='ash'&&HB(2)==='b'){const q=Math.floor((1-Math.max(0,e.hp)/e.max)*10);while((e.eg||0)<q){e.eg=(e.eg||0)+1;dropEm(e.x,e.y,1)}}
+  let zw=0;if(S.hero==='sleep'){if(e.ds>0)d*=1.5;if(e.zz>0&&!e.b){zw=1;d*=1+(HB(0)==='b'?.5:1);if(HB(0)!=='b'){e.zz=0;if(HB(0)==='a')d+=ST.dmg}if(HB(3)==='a'&&src==='hit')for(const o of EN)if(o!==e&&o.hp>0&&D(o,e)<=60+o.r)hitE(o,d*.5,'zz')}if(src==='hit'&&e.hp>d&&R()<(HB(3)==='a'?.8:.5))e.zz=3}
+  if(S.hero==='cor'){if(e.cr)d*=1.2;else if(HB(2)==='a'&&ST.cn>=5&&src==='hit'&&R()<.15)e.cr=1;if(HB(2)==='b'&&S.hp<ST.mhp*.3)d*=(1+2*ST.cn*ST.cp/100)/(1+ST.cn*ST.cp/100)}if(ST.exe&&e.hp<e.max*(ST.u.exe?.4:.25))d*=2;if(e.b&&ST.u.exe)d*=1.3;e.hp-=d;dn(e.x,e.y-e.r-4,d,src,cr);if(zw&&e.hp<=0&&HB(1)==='a')for(const o of EN)if(o!==e&&o.hp>0&&!o.b&&D(o,e)<=60+o.r)o.zz=3;if(e.b&&S.hero==='ash'&&HB(2)==='b'){const q=Math.floor((1-Math.max(0,e.hp)/e.max)*10);while((e.eg||0)<q){e.eg=(e.eg||0)+1;dropEm(e.x,e.y,1)}}
   if(ST.burn){e.bt=3;const nb=d*ST.burn/100*ST.skm;e.bd=ST.u.ign3?Math.min(e.bd+nb,Math.max(e.bd,nb*3)):Math.max(e.bd,nb)}if(ST.chill){e.sl=2;e.sp=ST.chill/100}
   if(ST.kb&&src==='hit'){const dd=D(H,e)||1,k=ST.kb*(e.b||e.ty==='t'?.3:1);e.x+=(e.x-H.x)/dd*k;e.y+=(e.y-H.y)/dd*k}}
 function swing(tg){let d=ST.dmg;const cr=R()*100<ST.cc;if(cr)d*=ST.cm/100;const sr=20*(1+ST.area/100),hs=new Set();
@@ -307,7 +311,7 @@ function dash(){let t=null,bd=-1;for(const e of EN){const d=D(H,e);if(e.hp>0&&d>
 function hurt(atk,e,mx){mx=mx||(e&&e.mx)||{ph:1};if(R()<Math.min(.6,ST.eva/(ST.eva+4*atk))){fx({k:'txt',x:H.x,y:H.y-16,s:'閃避',c:'#9fd3ff',d:500});return}
   if(R()*100<ST.blk){fx({k:'txt',x:H.x,y:H.y-16,s:'格擋',c:'#ffe08a',d:500});thorns(e,1.5);return}
   const pen=PEN(S.f)+(S.run&&S.run.m.pen?20:0);let tk=0;for(const k in mx){const a=atk*mx[k];tk+=k==='ph'?a*(1-Math.min(.8,ST.arm/(ST.arm+3*a))):a*(1-Math.min(75,(ST[{fi:'rf',co:'rc',li:'rl'}[k]]||0)+ST.ra-pen)/100)}
-  tk*=1-ST.dred/100;if(S.hero==='ash'&&HB(3)==='b'&&FZ.some(z=>D(z,H)<=z.r))tk*=.8;if(S.hero==='cor'&&HB(3)==='b')tk*=1-.03*ST.cn;if(S.hero==='twin'&&twM().moon)tk*=.85;if(ST.mk)tk*=Math.max(.4,1+.01*ST.mk*((HB(3)==='a'?1:HB(3)==='b'?-1:0)-(HB(2)==='b'?1:0)));esD=2;thorns(e,1);
+  tk*=1-ST.dred/100;if(S.hero==='ash'&&HB(3)==='b'&&FZ.some(z=>D(z,H)<=z.r))tk*=.8;if(S.hero==='cor'&&HB(3)==='b')tk*=1-.03*ST.cn;if(S.hero==='twin'&&twM().moon)tk*=.85;if(S.hero==='sleep'&&HB(2)==='a')tk*=1-Math.min(.3,.03*EN.filter(o=>o.zz>0&&!o.b).length);if(ST.mk)tk*=Math.max(.4,1+.01*ST.mk*((HB(3)==='a'?1:HB(3)==='b'?-1:0)-(HB(2)==='b'?1:0)));esD=2;thorns(e,1);
   if(S.es>0){const a=Math.min(S.es,tk);S.es-=a;if(a>=.5)dn(H.x,H.y-18,a,'nova');tk-=a}S.hp-=tk;if(tk>=.5&&!OFF&&S.dn!==false)fx({k:'dn',x:H.x+(R()*10-5),y:H.y-14,s:'-'+fmt(tk),c:'#ff5a5a',sz:14,d:700});
   if(S.hp<=0&&ST.cheat&&cd<=0){S.hp=ST.mhp*.5;cd=60;log('血王遺產發動：逃過一死','grn')}
   if(S.hp<=0)die(e)}
@@ -340,8 +344,9 @@ function tick(dt){if(dead>0){dead-=dt;if(dead<=0){S.hp=ST.mhp;S.es=ST.es;clearFi
     for(const o of orbs)if(e.ot<=0&&D(o,e)<e.r+7){hitE(e,ST.dmg*ST.orb/100*ST.skm,'orb');e.ot=.5}
     if(e.bt>0){e.bt-=dt;e.hp-=e.bd*dt;e.ba=(e.ba||0)+e.bd*dt;if((e.bk=(e.bk||0)+dt)>=.6){dn(e.x,e.y-e.r-4,e.ba,'burn');e.ba=0;e.bk=0}}else e.bd=0;
     if(e.sl>0)e.sl-=dt;if(e.fz>0){e.fz-=dt;continue}
+    if(S.hero==='sleep'){if(e.b&&HB(1)==='b'&&!(e.ds>0)&&(e.dq=(e.dq||0)+dt)>=12){e.dq=0;e.ds=HB(3)==='b'?8:4}const zs=e.ds>0||e.zz>0&&!e.b;if(zs&&HB(3)==='b')e.hp-=ST.dmg*3*dt;if(e.zz>0)e.zz-=dt;if(e.ds>0){e.ds-=dt;continue}if(zs){stepTo(e,H,e.spd*.5*dt,e.r+H.r+2);continue}}
     if(e.b)bossAct(e,dt);
-    const sf=e.sl>0?1-e.sp:1,cr=e.r+H.r+2,d=D(H,e),stop=e.ty==='a'&&e.in?MT.a.rng:cr;
+    const sf=(e.sl>0?1-e.sp:1)*(e.b&&e.zz>0?.7:1),cr=e.r+H.r+2,d=D(H,e),stop=e.ty==='a'&&e.in?MT.a.rng:cr;
     if(d>stop+1){stepTo(e,H,e.spd*sf*dt,stop);e.at=Math.max(0,e.at-dt);continue}
     if(e.ty==='a'){if((e.at+=dt*sf)>=1.4){e.at=0;shoot(e,Math.atan2(H.y-e.y,H.x-e.x),e.atk)}continue}
     if(e.ty==='x'){e.hp=0;fx({k:'ring',x:e.x,y:e.y,r:32,c:'#ff4a3a',d:350,w:4});hurt(e.atk,e);if(dead>0)return;continue}
@@ -376,7 +381,7 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight,dp=window.devicePixelRa
     const T=MT[e.ty]||MT.n;c.fillStyle=e.fz>0?'#cfeeff':e.ty==='x'?`hsl(4 75% ${42+12*Math.sin(t/120)}%)`:`hsl(${(hu+T.h+360)%360} ${e.b?45:55}% ${e.b?38:e.mini?60:48}%)`;
     shape(c,e);c.fill();const rim=e.cr?'#bf5af2':e.b?'#ff8f1f':e.el?'#f4e25c':e.bt>0?'#ff7a1a':e.sl>0?'#9fd3ff':'';if(rim){c.strokeStyle=rim;c.lineWidth=e.b||e.el?3:2;c.stroke()}
     if(e.ty==='s'){c.fillStyle='#0005';c.beginPath();c.arc(e.x,e.y,e.r*.45,0,7);c.fill()}
-    c.fillStyle='#ffe9a8';const s=Math.max(1.5,e.r*.18);c.fillRect(e.x-e.r*.45,e.y-e.r*.2,s,s);c.fillRect(e.x+e.r*.45-s,e.y-e.r*.2,s,s);
+    c.fillStyle='#ffe9a8';const s=Math.max(1.5,e.r*.18),zs=e.ds>0||e.zz>0&&!e.b,sy=zs?1:s;c.fillRect(e.x-e.r*.45,e.y-e.r*.2,s,sy);c.fillRect(e.x+e.r*.45-s,e.y-e.r*.2,s,sy);if(zs){c.fillStyle='#b9c6ff';c.font='bold 11px system-ui';c.fillText('z',e.x+e.r*.6,e.y-e.r-2)}
     if(e.hp<e.max){c.fillStyle='#000a';c.fillRect(e.x-e.r,e.y-e.r-8,e.r*2,3);c.fillStyle='#e0404a';c.fillRect(e.x-e.r,e.y-e.r-8,e.r*2*Math.max(0,e.hp/e.max),3)}}
   for(const p of PR){const k=Object.keys(p.mx).sort((a,b)=>p.mx[b]-p.mx[a])[0];c.fillStyle=ELC[k];c.beginPath();c.arc(p.x,p.y,3,0,7);c.fill()}
   if(ST.orb){c.fillStyle='#ff9a3c';for(const a of(ST.u.orb4?[0,1.571,3.142,4.712]:[0,Math.PI])){c.beginPath();c.arc(H.x+Math.cos(oA+a)*46,H.y+Math.sin(oA+a)*32,5,0,7);c.fill()}}
@@ -591,6 +596,7 @@ function heroReset(){TWN={x:H.x,y:H.y,a:0,ph:10,sun:1,ext:0,e:0,ec:0};emb=0;EM=[
 function heroA(dmg,skm,dps,u){if(S.hero==='cor')return HB(2)==='a'&&ST&&ST.cn>=5?dps*.15:0;
   if(S.hero==='ash')return (u.ashH?1.5:1)*dmg*skm*14*(HB(0)==='b'?.65:1)/16*(HB(3)==='b'?2:HB(0)==='a'?1.5:1)*(HB(3)==='a'?1.5:1);
   if(S.hero==='smith')return dmg*skm*(HB(3)==='b'?3:2)*(HB(0)==='a'?1.6:1);
+  if(S.hero==='sleep')return dps*(.12+(HB(0)==='a'?.08:0)+(HB(1)==='b'?.1:0)+(HB(3)==='a'?.35:HB(3)==='b'?.4:0));
   if(S.hero==='twin'){const A=HB(3)==='a',d=HB(0)==='b'?6:4,f=Math.min(1,d/(d+(HB(3)==='b'?8:30))+(u.twinH&&HB(3)!=='a'?.3:0)),E=1+f*(HB(3)==='b'?2:.4),K=.55;return K*dps*((A?1.2:1.1)*E-1+(A?.35:.15)*(u.twinH?2:1)*(A?2:1.5)*E*(HB(1)==='b'?1.25:1))}return 0}
 // 日蝕雙生：日相／月相每 10 秒輪替（Lv80 A 兩者同時），日蝕依間隔觸發
 function twM(){const t=S.hero==='twin',A=HB(3)==='a';return{sun:t&&(A||TWN.sun),moon:t&&(A||!TWN.sun),ecl:t&&TWN.ec>0}}
@@ -635,14 +641,14 @@ function runEnd(ok,why){const r=S.run;S.run=null;S.f=r.rf;S.k=0;S.auto=r.au;clea
   S.kb=Math.max(S.kb,r.lv);const n=2+Math.floor(r.lv/25);for(let i=0;i<n;i++)give(primal(mk(r.lv+2,rollR(ST.mf+r.r,2)),r.lv));if(r.m.time)give(primal(mk(r.lv+2,3),r.lv));
   log(`完成第 ${r.lv} 層鑰石！獲得 ${n+(r.m.time?1:0)} 件寶箱裝備`,'grn');if(Math.random()<.6)addKey(r.lv+r.mods.length,ri(1,3));else log('這次沒有得到新的鑰石','dim')}
 function offSheet(o){const sh=$('sh');sel=null;sh.className='sheet';sh.hidden=false;$('ov').hidden=false;
-  sh.innerHTML=`<h2 style="color:var(--ink)">歡迎回來</h2><p class="dim" style="margin:2px 0 12px">離線 ${Math.floor(o.m/60)} 小時 ${o.m%60} 分</p>
+  sh.innerHTML=`<h2 style="color:var(--ink)">歡迎回來</h2><p class="dim" style="margin:2px 0 12px">${(r=>`離線 ${Math.floor(r/60)} 小時 ${r%60} 分`)(Math.round(o.m/(o.x||1)))}${o.x>1?`（沉眠者：按 ${o.m} 分鐘結算）`:''}</p>
   <div class="box" style="background:var(--pn2)"><div class="kv"><div><span>樓層</span><b>${o.f0} → ${o.f1}</b></div><div><span>等級</span><b>+${o.lv}</b></div><div><span>掉落</span><b>${o.n} 件</b></div><div><span>碎片</span><b>+${fmt(o.sh)}</b></div></div>${o.cg?`<p class="dim" style="margin-top:8px;font-size:14px">${o.cg}</p>`:''}</div>
   ${o.bi&&S.inv.includes(o.bi)?`<p class="dim" style="margin:0 0 6px">最好的掉落</p><div class="grid" style="margin-bottom:12px">${tile(o.bi)}</div>`:''}<button id="bOk" class="pri" style="width:100%">繼續</button>`}
-function startOff(sec){if(sec<60)return;sec=Math.min(sec,(4+TL('off'))*3600);if(OFF){OFF.left+=sec;OFF.tot+=sec;return}OFF={left:sec,tot:sec,f:S.f,lv:S.lv,u:S.uid,c:{...S.c},sh:S.sh}}
+function startOff(sec){if(sec<60)return;const zz=S.hero==='sleep',x=zz?(HB(2)==="b"?1.75:1.25):1;sec=Math.min(sec,(4+TL('off')+(zz?1:0))*3600)*x;if(OFF){OFF.left+=sec;OFF.tot+=sec;return}OFF={x,left:sec,tot:sec,f:S.f,lv:S.lv,u:S.uid,c:{...S.c},sh:S.sh}}
 function runOff(){const n=Math.min(OFF.left,240);for(let t=0;t<n;t+=.05)tick(.05);OFF.left-=n;FX=[];$('ofl').textContent=`離線結算中 ${Math.round((1-OFF.left/OFF.tot)*100)}%`;
   if(OFF.left<=0){const m=Math.round(OFF.tot/60),cg=CUR.filter(c=>S.c[c[0]]>OFF.c[c[0]]).map(c=>`${c[1]} +${S.c[c[0]]-OFF.c[c[0]]}`).join('、');
     log(`離線 ${Math.floor(m/60)} 小時 ${m%60} 分：第 ${OFF.f} → ${S.f} 層、等級 +${S.lv-OFF.lv}、掉落 ${S.uid-OFF.u} 件、碎片 +${fmt(S.sh-OFF.sh)}${cg?'、'+cg:''}`,'grn');
-    if(OFF.tot>=300)offSheet({m,f0:OFF.f,f1:S.f,lv:S.lv-OFF.lv,n:S.uid-OFF.u,sh:S.sh-OFF.sh,cg,bi:OFF.bi});OFF=null;$('ofl').textContent='';dirty=true}}
+    if(OFF.tot>=300)offSheet({m,x:OFF.x,f0:OFF.f,f1:S.f,lv:S.lv-OFF.lv,n:S.uid-OFF.u,sh:S.sh-OFF.sh,cg,bi:OFF.bi});OFF=null;$('ofl').textContent='';dirty=true}}
 if(S.t)startOff((Date.now()-S.t)/1000);
 // Date.now, not performance.now: iOS stops the monotonic clock while the phone sleeps, losing offline time
 let last=Date.now(),saveT=0,lastR=0;
