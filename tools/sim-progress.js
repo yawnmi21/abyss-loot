@@ -59,7 +59,7 @@ for (let m = 1; m <= MIN; m++) {
     for (let g = 0; g < 300; g++) {
       let bk = null, bc = Infinity;
       for (const t of G.TAL) {
-        if (t[5] && G.TL(t[0]) >= t[5]) continue;
+        if (t[0] === 'lo' || (t[5] && G.TL(t[0]) >= t[5])) continue; // 模擬不會切換裝備方案
         const c = Math.ceil(t[3] * t[4] ** G.TL(t[0]));
         if (c < bc) { bc = c; bk = t[0]; }
       }

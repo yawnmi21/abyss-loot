@@ -18,4 +18,9 @@ S.f = 40; G.setEq(eq); assert.deepStrictEqual(G.tres(), ['fi', 'ph']); assert(Ma
 eq.am.a.push({ k: 'cvf', v: 60, t: 1 }); G.setEq(eq); assert(Math.abs(G.emul({}) - (0.4 * 0.8 + 0.6 * 1.12)) < 1e-9);
 assert(Math.abs(G.emul({ er: 'fi' }) - (0.4 * 0.8 + 0.6 * 0.92)) < 1e-9);
 eq.am.a.push({ k: 'cvc', v: 100, t: 1 }); G.setEq(eq); const cv = G.ST().cv; assert(Math.abs(cv.ph + cv.fi + cv.co + cv.li - 1) < 1e-9 && cv.ph === 0);
-console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項');
+// 5. 裝備方案：切換後原本的裝備保留在方案裡，切回來完全還原；沒有天賦時不能切
+S.tal = {}; G.setEq(B['均衡基準（單手劍＋盾）']()); const wp0 = S.eq.wp; G.swLo(1); assert.strictEqual(S.eq.wp, wp0);
+S.tal = { lo: 2 }; G.swLo(1); assert(!S.eq.wp && S.li === 1 && S.lo[0].wp === wp0);
+G.swLo(2); assert(S.li === 2 && S.lo[1] && !S.lo[2]); G.swLo(0); assert(S.eq.wp === wp0 && S.li === 0 && S.lo[0] === null);
+G.swLo(3); assert.strictEqual(S.li, 0);
+console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項、裝備方案');

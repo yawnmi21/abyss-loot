@@ -185,7 +185,7 @@ const MT={n:{n:'雜兵',d:'標準近戰',hp:1,atk:1,spd:1,r:8,w:10,f:1,h:0},q:{n
 const BOSSK=[['召喚','每 6 秒召喚疾行者（物理）'],['震地','每 5 秒火焰震擊周圍，英雄會閃躲'],['彈幕','每 4 秒射出環形閃電飛彈']];
 const TAL=[['str','深淵之力','全部傷害 ×1.1（每級相乘）',1,1.45,0],['vit','深淵之軀','生命與能量護盾 ×1.1（每級相乘）',1,1.45,0],['grd','貪婪','物品稀有度 +10%、掉落率 +5%',2,1.55,0],
  ['xp','智慧','經驗 +20%',1,1.6,0],['res','元素親和','全部抗性 +3%',3,1.7,10],['st','捷徑','轉生後從第 5×等級 層開始（最多歷史最深的一半）',3,1.8,0],
- ['off','長眠','離線結算上限 +1 小時',5,2,8],['bag','行囊','背包上限 +10 格',2,1.6,6],['fg','鍛造大師','強化花費 −5%',4,1.7,10]];
+ ['off','長眠','離線結算上限 +1 小時',5,2,8],['bag','行囊','背包上限 +10 格',2,1.6,6],['fg','鍛造大師','強化花費 −5%',4,1.7,10],['lo','裝備方案','多一套可一鍵切換的裝備方案（角色 → 裝備）',3,2.5,2]];
 const ESS=d=>d<30?0:Math.floor(5*(d/10)**2.2);
 const HB=i=>S.hero&&S.lv>=HLV[i]?(S.hb[S.hero]||[])[i]||null:null;
 const PEN=f=>Math.min(60,Math.floor((f-1)/10)*6),MIX0={ph:.55,fi:.15,co:.15,li:.15};
@@ -223,9 +223,9 @@ if(S.v===1){S.v=2;S.c.au=0;S.c.dv=0;S.es=0;if(S.eq.rg){S.eq.r1=S.eq.rg;delete S.
   const fix=it=>{it.b=0;it.m=it.r===3?1.25:it.r===4?1.15:1;it.imp=mkImp(it.s,0,it.il);for(const a of it.a)if(a.t==null)a.t=0};
   S.inv.forEach(fix);Object.values(S.eq).forEach(x=>x&&fix(x));S.log.unshift(['裝備系統已更新：舊裝備保留詞綴，標示為「舊」，可用混沌石重洗。','grn'])}
 
-if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
-for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+UNQ[it.u][0]+SPN[it.s];
-if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
+if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
+for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+UNQ[it.u][0]+SPN[it.s];
+if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 const CAP=()=>40+10*(S.tal.bag||0),TL=k=>S.tal[k]||0,tcost=k=>{const t=TAL.find(x=>x[0]===k);return Math.ceil(t[3]*t[4]**TL(k))},ENC=it=>Math.ceil(10*1.18**(it.en||0)*(1+it.il/50)*(1-.05*TL('fg'))),REF=it=>SH[it.r]+Math.floor((it.ens||0)*.5);
 const Z=()=>({wdmg:0,flat:0,inc:0,as:0,cc:0,cm:0,life:0,lifep:0,arm:0,eva:0,es:0,blk:0,skd:0,reg:0,loh:0,mf:0,armp:0,dbl:0,thorn:0,cheat:0,drop:1,exe:0,area:0,ms:0,kb:0,burn:0,chill:0,chain:0,nova:0,dash:0,orb:0,rf:0,rc:0,rl:0,ra:0,dred:0,cvf:0,cvc:0,cvl:0});
 const setCount=eq=>{const c={};for(const it of Object.values(eq))if(it&&it.set)c[it.set]=(c[it.set]||0)+1;return c};
@@ -433,7 +433,7 @@ function render(){dirty=false;
   $('seg').innerHTML=sb?`<div class="segc">${sb.map(([k,n])=>`<button data-sub="${k}" class="${v===k?'on':''}">${n}${k==='hero'&&dot.char||k==='key'&&S.run?'<span class="dot"></span>':''}</button>`).join('')}</div>`:'';
   let h='';
   if(v==='stat')h=charHtml();
-  else if(v==='eq')h=`<div class="eq">${LOCS.map(([l,n])=>S.eq[l]?tile(S.eq[l],l):`<div class="it r0 emp"><em>${n}</em><span>空</span></div>`).join('')}</div>`;
+  else if(v==='eq')h=`${TL('lo')?`<div class="row" style="margin-bottom:12px">${Array.from({length:TL('lo')+1},(_,i)=>`<button data-lo="${i}" class="${i===S.li?'on':''}" style="flex:1">方案 ${i+1}</button>`).join('')}</div>`:''}<div class="eq">${LOCS.map(([l,n])=>S.eq[l]?tile(S.eq[l],l):`<div class="it r0 emp"><em>${n}</em><span>空</span></div>`).join('')}</div>`;
   else if(v==='inv'){const SF={up:(a,b)=>b[1]-a[1]||score(b[0])-score(a[0]),score:(a,b)=>score(b[0])-score(a[0]),r:(a,b)=>b[0].r-a[0].r||score(b[0])-score(a[0]),il:(a,b)=>b[0].il-a[0].il||score(b[0])-score(a[0])};
     const L=S.inv.filter(i=>S.flt==='all'||i.s===S.flt).map(i=>[i,best(i).rel]).sort(SF[S.sort]);
     h=`<div class="bar2"><select id="sSort" aria-label="排序">${[['up','提升優先'],['score','評分'],['r','稀有度'],['il','物品等級']].map(o=>`<option value="${o[0]}"${S.sort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
@@ -518,6 +518,8 @@ function equipAll(){for(let g=0;g<30;g++){let bi=null,bv=.005;for(const i of S.i
 function rebirth(){const g=ESS(S.mx);if(g<=0)return false;S.ess+=g;S.essT+=g;S.reb++;S.best=Math.max(S.best,S.mx);
   const st=Math.max(1,Math.min(Math.floor(S.best/2),5*TL('st')));log(`第 ${S.reb} 次轉生：獲得 ${g} 深淵精華，從第 ${st} 層重新出發`,'grn');
   S.f=st;S.mx=st;S.k=0;S.lv=1;S.xp=0;S.hold=0;S.fh=0;S.mk=0;if(S.hero)S.hsw=true;heroReset();clearField();recalc();S.hp=ST.mhp;S.es=ST.es;return true}
+// 裝備方案：使用中的是 S.eq，其他方案存在 S.lo[i]（使用中的那格為 null）
+function swLo(j){if(j===S.li||j<0||j>TL('lo'))return;S.lo[S.li]=S.eq;S.eq=S.lo[j]||{};S.lo[j]=null;S.li=j;recalc();S.hp=Math.min(S.hp,ST.mhp);S.es=Math.min(S.es||0,ST.es);dirty=true}
 function buyTal(k){const t=TAL.find(x=>x[0]===k),c=tcost(k);if(S.ess<c||(t[5]&&TL(k)>=t[5]))return false;S.ess-=c;S.tal[k]=TL(k)+1;recalc();return true}
 // 打造：精髓（重洗成稀有並保證指定詞綴）、工藝台（花碎片加一條 T3 詞綴，每件限一條，可移除重做）
 const BCOST=it=>Math.round(30*(1+it.il/10)),bench=it=>it.a.find(x=>x.cr);
@@ -562,6 +564,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.id){sel=+b.dataset.id;corMsg='';const f=find(sel)[0];if(f&&f.nw){delete f.nw;dirty=true}sheet()}
   else if(b.dataset.act)act(b.dataset.act);
   else if(b.dataset.key){startRun(+b.dataset.key);render()}
+  else if(b.dataset.lo){swLo(+b.dataset.lo);render()}
   else if(b.dataset.kdel){S.ks=S.ks.filter(k=>k.id!==+b.dataset.kdel);render()}
   else if(b.dataset.hero){const k=b.dataset.hero;if((!S.hero||S.hsw)&&!S.run&&(S.best>=20||S.mx>=20)){S.hsw=false;S.hero=k;S.hb[k]=S.hb[k]||[];heroReset();recalc();log(`英雄：${HERO[k].n}`,'grn')}render()}
   else if(b.dataset.hb&&S.hero&&!S.run){const i=+b.dataset.hb[0];(S.hb[S.hero]=S.hb[S.hero]||[])[i]=b.dataset.hb[1];heroReset();recalc();render()}
@@ -589,7 +592,7 @@ recalc();if(S.hp<=1)S.hp=ST.mhp;S.es=ST.es;FW=cv.clientWidth||360;FH=cv.clientHe
 if(!S.log.length)log('你踏入深淵。裝備會自動掉落，點擊即可比較與裝備。');render();top();
 // 每秒最多重畫 30 次：遊戲狀態每 50ms 才更新一次，畫 60 次只是讓手機發熱
 let lastD=-1e9;(function loop(t=0){if(t-lastD>=30){lastD=t;draw()}requestAnimationFrame(loop)})();
-if(typeof __SIM==='function')__SIM({emul:e=>emul(e),tres:()=>tres(),UNQ,corrupt,forge,extract,imprint,autoSalv2:it=>autoSalv(it),setCK:k=>{craftK=k},benchAdd,primal,qual,give,autoSalv,meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
+if(typeof __SIM==='function')__SIM({swLo,emul:e=>emul(e),tres:()=>tres(),UNQ,corrupt,forge,extract,imprint,autoSalv2:it=>autoSalv(it),setCK:k=>{craftK=k},benchAdd,primal,qual,give,autoSalv,meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
 const save=()=>{if(LOCK)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 // 存檔代碼：UTF-8 JSON → base64（裝備名稱含中文，不能直接 btoa）
