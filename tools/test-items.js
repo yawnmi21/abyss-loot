@@ -15,9 +15,13 @@ for (let i = 0; i < 3000; i++) { const it = G.mk(150, 2); for (const x of it.a) 
 assert(t0 > 0, '物品等級 150 應該能出 T0');
 // 4. 元素轉換：主題弱點 +12%、抗性 −20%、精英抗性 −20%；純物理在抗物理的樓層 ×0.8
 const B = require('./builds')(G, 60), eq = B['均衡基準（單手劍＋盾）']();
-S.f = 40; G.setEq(eq); assert.deepStrictEqual(G.tres(), ['fi', 'ph']); assert(Math.abs(G.emul({}) - 0.8) < 1e-9);
-eq.am.a.push({ k: 'cvf', v: 60, t: 1 }); G.setEq(eq); assert(Math.abs(G.emul({}) - (0.4 * 0.8 + 0.6 * 1.12)) < 1e-9);
-assert(Math.abs(G.emul({ er: 'fi' }) - (0.4 * 0.8 + 0.6 * 0.92)) < 1e-9);
+S.f = 50; G.setEq(eq); assert.deepStrictEqual(G.tres(), ['li', 'ph']); assert(Math.abs(G.emul({}) - 0.8) < 1e-9);
+eq.am.a.push({ k: 'cvl', v: 60, t: 1 }); G.setEq(eq); assert(Math.abs(G.emul({}) - (0.4 * 0.8 + 0.6 * 1.12)) < 1e-9);
+assert(Math.abs(G.emul({ er: 'li' }) - (0.4 * 0.8 + 0.6 * 0.92)) < 1e-9);
+assert(Math.abs(G.emul({}, 'fi') - 1) < 1e-9 && Math.abs(G.emul({ er: 'co' }, 'co') - 0.8) < 1e-9); // 固定元素技能
+// 每種傷害：全部主題、守衛主題（奇數）各自弱點與抗性次數相同
+const TR = []; for (let f = 1; f <= 40; f += 5) { S.f = f; TR.push(G.tres()); }
+for (const k of ['ph', 'fi', 'co', 'li']) for (const set of [TR, TR.filter((_, i) => i % 2)]) assert(set.filter((x) => x[0] === k).length === set.filter((x) => x[1] === k).length, k);
 eq.am.a.push({ k: 'cvc', v: 100, t: 1 }); G.setEq(eq); const cv = G.ST().cv; assert(Math.abs(cv.ph + cv.fi + cv.co + cv.li - 1) < 1e-9 && cv.ph === 0);
 // 5. 裝備方案：切換後原本的裝備保留在方案裡，切回來完全還原；沒有天賦時不能切
 S.tal = {}; G.setEq(B['均衡基準（單手劍＋盾）']()); const wp0 = S.eq.wp; G.swLo(1); assert.strictEqual(S.eq.wp, wp0);
