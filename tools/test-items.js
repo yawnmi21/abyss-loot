@@ -6,8 +6,9 @@ const SUF = { wp: '牙刃鋒脊痕', oh: '壁盾門誓', hm: '冠盔顱冕', ch:
 for (let i = 0; i < 2000; i++) { const it = G.mk(60, 2); assert(SUF[it.s].includes(it.n.slice(-1)), `${it.s} ${it.n}`); }
 // 2. 精髓洗稀有裝備時保留名稱；普通 → 稀有時取新名稱
 S.c.es = 10; G.setCK('inc');
-const r = G.mk(60, 2), n0 = r.n; assert(G.craft(r, 'es')); assert.strictEqual(r.n, n0);
-const w = G.mk(60, 0); assert(G.craft(w, 'es')); assert(w.r === 2 && w.n && SUF[w.s].includes(w.n.slice(-1)));
+const mkOk = (r) => { let it; do it = G.mk(60, r); while (!G.okAf(it.s, 'inc')); return it; };
+const r = mkOk(2), n0 = r.n; assert(G.craft(r, 'es')); assert.strictEqual(r.n, n0);
+const w = mkOk(0); assert(G.craft(w, 'es')); assert(w.r === 2 && w.n && SUF[w.s].includes(w.n.slice(-1)));
 // 3. T0 只在物品等級 100 以上出現，品質與評分正常
 let t0 = 0; for (let i = 0; i < 3000; i++) { const it = G.mk(70, 2); assert(it.a.every((x) => x.t >= 1 || G.AFK[x.k][5])); }
 for (let i = 0; i < 3000; i++) { const it = G.mk(150, 2); for (const x of it.a) if (x.t === 0) { t0++; const q = G.qual(x, it); assert(q >= 0 && q <= 1, q); } assert(Number.isFinite(G.score(it))); }

@@ -123,7 +123,7 @@ const AF=[
  ['flat','附加 {v} 點傷害',il=>(2+il*.9)*G(il)+MH(il)/60,10,'p'],['inc','增加 {v}% 傷害',il=>8+il*.45,10,'p'],['life','+{v} 最大生命',il=>(10+il*3)*G(il)+.9*HS(il),10,'p'],
  ['arm','+{v} 護甲',il=>(6+il*4)*G(il)+.8*HS(il),7,'p'],['eva','+{v} 閃避',il=>(6+il*4)*G(il)+.8*HS(il),7,'p'],['es','+{v} 能量護盾',il=>(4+il*1.8)*G(il)+.6*HS(il),7,'p'],
  ['skd','增加 {v}% 技能傷害',il=>10+il*.5,5,'p'],['burn','擊中點燃，每秒 {v}% 傷害（3 秒）',il=>12+il*.4,5,'p'],
- ['nova','每 4 秒冰霜新星：{v}% 傷害並凍結',il=>30+il*.75,2.5,'k'],['dash','每 3 秒衝刺斬：{v}% 傷害',il=>40+il,2.5,'k'],['orb','兩顆環繞火球：接觸 {v}% 傷害',il=>12+il*.4,2.5,'k'],
+ ['nova','每 4 秒冰霜新星：{v}% 傷害並凍結',il=>(30+il*.75)*1.5,2.5,'k'],['dash','每 3 秒衝刺斬：{v}% 傷害',il=>(40+il)*1.5,2.5,'k'],['orb','兩顆環繞火球：接觸 {v}% 傷害',il=>(12+il*.4)*1.5,2.5,'k'],
  ['as','增加 {v}% 攻擊速度',il=>4+il*.12,10,'s'],['cc','+{v}% 暴擊率',il=>1.5+il*.05,8,'s'],['cm','+{v}% 暴擊傷害',il=>10+il*.5,8,'s'],
  ['lifep','增加 {v}% 最大生命',il=>4+il*.2,8,'s'],['reg','每秒回復 {v} 生命',il=>(1+il*.4)*G(il)+.03*HS(il),7,'s'],['loh','擊中回復 {v} 生命',il=>(1+il*.4)*G(il)+.03*HS(il),6,'s'],
  ['mf','增加 {v}% 物品稀有度',il=>4+il*.3,6,'s'],['area','增加 {v}% 攻擊範圍',il=>10+il*.4,6,'s'],['ms','增加 {v}% 移動速度',il=>6+il*.15,6,'s'],
@@ -137,7 +137,7 @@ const AFK=Object.fromEntries(AF.map(a=>[a[0],a])),PSN={p:'前綴',s:'後綴',k:'
 const SLA={wp:'flat inc skd burn as cc cm loh area kb chill chain cvf cvc cvl',oh:'inc life arm eva es skd dred lifep reg rf rc rl ra cc',hm:'inc life arm eva es skd lifep reg mf area cc rf rc rl',
  ch:'inc life arm eva es dred lifep reg rf rc rl ra',gl:'flat inc life arm eva es as cc cm loh kb chill',bt:'life arm eva es ms reg rf rc rl chill',bl:'flat life arm es dred lifep reg area rf rc rl',
  am:'flat inc skd burn life cc cm as mf ra chain area cvf cvc cvl',rg:'flat inc life es as cc cm mf loh rf rc rl ra'};for(const k in SLA)SLA[k]=SLA[k].split(' ');
-const SKS={nova:['ch','hm','am'],dash:['bt','gl'],orb:['oh','rg','am']},SKP=[0,.05,.15,.25,.25],okAf=(s,k)=>SLA[s].includes(k)||!!(SKS[k]&&SKS[k].includes(s));
+const SKS={nova:['ch','hm','am','oh'],dash:['bt','gl','bl'],orb:['oh','rg','am','wp']},SKP=[0,.05,.15,.25,.25],okAf=(s,k)=>SLA[s].includes(k)||!!(SKS[k]&&SKS[k].includes(s));
 const TX={...Object.fromEntries(AF.map(a=>[a[0],a[1]])),wdmg:'武器傷害 {v}',blk:'+{v}% 格擋率'};
 const TB=[[1,.55,.7,40],[10,.7,.8,30],[25,.8,.9,18],[45,.9,1.05,9],[70,1.05,1.2,3],[100,1.25,1.4,1]];// 最後一階是 T0（t:0），舊詞綴沒有 t
 const CUR=[['tr','蛻變石','#9fd3ff',.04,15,'普通 → 魔法'],['au','增幅石','#7fb0ff',.04,15,'魔法裝備補一條詞綴'],['al','點金石','#f4e25c',.02,40,'魔法 → 稀有'],
