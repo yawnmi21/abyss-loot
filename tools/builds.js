@@ -21,6 +21,11 @@ module.exports = function builds(G, IL) {
     '燃燒點燃': () => ({ ...base(), wp: it('wp', 0, ['flat', 'inc', 'burn', 'as', 'area', 'chain']), oh: it('oh', 2, ['skd', 'burn', 'es', 'rf', 'rc', 'rl']), gl: it('gl', 0, ['flat', 'burn', 'skd', 'as', 'area', 'chain']), am: it('am', 0, ['burn', 'skd', 'inc', 'as', 'area', 'chain']), r1: it('rg', 0, ['burn', 'skd', 'flat', 'as', 'area', 'chain']), r2: it('rg', 0, ['burn', 'skd', 'flat', 'as', 'area', 'rf']) }),
     '荊棘坦克（鐵壁守望）': () => ({ ...base(), wp: it('wp', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cm']), oh: it('oh', 0, DEFA, 'B'), hm: it('hm', 0, DEFA, 'B'), ch: it('ch', 0, DEFA, 'B'), gl: it('gl', 0, ['life', 'arm', 'dred', 'as', 'rf', 'rc']), am: it('am', 2, ['life', 'arm', 'dred', 'lifep', 'rf', 'rl']), r1: it('rg', 0, ['life', 'flat', 'dred', 'lifep', 'rf', 'rc']), r2: it('rg', 0, ['life', 'flat', 'dred', 'lifep', 'rc', 'rl']) }),
     '擊退控場（戰斧）': () => ({ ...base(), wp: it('wp', 1, ['flat', 'inc', 'life', 'kb', 'chill', 'as']), oh: it('oh', 0, DEFA), gl: it('gl', 0, ['flat', 'life', 'arm', 'kb', 'chill', 'area']), am: it('am', 0, ['nova', 'inc', 'life', 'kb', 'chill', 'area']), r1: it('rg', 0, ['flat', 'inc', 'life', 'kb', 'chill', 'as']), r2: it('rg', 0, ['flat', 'inc', 'nova', 'kb', 'chill', 'rf']) }),
+    // 元素流派：均衡基準把武器與護符換成轉換詞綴（約 86% 轉換）
+    '火焰轉換': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'burn', 'as', 'cc', 'cvf']), am: it('am', 0, ['flat', 'inc', 'burn', 'as', 'cc', 'cvf']) }),
+    '冰冷轉換': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvc']), am: it('am', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvc']) }),
+    '閃電轉換': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvl']), am: it('am', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvl']) }),
+    '三元素混合': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'as', 'cvf', 'cvc', 'cvl']), am: it('am', 0, ['flat', 'inc', 'as', 'cvf', 'cvc', 'cvl']) }),
   };
   return BUILDS;
 };

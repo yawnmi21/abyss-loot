@@ -19,6 +19,11 @@ S.f = 50; G.setEq(eq); assert.deepStrictEqual(G.tres(), ['li', 'ph']); assert(Ma
 eq.am.a.push({ k: 'cvl', v: 60, t: 1 }); G.setEq(eq); assert(Math.abs(G.emul({}) - (0.4 * 0.8 + 0.6 * 1.12)) < 1e-9);
 assert(Math.abs(G.emul({ er: 'li' }) - (0.4 * 0.8 + 0.6 * 0.92)) < 1e-9);
 assert(Math.abs(G.emul({}, 'fi') - 1) < 1e-9 && Math.abs(G.emul({ er: 'co' }, 'co') - 0.8) < 1e-9); // 固定元素技能
+// 破界：元素 ×1.1 且無視抗性（弱點照算）、物理 ×0.7
+eq.am.u = 'pierce'; G.setEq(eq); assert(Math.abs(G.emul({ er: 'li' }) - (0.4 * 0.7 + 0.6 * 1.22)) < 1e-9); delete eq.am.u; G.setEq(eq);
+// 三相之主：三元素各 ≥20% 才啟動（元素特性 ×2）
+{ const e2 = B['三元素混合'](); G.setEq(e2); assert(G.ST().ee === 1); for (const l of ['am', 'r1', 'gl']) e2[l].set = 'H'; G.setEq(e2); assert(G.ST().ee === 2); }
+G.setEq(eq);
 // 每種傷害：全部主題、守衛主題（奇數）各自弱點與抗性次數相同
 const TR = []; for (let f = 1; f <= 40; f += 5) { S.f = f; TR.push(G.tres()); }
 for (const k of ['ph', 'fi', 'co', 'li']) for (const set of [TR, TR.filter((_, i) => i % 2)]) assert(set.filter((x) => x[0] === k).length === set.filter((x) => x[1] === k).length, k);

@@ -152,7 +152,8 @@ const SETS={
  D:{n:'掠奪者',s:['hm','rg','am'],b:[['增加 80% 物品稀有度',t=>t.mf+=80],['裝備掉落率翻倍、通貨掉率 +50%',t=>t.drop=2]]},
  E:{n:'處刑人',s:['gl','am','wp'],b:[['+10% 暴擊率、+50% 暴擊傷害',t=>{t.cc+=10;t.cm+=50}],['斬殺：敵人生命低於 25% 時傷害 ×2',t=>t.exe=1]]},
  F:{n:'秘術師',s:['oh','bl','hm'],b:[['增加 40% 技能傷害',t=>t.skd+=40],['獲得冰霜新星（80% 傷害）',t=>t.nova+=80]]},
- G:{n:'疾影',s:['bt','bl','gl'],b:[['閃避值 ×1.4',t=>t.eva*=1.4],['獲得衝刺斬（150% 傷害）、移動速度 +30%',t=>{t.dash+=150;t.ms+=30}]]}};
+ G:{n:'疾影',s:['bt','bl','gl'],b:[['閃避值 ×1.4',t=>t.eva*=1.4],['獲得衝刺斬（150% 傷害）、移動速度 +30%',t=>{t.dash+=150;t.ms+=30}]]},
+ H:{n:'三相之主',s:['am','rg','gl'],b:[['物理轉為火焰、冰冷、閃電各 +15%',t=>{t.cvf+=15;t.cvc+=15;t.cvl+=15}],['三種元素各佔至少 20% 時，元素特性 ×2、傷害 ×1.3',t=>t.tri=1]]}};
 const SPN={wp:'之刃',oh:'之盾',hm:'之盔',ch:'之鎧',gl:'之爪',bt:'之履',bl:'之帶',rg:'之戒',am:'之墜'};
 const PRE=['災厄','血腥','寂靜','骸骨','風暴','死亡','怨恨','暗影','烈焰','冰霜','荊棘','月蝕'],SUF={wp:['之牙','之刃','之鋒','之脊','之痕'],oh:['之壁','之盾','之門','之誓'],hm:['之冠','之盔','之顱','之冕'],ch:['之鎧','之甲','之心','之袍'],gl:['之握','之爪','之掌','之拳'],bt:['之履','之步','之蹤','之徑'],bl:['之帶','之束','之索','之環'],rg:['之環','之誓','之戒','之印'],am:['之墜','之歌','之印','之心']};// 稀有名稱字尾依部位
 const UNQ={ign3:['燎原','點燃可疊加，最高 3 倍傷害'],chainF:['雷鳴','連鎖傷害不衰減；攻擊範圍減半'],critN:['霜爆','暴擊時觸發冰霜新星（冷卻 1 秒），並獲得至少 100% 冰霜新星'],
@@ -160,7 +161,9 @@ const UNQ={ign3:['燎原','點燃可疊加，最高 3 倍傷害'],chainF:['雷�
  exe:['處刑','斬殺門檻提高到 40% 生命；對守衛傷害 ×1.3'],leech:['血祭','擊殺回復 8% 最大生命'],shat:['碎冰','凍結中的敵人死亡時爆炸，對周圍造成其最大生命 20% 傷害'],
  dashx:['疾影','衝刺斬傷害 ×2，並獲得至少 100% 衝刺斬'],
  ashH:['燼心','餘燼祭司專屬：守衛在場時每 3 秒獲得 1 顆餘燼','ash'],smithH:['鍛魂','熔魂鐵匠專屬：砲台會暴擊（繼承你的暴擊率與暴擊傷害）；砲台持續 +5 秒','smith'],
- corH:['蝕骨','腐化之子專屬：這件裝備算作 3 層侵蝕；被腐化的敵人死亡時腐化周圍的敵人','cor'],walkH:['歸途','深淵行者專屬：印記上限 +10；擊敗守衛時額外 +2 層印記','walk'],twinH:['晦明','日蝕雙生專屬：日相與月相切換時觸發 3 秒小日蝕；影的傷害 +100%','twin']},UK=Object.keys(UNQ),
+ corH:['蝕骨','腐化之子專屬：這件裝備算作 3 層侵蝕；被腐化的敵人死亡時腐化周圍的敵人','cor'],walkH:['歸途','深淵行者專屬：印記上限 +10；擊敗守衛時額外 +2 層印記','walk'],twinH:['晦明','日蝕雙生專屬：日相與月相切換時觸發 3 秒小日蝕；影的傷害 +100%','twin'],
+ burnS:['熔核','點燃中的敵人死亡時，點燃擴散給附近 2 名敵人'],frostH:['霜心','有冰冷轉換時，凍結或緩速的敵人受到的傷害 +60%；凍結機率 ×1.5'],
+ shockJ:['雷殛','感電效果 ×2；感電的敵人死亡時，對附近 2 名敵人造成 50% 閃電傷害並感電'],pierce:['破界','元素傷害增加 10%，且不受樓層與精英的抗性影響；物理傷害 −30%']},UK=Object.keys(UNQ),
 KM={hp:['堅韌','怪物血量 +40%','掉落數量 +20%',20,0],atk:['兇暴','怪物傷害 +30%','稀有度 +25%',0,25],spd:['迅捷','怪物移動速度 +30%','掉落數量 +15%',15,0],
  pen:['侵蝕','你的抗性 −20%','稀有度 +30%',0,30],elite:['精英','精英出現率 ×3','掉落數量 +25%',25,0],time:['限時','限時 120 秒','完成必得一件傳奇',0,0]},KMK=Object.keys(KM),KNEED=40,
 HLV=[20,40,60,80],HERO={
@@ -234,7 +237,7 @@ if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=
 for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+UNQ[it.u][0]+SPN[it.s];
 if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 const CAP=()=>40+10*(S.tal.bag||0),TL=k=>S.tal[k]||0,tcost=k=>{const t=TAL.find(x=>x[0]===k);return Math.ceil(t[3]*t[4]**TL(k))},ENC=it=>Math.ceil(10*1.18**(it.en||0)*(1+it.il/50)*(1-.05*TL('fg'))),REF=it=>SH[it.r]+Math.floor((it.ens||0)*.5);
-const Z=()=>({wdmg:0,flat:0,inc:0,as:0,cc:0,cm:0,life:0,lifep:0,arm:0,eva:0,es:0,blk:0,skd:0,reg:0,loh:0,mf:0,armp:0,dbl:0,thorn:0,cheat:0,drop:1,exe:0,area:0,ms:0,kb:0,burn:0,chill:0,chain:0,nova:0,dash:0,orb:0,rf:0,rc:0,rl:0,ra:0,dred:0,cvf:0,cvc:0,cvl:0});
+const Z=()=>({wdmg:0,flat:0,inc:0,as:0,cc:0,cm:0,life:0,lifep:0,arm:0,eva:0,es:0,blk:0,skd:0,reg:0,loh:0,mf:0,armp:0,dbl:0,thorn:0,cheat:0,drop:1,exe:0,area:0,ms:0,kb:0,burn:0,chill:0,chain:0,nova:0,dash:0,orb:0,rf:0,rc:0,rl:0,ra:0,dred:0,cvf:0,cvc:0,cvl:0,tri:0});
 const setCount=eq=>{const c={};for(const it of Object.values(eq))if(it&&it.set)c[it.set]=(c[it.set]||0)+1;return c};
 function stats(eq){const t=Z();for(const it of Object.values(eq)){if(!it)continue;const n=it.en||0,f=k=>k==='chain'?1:ESC.has(k)?1+.05*n:1+.01*n;for(const x of it.imp)t[x.k]+=x.v*f(x.k)*(x.c&&S.hero==='cor'?1.3:1);for(const x of it.a)t[x.k]+=x.v*f(x.k)}
   t.ra+=3*TL('res');t.mf+=10*TL('grd');t.drop*=1+.05*TL('grd');t.es*=1.1**TL('vit');
@@ -244,16 +247,17 @@ function stats(eq){const t=Z();for(const it of Object.values(eq)){if(!it)continu
   t.mk=S.hero==='walk'?S.mk*(S.run&&HB(1)==='b'?2:1):0;if(t.mk){t.drop*=1+.02*t.mk;if(HB(0)==='a')t.mf+=3*t.mk}
   if(u.chainF)t.area=(100+t.area)*.5-100;if(u.giant)t.area+=100;if(u.critN)t.nova=Math.max(t.nova,100);if(u.dashx)t.dash=Math.max(t.dash,100)*2;if(u.orb4)t.orb*=.75;if(u.glass){t.inc+=60;t.lifep-=30}if(u.exe)t.exe=1;
   const cs=t.cvf+t.cvc+t.cvl,cq=cs>100?100/cs:1,cv={ph:1-cs*cq/100,fi:t.cvf*cq/100,co:t.cvc*cq/100,li:t.cvl*cq/100};
-  if(cv.fi)t.burn=t.burn*(1+.5*cv.fi)+20*cv.fi;// 火焰：點燃隨火焰比例加強
-  const w=eq.wp,aps=Math.min(5,(w?BASES.wp[w.b].aps:1.1)*(1+t.as/100)),dmg=(6+S.lv+t.wdmg+t.flat)*(1+t.inc/100)*(HB(3)==='a'&&S.hero==='walk'?1.03**t.mk:1+(HB(3)==='b'&&S.hero==='walk'?.03:.02)*t.mk)*1.1**TL('str')*(S.hero==='smith'&&HB(3)==='a'?1+Math.min(1000,S.fh)/500:1)*(1+t.cn*t.cp/100),cc=Math.min(75,5+t.cc),cm=150+t.cm,skm=(1+(t.inc+t.skd)/100)/(1+t.inc/100);
+  const ee=t.tri&&Math.min(cv.fi,cv.co,cv.li)>=.2?2:1;// 三相之主：元素特性倍率
+  if(cv.fi)t.burn=t.burn*(1+.5*cv.fi*ee)+20*cv.fi*ee;// 火焰：點燃隨火焰比例加強
+  const w=eq.wp,aps=Math.min(5,(w?BASES.wp[w.b].aps:1.1)*(1+t.as/100)),dmg=(6+S.lv+t.wdmg+t.flat)*(1+t.inc/100)*(HB(3)==='a'&&S.hero==='walk'?1.03**t.mk:1+(HB(3)==='b'&&S.hero==='walk'?.03:.02)*t.mk)*1.1**TL('str')*(S.hero==='smith'&&HB(3)==='a'?1+Math.min(1000,S.fh)/500:1)*(1+t.cn*t.cp/100)*(ee>1?1.3:1),cc=Math.min(75,5+t.cc),cm=150+t.cm,skm=(1+(t.inc+t.skd)/100)/(1+t.inc/100);
   const mhp=(50+S.lv*12+t.life)*(1+t.lifep/100)*1.1**TL('vit'),arm=t.arm*(1+t.armp/100),blk=Math.min(60,t.blk),chill=Math.min(60,t.chill),dps=dmg*aps*(1+t.dbl)*(1+cc/100*(cm/100-1))*(u.exe?1.55:t.exe?1.15:1);
   const h=monAtk(S.mx),dr=Math.min(.8,arm/(arm+3*h)),dg=Math.min(.6,t.eva/(t.eva+4*h)),reg=1+t.reg+mhp*.005,pen=PEN(S.mx);
   const res={ph:dr,fi:Math.min(75,t.rf+t.ra-pen)/100,co:Math.min(75,t.rc+t.ra-pen)/100,li:Math.min(75,t.rl+t.ra-pen)/100},dred=Math.min(40,t.dred);
   const take=Object.entries(MIX0).reduce((s,[k,w])=>s+w*(1-res[k]),0)*(1-dred/100);
   // 攻擊戰力 = 實戰單體每秒傷害 × √清怪倍率（以 sim-builds.js 實測打王 DPS 校正；傳奇特效的係數也是實測：點燃不吃攻速、新星每 4 秒、衝刺每 3 秒、火球約每秒 1.2 次）
-  const one=t.thorn*arm*THK(S.mx)*(1+blk/200)*.5+dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(.25+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/3+t.orb*(u.orb4?2.4:1.2)),A=(one+heroA(dmg*(S.hero==='smith'&&u.smithH?(1+Math.min(100,cc)/100*(cm-100)/100)*(HB(0)==='a'?1.25:1.5):1),skm,dps,u))*Math.sqrt((1+Math.max(-50,t.area)/250)*(1+t.chain*(u.chainF?.43:.3)))*(1+.25*cv.li);
-  const D=(1+.2*cv.co)*(mhp+t.es)/(take*(S.hero==='sleep'?(HB(2)==='a'?.7:.85):1)*(S.hero==='twin'?(HB(3)==='a'?.85:.925):1)*(S.hero==='cor'&&HB(3)==='b'?1-.03*t.cn:1)*(t.mk?Math.max(.4,1+.01*t.mk*((HB(3)==='a'?1:HB(3)==='b'?-1:0)-(HB(2)==='b'?1:0))):1)*(1-dg)*(1-blk/100))*(1+Math.min(2,(reg+t.loh*aps)/(h*2)))*(t.cheat?1.2:1)*(1+Math.min(.5,t.kb/80))*(1+chill/200)*(1+t.nova/1000);
-  return{...t,dmg,aps,cc,cm,skm,mhp,arm,blk,chill,dps,one,dr,dg,reg,A,D,res,dred,pen,cv}}
+  const one=t.thorn*arm*THK(S.mx)*(1+blk/200)*.5+dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(.25+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/3+t.orb*(u.orb4?2.4:1.2)),A=(one+heroA(dmg*(S.hero==='smith'&&u.smithH?(1+Math.min(100,cc)/100*(cm-100)/100)*(HB(0)==='a'?1.25:1.5):1),skm,dps,u))*Math.sqrt((1+Math.max(-50,t.area)/250)*(1+t.chain*(u.chainF?.43:.3)))*(1+.25*cv.li*ee*(u.shockJ?2:1))*(u.burnS&&t.burn?1.2:1)*(u.frostH&&cv.co?1.25:1);// 熔核、霜心：實測係數
+  const D=(1+.2*cv.co*ee)*(mhp+t.es)/(take*(S.hero==='sleep'?(HB(2)==='a'?.7:.85):1)*(S.hero==='twin'?(HB(3)==='a'?.85:.925):1)*(S.hero==='cor'&&HB(3)==='b'?1-.03*t.cn:1)*(t.mk?Math.max(.4,1+.01*t.mk*((HB(3)==='a'?1:HB(3)==='b'?-1:0)-(HB(2)==='b'?1:0))):1)*(1-dg)*(1-blk/100))*(1+Math.min(2,(reg+t.loh*aps)/(h*2)))*(t.cheat?1.2:1)*(1+Math.min(.5,t.kb/80))*(1+chill/200)*(1+t.nova/1000);
+  return{...t,dmg,aps,cc,cm,skm,mhp,arm,blk,chill,dps,one,dr,dg,reg,A,D,res,dred,pen,cv,ee}}
 let BV=0;
 const recalc=()=>{BV++;ST=stats(S.eq);S.hp=Math.min(S.hp,ST.mhp);S.es=Math.min(S.es||0,ST.es)};
 function trial(it,loc){const e={...S.eq,[loc]:it};if(it.s==='wp'&&BASES.wp[it.b].th)e.oh=null;if(it.s==='oh'&&e.wp&&BASES.wp[e.wp.b].th)e.wp=null;return stats(e)}
@@ -270,8 +274,8 @@ function own(loc){const s=stats({...S.eq,[loc]:null});return{A:ST.A-s.A,D:ST.D-s
 const boss=()=>S.run?S.run.ph===1:S.f%10===0,kpf=()=>S.run?(S.run.ph?1:KNEED):boss()?1:hz?HZN:8,SPI=()=>hz?.15:Math.max(.3,.6-.004*S.f),HZN=24,MAXN=()=>(S.f<4?2:3)+Math.floor(S.f/15);
 // 樓層主題的 [弱點, 抗性]：每種傷害各當兩次弱點、兩次抗性；守衛層只會落在奇數主題，奇偶兩組也各自平衡
 const TRS=[['fi','li'],['li','ph'],['ph','fi'],['ph','li'],['co','ph'],['co','fi'],['li','co'],['fi','co']],tres=()=>TRS[Math.floor((S.f-1)/5)%TRS.length];
-const FEL={nova:'co',orb:'fi',met:'fi'};// 固定元素的技能，不吃轉換比例
-function emul(e,el){const[w,r]=tres(),c=el?{[el]:1}:ST.cv;let m=0;for(const k in c)if(c[k])m+=c[k]*(1+(k===w?.12:0)-(k===r?.2:0)-(k===e.er?.2:0));return m}
+const FEL={nova:'co',orb:'fi',met:'fi',arc:'li'};// 固定元素的技能，不吃轉換比例
+function emul(e,el){const[w,r]=tres(),c=el?{[el]:1}:ST.cv,pi=ST.u.pierce;let m=0;for(const k in c)if(c[k])m+=c[k]*(pi?(k==='ph'?.7:1.1+(k===w?.12:0)):1+(k===w?.12:0)-(k===r?.2:0)-(k===e.er?.2:0));return m}// 破界：元素無視抗性、物理 −30%
 const theme=()=>THEME[Math.floor((S.f-1)/5)%THEME.length],bk=()=>BOSSK[Math.floor(S.f/10)%BOSSK.length];
 const mname=()=>boss()?`守衛・${theme()}之主（${bk()[0]}）`:`${theme()} · 弱${EL[tres()[0]]} 抗${EL[tres()[1]]}`;
 function log(t,c){S.log.unshift([t,c||'']);S.log.length=Math.min(S.log.length,60);if(tab==='more'&&sub.more==='log')dirty=true}
@@ -309,7 +313,8 @@ function dn(x,y,v,src,cr){if(OFF||S.dn===false||v<.5)return;if(FX.length>110&&!c
 function nearest(p,ex){let bst=null,bd=1e9;for(const e of EN){if(e.hp<=0||(ex&&ex.has(e)))continue;const d=D(p,e);if(d<bd){bd=d;bst=e}}return bst}
 function stepTo(p,q,dist,stop){const d=D(p,q);if(d<=stop)return;const m=Math.min(dist,d-stop);p.x+=(q.x-p.x)/d*m;p.y+=(q.y-p.y)/d*m}
 function hitE(e,d,src,cr){if(e.hp<=0)return;if(src==='met')e.ms=1;d*=emul(e,FEL[src])*(e.shk>0?1+e.shv:1);
-  if(src==='hit'){const c=ST.cv;if(c.co&&R()<.2*c.co){if(e.b){e.sl=2;e.sp=Math.max(e.sp,.3)}else e.fz=Math.max(e.fz,1)}if(c.li){e.shv=Math.max(e.shk>0?e.shv:0,.25*c.li);e.shk=3}}if(S.hero==='twin'){const m=twM();d*=(src==='tw'?(m.moon?2:1):(m.sun?1.2:1))*(m.ecl?(HB(3)==='b'?3:1.4):1);if(m.ecl&&HB(2)==='b')S.hp=Math.min(ST.mhp,S.hp+d*.02);if(src==='tw'&&HB(1)==='a'&&!TWN.sun&&TWN.ext<5&&e.hp<=d){TWN.ph+=.5;TWN.ext+=.5}}
+  if(ST.u.frostH&&ST.cv.co&&(e.fz>0||e.sl>0))d*=1.6;
+  if(src==='hit'){const c=ST.cv;if(c.co&&R()<.2*c.co*ST.ee*(ST.u.frostH?1.5:1)){if(e.b){e.sl=2;e.sp=Math.max(e.sp,.3)}else e.fz=Math.max(e.fz,1)}if(c.li){e.shv=Math.max(e.shk>0?e.shv:0,.25*c.li*ST.ee*(ST.u.shockJ?2:1));e.shk=3}}if(S.hero==='twin'){const m=twM();d*=(src==='tw'?(m.moon?2:1):(m.sun?1.2:1))*(m.ecl?(HB(3)==='b'?3:1.4):1);if(m.ecl&&HB(2)==='b')S.hp=Math.min(ST.mhp,S.hp+d*.02);if(src==='tw'&&HB(1)==='a'&&!TWN.sun&&TWN.ext<5&&e.hp<=d){TWN.ph+=.5;TWN.ext+=.5}}
   let zw=0;if(S.hero==='sleep'){if(e.ds>0)d*=1.5;if(e.zz>0&&!e.b){zw=1;d*=1+(HB(0)==='b'?.5:1);if(HB(0)!=='b'){e.zz=0;if(HB(0)==='a')d+=ST.dmg}if(HB(3)==='a'&&src==='hit')for(const o of EN)if(o!==e&&o.hp>0&&D(o,e)<=60+o.r)hitE(o,d*.5,'zz')}if(src==='hit'&&e.hp>d&&R()<(HB(3)==='a'?.8:.5))e.zz=3}
   if(S.hero==='cor'){if(e.cr)d*=1.2;else if(HB(2)==='a'&&ST.cn>=5&&src==='hit'&&R()<.15)e.cr=1;if(HB(2)==='b'&&S.hp<ST.mhp*.3)d*=(1+2*ST.cn*ST.cp/100)/(1+ST.cn*ST.cp/100)}if(ST.exe&&e.hp<e.max*(ST.u.exe?.4:.25))d*=2;if(e.b&&ST.u.exe)d*=1.3;e.hp-=d;dn(e.x,e.y-e.r-4,d,src,cr);if(zw&&e.hp<=0&&HB(1)==='a')for(const o of EN)if(o!==e&&o.hp>0&&!o.b&&D(o,e)<=60+o.r)o.zz=3;if(e.b&&S.hero==='ash'&&HB(2)==='b'){const q=Math.floor((1-Math.max(0,e.hp)/e.max)*10);while((e.eg||0)<q){e.eg=(e.eg||0)+1;dropEm(e.x,e.y,1)}}
   if(ST.burn){e.bt=3;const nb=d*ST.burn/100*ST.skm;e.bd=ST.u.ign3?Math.min(e.bd+nb,Math.max(e.bd,nb*3)):Math.max(e.bd,nb)}if(ST.chill){e.sl=2;e.sp=ST.chill/100}
@@ -373,7 +378,7 @@ function tick(dt){if(dead>0){dead-=dt;if(dead<=0){S.hp=ST.mhp;S.es=ST.es;clearFi
   for(const e of EN){if(!e.in&&e.x>=e.r&&e.y>=e.r&&e.x<=FW-e.r&&e.y<=FH-e.r)e.in=1;if(e.in){e.x=Math.max(e.r,Math.min(FW-e.r,e.x));e.y=Math.max(e.r,Math.min(FH-e.r,e.y))}}
   for(let i=0;i<EN.length;i++)for(let j=i+1;j<EN.length;j++){const a=EN[i],c=EN[j],d=D(a,c)||.01,m=a.r+c.r-d;if(m>0){const ux=(c.x-a.x)/d*m/2,uy=(c.y-a.y)/d*m/2;a.x-=ux;a.y-=uy;c.x+=ux;c.y+=uy}}
   const ded=EN.filter(e=>e.hp<=0);if(ded.length){EN=EN.filter(e=>e.hp>0);const f0=S.f;
-    for(const e of ded){if(S.f!==f0)break;if(e.cr&&ST.u.corH)for(const o of EN)if(D(o,e)<=70+o.r)o.cr=1;if(ST.u.shat&&e.fz>0)for(const o of EN)if(D(o,e)<=70+o.r)hitE(o,e.max*.2,'nova');if(S.hero==='twin'&&HB(2)==='a'&&!e.mini&&twM().sun&&R()<.2){for(const o of EN)if(o.hp>0&&D(o,e)<=50+o.r)hitE(o,ST.dmg*2*ST.skm,'tws');fx({k:'ring',x:e.x,y:e.y,r:50,c:'#ffd23a',d:400,w:4})}if(S.hero==='ash'&&!e.mini)dropEm(e.x,e.y,e.ms&&HB(2)==='a'?2:1);if(ST.u.leech&&!e.mini)S.hp=Math.min(ST.mhp,S.hp+ST.mhp*.08);if(e.ty==='s'&&!e.mini)for(let i=0;i<2;i++)spawnE('q',e.x+R()*16-8,e.y+R()*16-8,1);kill(e)}}}
+    for(const e of ded){if(S.f!==f0)break;if((ST.u.burnS&&e.bt>0&&e.bd>0)||(ST.u.shockJ&&e.shk>0))for(const o of EN.filter(o=>o.hp>0&&o!==e&&D(o,e)<=150).sort((a,b)=>D(a,e)-D(b,e)).slice(0,2)){if(ST.u.burnS&&e.bt>0){o.bd=Math.max(o.bd||0,e.bd);o.bt=Math.max(o.bt||0,e.bt,2)}if(ST.u.shockJ&&e.shk>0){hitE(o,ST.dmg*.5,'arc');o.shv=Math.max(o.shk>0?o.shv:0,e.shv);o.shk=Math.max(o.shk||0,e.shk)}}if(e.cr&&ST.u.corH)for(const o of EN)if(D(o,e)<=70+o.r)o.cr=1;if(ST.u.shat&&e.fz>0)for(const o of EN)if(D(o,e)<=70+o.r)hitE(o,e.max*.2,'nova');if(S.hero==='twin'&&HB(2)==='a'&&!e.mini&&twM().sun&&R()<.2){for(const o of EN)if(o.hp>0&&D(o,e)<=50+o.r)hitE(o,ST.dmg*2*ST.skm,'tws');fx({k:'ring',x:e.x,y:e.y,r:50,c:'#ffd23a',d:400,w:4})}if(S.hero==='ash'&&!e.mini)dropEm(e.x,e.y,e.ms&&HB(2)==='a'?2:1);if(ST.u.leech&&!e.mini)S.hp=Math.min(ST.mhp,S.hp+ST.mhp*.08);if(e.ty==='s'&&!e.mini)for(let i=0;i<2;i++)spawnE('q',e.x+R()*16-8,e.y+R()*16-8,1);kill(e)}}}
 
 const cv=$('cv');
 // 戰場捲出畫面時顯示精簡列，點一下回到戰場
@@ -486,7 +491,7 @@ function render(){dirty=false;
   $('pane').innerHTML=h;if(sel)sheet()}
 const R0=x=>Math.round(x),XM=L=>{const v=1.1**L;return v<1e3?v.toFixed(2):fmt(v)};
 function charHtml(){const rs=k=>R0(ST.res[k]*100),pen=PEN(S.mx);
-  const ch=[ST.burn&&'燃燒 '+R0(ST.burn)+'%',ST.cv.co&&'凍結機率 '+R0(20*ST.cv.co)+'%',ST.cv.li&&'感電 +'+R0(25*ST.cv.li)+'%',ST.chill&&'緩速 '+R0(ST.chill)+'%',ST.kb&&'擊退 '+R0(ST.kb),ST.chain&&'連鎖 '+R0(ST.chain),ST.nova&&'冰霜新星 '+R0(ST.nova)+'%',ST.dash&&'衝刺斬 '+R0(ST.dash)+'%',ST.orb&&'環繞火球 '+R0(ST.orb)+'%',ST.dbl&&'雙重打擊',ST.exe&&'斬殺',ST.thorn&&'荊棘',ST.cheat&&'不死'].filter(Boolean);
+  const ch=[ST.burn&&'燃燒 '+R0(ST.burn)+'%',ST.cv.co&&'凍結機率 '+R0(20*ST.cv.co*ST.ee*(ST.u.frostH?1.5:1))+'%',ST.cv.li&&'感電 +'+R0(25*ST.cv.li*ST.ee*(ST.u.shockJ?2:1))+'%',ST.chill&&'緩速 '+R0(ST.chill)+'%',ST.kb&&'擊退 '+R0(ST.kb),ST.chain&&'連鎖 '+R0(ST.chain),ST.nova&&'冰霜新星 '+R0(ST.nova)+'%',ST.dash&&'衝刺斬 '+R0(ST.dash)+'%',ST.orb&&'環繞火球 '+R0(ST.orb)+'%',ST.dbl&&'雙重打擊',ST.exe&&'斬殺',ST.thorn&&'荊棘',ST.cheat&&'不死'].filter(Boolean);
   const grp=(t,rows)=>`<div class="box"><h3>${t}</h3><div class="kv">${rows.map(([k,v,s])=>`<div><span>${k}</span><b>${v}${s?`<small>${s}</small>`:''}</b></div>`).join('')}</div></div>`;
   const rb=(n,k,c)=>{const v=rs(k);return`<div class="rb"><span>${n}</span><div class="rt"><i style="width:${Math.max(0,v)/75*100}%;background:${c}"></i></div><b class="${v<0?'red':v>=75?'grn':''}">${v}%</b></div>`};
   return`<div class="pow"><div class="a"><span>攻擊戰力</span><b>${fmt(ST.A)}</b></div><div class="d"><span>防禦戰力</span><b>${fmt(ST.D)}</b></div></div>
