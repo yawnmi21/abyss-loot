@@ -233,7 +233,7 @@ if(S.v===1){S.v=2;S.c.au=0;S.c.dv=0;S.es=0;if(S.eq.rg){S.eq.r1=S.eq.rg;delete S.
   const fix=it=>{it.b=0;it.m=it.r===3?1.25:it.r===4?1.15:1;it.imp=mkImp(it.s,0,it.il);for(const a of it.a)if(a.t==null)a.t=0};
   S.inv.forEach(fix);Object.values(S.eq).forEach(x=>x&&fix(x));S.log.unshift(['裝備系統已更新：舊裝備保留詞綴，標示為「舊」，可用混沌石重洗。','grn'])}
 
-if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
+if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.jr==null)S.jr=[1,1,1,0,0];if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
 for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+UNQ[it.u][0]+SPN[it.s];
 if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 const CAP=()=>40+10*(S.tal.bag||0),TL=k=>S.tal[k]||0,tcost=k=>{const t=TAL.find(x=>x[0]===k);return Math.ceil(t[3]*t[4]**TL(k))},ENC=it=>Math.ceil(10*1.18**(it.en||0)*(1+it.il/50)*(1-.05*TL('fg'))),REF=it=>SH[it.r]+Math.floor((it.ens||0)*.5);
@@ -594,7 +594,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='bAE'){S.ae=!S.ae;render()}
   else if(b.id==='bBest'){equipAll();render()}
   else if(b.id==='bMk'&&S.mk&&!S.run){const m=S.mk,g=Math.round(10*m*(1+S.mx/10)),n=Math.ceil(m/4),c=pick(CUR.slice(0,5));S.sh+=g;S.c[c[0]]+=n;if(m>=20)addKey(S.mx,ri(1,2));S.mk=0;recalc();log(`收束 ${m} 層印記：碎片 +${g}、${c[1]} ×${n}${m>=20?'、深淵鑰石':''}`,'grn');render()}
-  else if(b.id==='bJunk'){const keep=S.inv.filter(i=>i.lk||i.en||i.r>=3||i.u||keepAf(i)||best(i).rel>.005);S.inv.filter(i=>!keep.includes(i)).forEach(i=>{S.sh+=REF(i);forge(i,REF(i))});S.inv=keep;render()}
+  else if(b.id==='bJunk')junkSheet();
+  else if(b.dataset.jr!=null){S.jr[+b.dataset.jr]^=1;junkSheet()}
+  else if(b.id==='bJunkGo'){const out=S.inv.filter(junk);out.forEach(i=>{S.sh+=REF(i);forge(i,REF(i))});S.inv=S.inv.filter(i=>!out.includes(i));$('sh').hidden=true;$('ov').hidden=true;render()}
   else if(b.id==='bExp'){save();saveTxt=encSave(S);const ok=m=>{saveMsg=m;render()};ok('');navigator.clipboard?navigator.clipboard.writeText(saveTxt).then(()=>ok('已複製，請貼到備忘錄保存。'),()=>ok('無法自動複製，請長按代碼框全選後複製。')):ok('請長按代碼框全選後複製。')}
   else if(b.id==='bImp'){const d=decSave(saveTxt);if(!d){armImp=false;saveMsg='存檔代碼無效：請確認整段都有貼上。';render()}
     else if(armImp){LOCK=true;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}location.reload()}else{armImp=true;render()}}
@@ -664,6 +666,12 @@ function runEnd(ok,why){const r=S.run;S.run=null;S.f=r.rf;S.k=0;S.auto=r.au;clea
   if(!ok){log(`鑰石挑戰失敗（${why}），鑰石已消耗`,'red');return}
   S.kb=Math.max(S.kb,r.lv);const n=2+Math.floor(r.lv/25);for(let i=0;i<n;i++)give(primal(mk(r.lv+2,rollR(ST.mf+r.r,2)),r.lv));if(r.m.time)give(primal(mk(r.lv+2,3),r.lv));
   log(`完成第 ${r.lv} 層鑰石！獲得 ${n+(r.m.time?1:0)} 件寶箱裝備`,'grn');if(Math.random()<.6)addKey(r.lv+r.mods.length,ri(1,3));else log('這次沒有得到新的鑰石','dim')}
+// 分解無提升：依 S.jr 勾選的稀有度；鎖定、強化過、保留詞綴、有提升的不分解；普通到稀有刻印過傳奇的也保留
+function junk(i){return S.jr[i.r]&&!i.lk&&!i.en&&!(i.r<3&&i.u)&&!keepAf(i)&&best(i).rel<=.005}
+function junkSheet(){const sh=$('sh');sel=null;sh.className='sheet';sh.hidden=false;$('ov').hidden=false;const out=S.inv.filter(junk);
+  sh.innerHTML=`<h2 style="color:var(--ink)">分解無提升</h2><p class="dim" style="margin:2px 0 12px">選擇要分解的稀有度。鎖定、強化過、含保留詞綴的裝備不會分解。</p>
+  <div class="chipg" style="margin-bottom:12px">${RN.map((n,r)=>`<button data-jr="${r}" class="${S.jr[r]?'on':''}">${n}</button>`).join('')}</div>
+  <div class="row"><button id="bOk" style="flex:1">取消</button><button id="bJunkGo" class="pri" style="flex:1" ${out.length?'':'disabled'}>分解 ${out.length} 件 +${fmt(out.reduce((s,i)=>s+REF(i),0))}</button></div>`}
 function offSheet(o){const sh=$('sh');sel=null;sh.className='sheet';sh.hidden=false;$('ov').hidden=false;
   sh.innerHTML=`<h2 style="color:var(--ink)">歡迎回來</h2><p class="dim" style="margin:2px 0 12px">${(r=>`離線 ${Math.floor(r/60)} 小時 ${r%60} 分`)(Math.round(o.m/(o.x||1)))}${o.x>1?`（沉眠者：按 ${o.m} 分鐘結算）`:''}</p>
   <div class="box" style="background:var(--pn2)"><div class="kv"><div><span>樓層</span><b>${o.f0} → ${o.f1}</b></div><div><span>等級</span><b>+${o.lv}</b></div><div><span>掉落</span><b>${o.n} 件</b></div><div><span>碎片</span><b>+${fmt(o.sh)}</b></div></div>${o.cg?`<p class="dim" style="margin-top:8px;font-size:14px">${o.cg}</p>`:''}</div>
