@@ -289,7 +289,7 @@ function give(it){if(autoSalv(it)){S.sh+=SH[it.r];forge(it,SH[it.r]);return}
 function kill(e){S.kc=(S.kc||0)+(e.mini?0:1);if(e.mini){S.xp+=1;return}const f=S.f,b=e.b,el=e.el,xm=(b?5:el?3:1)*(hz?.5:1);S.xp+=Math.ceil(3*1.13**f*xm*(1+.2*TL('xp')));
   while(S.xp>=Math.floor(15*1.22**S.lv)){S.xp-=Math.floor(15*1.22**S.lv);S.lv++;recalc();S.hp=ST.mhp;dirty=true;log(`升級！等級 ${S.lv}`,'grn')}
   const il=f+(b?2:el?1:0),mf=ST.mf+(el?50:0)+(S.run?S.run.r:0),dr=ST.drop*(S.run?1+S.run.q/100:1)*(hz?.5:1);
-  if(R()<.006*(1+mf/100)*(b?4:el?3:1)*dr)give(primal(mkSet(il),f));else if(b||el||R()<.3*dr)give(primal(mk(il,rollR(mf,b?2:el?1:0)),f));
+  if(R()<.0015*(1+mf/100)*(b?4:el?3:1)*dr)give(primal(mkSet(il),f));else if(b||el||R()<.3*dr)give(primal(mk(il,rollR(mf,b?2:el?1:0)),f));
   if(b&&!S.run&&S.hero==='walk'&&ST.u.walkH){S.mk=Math.min(MKC(),S.mk+2);recalc()}if(b&&!S.run&&(R()<.6||S.hero==='walk'&&HB(1)==='a'&&S.mk>=10))addKey(f,ri(1,2));
   for(const c of CUR)if(R()<c[3]*(c[0]==='vo'&&S.hero==='cor'&&HB(1)==='b'?2:1)*(b?5:el?3:1)*(1+f/80)*(ST.drop>1?1.5:1)){S.c[c[0]]++;log(`獲得 ${c[1]}`,'dim');dirty=true}
   if(el)log(`擊殺精英 ${MT[e.ty].n}`,'dim');
