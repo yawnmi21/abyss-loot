@@ -3,6 +3,7 @@
 //   node tools/sim-effect.js legend <特效鍵> [流派名稱]   例：node tools/sim-effect.js legend ign3 燃燒點燃
 //   node tools/sim-effect.js hero <英雄鍵> [分支 4 碼，0 表示不選] [流派名稱]   例：node tools/sim-effect.js hero ash aa00
 //   node tools/sim-effect.js set <套裝鍵> [流派名稱]   （把該套裝 3 件疊到流派上）
+//   node tools/sim-effect.js skill <技能詞綴鍵> [流派名稱]   例：node tools/sim-effect.js skill ovf 法杖（加一條 T2 技能詞綴到武器）
 // 流派名稱可只寫開頭幾個字，預設「均衡基準」。每組跑 3 分鐘，有隨機性，結論看 2～3 次。
 const load = require('./load-game');
 const [kind, key, a3, a4] = process.argv.slice(2);
@@ -22,6 +23,7 @@ function run(on, F) {
   G.EN().length = 0; G.heroReset();
   const eq = BUILDS[bname]();
   if (on && kind === 'legend') eq.am.u = key;
+  if (on && kind === 'skill') { const a = G.AFK[key]; if (!a) { console.log('沒有這個詞綴鍵：', key); process.exit(1); } eq.wp.a.push({ k: key, v: Math.round(a[2](G.LV(key, IL)) * 0.95), t: 2 }); }
   if (on && kind === 'hero') { S.hero = key; S.hb = { [key]: hb }; } // 深淵行者以疊滿印記量測（setEq 之後設定）
   if (on && kind === 'set') {
     const st = G.SETS[key]; if (!st) { console.log('沒有這個套裝鍵：', key); process.exit(1); }
