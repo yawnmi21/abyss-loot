@@ -1,14 +1,19 @@
 // 在 Node 裡載入 index.html 的遊戲腳本（不開瀏覽器），回傳遊戲內 __SIM 掛鉤。
 // 用法：const G = require('./load-game')(); G.step(60); console.log(G.S.f)
-// 選項：save（舊存檔物件，模擬讀檔）、width/height（戰場尺寸，影響走位）
+// 選項：save（舊存檔物件，模擬讀檔）、width/height（戰場尺寸，影響走位）、fx（強制開啟戰鬥特效並匯出 draw，給 test-fx.js 用）
 const fs = require('fs');
 const path = require('path');
 
-module.exports = function loadGame({ save = null, width = 360, height = 300 } = {}) {
+module.exports = function loadGame({ save = null, width = 360, height = 300, fx = false } = {}) {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const src = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
+  let src = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
+  if (fx) { // 模擬平常不產生特效（VX() 要求畫過畫面）；這裡拿掉條件並把 draw 加進 __SIM
+    const g = '&&!!draw.l&&!document.hidden';
+    if (!src.includes(g) || !src.includes('__SIM({')) throw new Error('test-fx：找不到 VX() 條件或 __SIM 掛鉤');
+    src = src.replace(g, '').replace(/__SIM\(\{(?![\s\S]*__SIM\(\{)/, '__SIM({draw,');
+  }
   const ctx2d = new Proxy({}, {
-    get: (t, k) => (k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}),
+    get: (t, k) => (k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {}),
     set: () => true,
   });
   const el = (id) => ({

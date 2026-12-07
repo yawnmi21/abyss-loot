@@ -62,6 +62,7 @@ node tools/sim-progress.js 300 --no-rebirth # 不轉生，看撞牆位置
 node tools/sim-builds.js 50 10 60           # 流派比較：第 50 層、10 分鐘、物品等級 60
 python tools/screenshot.py 15               # 手機尺寸截圖到 shots/
 node tools/sim-effect.js legend ign3 燃燒     # 新內容有／無對照（legend／hero／set），流派範本在 tools/builds.js
+node tools/test-fx.js                        # 戰鬥特效冒煙測試（模擬平常不跑特效程式，改特效後必跑）
 ```
 
 模擬有隨機性，結論要看 2～3 次的趨勢。死亡數請看 `S.dc`（舊版曾用日誌計數，日誌只留 60 行會嚴重低估）。
