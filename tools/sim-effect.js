@@ -23,6 +23,7 @@ function run(on, F) {
   G.EN().length = 0; G.heroReset();
   const eq = BUILDS[bname]();
   if (on && kind === 'legend') eq.am.u = key;
+  if (kind === 'legend' && key === 'ovfU') eq.wp.a.push({ k: 'ovf', v: Math.round(G.AFK.ovf[2](G.LV('ovf', IL)) * 0.95), t: 2 }); // 盈溢要有溢傷詞綴：有／無都加
   if (on && kind === 'skill') { const a = G.AFK[key]; if (!a) { console.log('沒有這個詞綴鍵：', key); process.exit(1); } eq.wp.a.push({ k: key, v: Math.round(a[2](G.LV(key, IL)) * 0.95), t: 2 }); }
   if (on && kind === 'hero') { S.hero = key; S.hb = { [key]: hb }; } // 深淵行者以疊滿印記量測（setEq 之後設定）
   if (on && kind === 'set') {
