@@ -182,7 +182,7 @@ node tools/sim-effect.js hero 鍵 000b      # Lv80 B
 |---|---|
 | `SKN` | 新增 `['鍵','名稱','解鎖條件文字',()=>判斷]`。鍵用小寫英文與數字；判斷只讀**跨轉生保留**的紀錄（`S.best`、`S.reb`、`S.uq`、`S.kb`、`S.h8`），不要用 `S.mx`、`S.lv`（轉生會重設） |
 | 新英雄 | 一併加 `['h英雄鍵','英雄名','以英雄名到達等級 80',()=>!!S.h8.英雄鍵]`（`S.h8` 在升級時自動記錄） |
-| 圖 | 照 `art/skins/提示詞.md` 的規格畫圖，存成 `art/skins/<鍵>.png`，執行 `python tools/embed-skins.py` 寫進 `index.html` 的 `SKI` |
+| 圖 | 照 `art/skins/提示詞.md` 的規格畫圖，存成 `art/skins/<鍵>.png`，執行 `python tools/embed-skins.py` 寫進 `index.html` 的 `SKI`（168×168 WebP）。原圖不進 git（`.gitignore`），只存在本機，要自己備份 |
 | 需要新紀錄時 | 新增 `S.xxx`，在預設值區補 `if(S.xxx==null)` |
 
 沒有圖的外觀會顯示預設圓形，可以先上條件、之後補圖。「更多 → 外觀」頁與紅點提示會自動更新。

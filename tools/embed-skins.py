@@ -1,4 +1,4 @@
-"""英雄外觀：把 art/skins/<鍵>.png 裁成正方形、縮成 96×96、套圓形遮罩，轉成 base64 寫進 index.html 的 SKI 區塊。
+"""英雄外觀：把 art/skins/<鍵>.png 裁成正方形、縮成 168×168 WebP、套圓形遮罩，轉成 base64 寫進 index.html 的 SKI 區塊。
 需求：pip install pillow
 用法：python tools/embed-skins.py
 檔名（不含 .png）要對應 index.html 的 SKN 鍵；沒有圖的外觀在遊戲裡顯示預設圓形。
@@ -13,7 +13,7 @@ from PIL import Image, ImageChops, ImageDraw
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "art" / "skins"
 HTML = ROOT / "index.html"
-SZ = 96
+SZ = 168  # 外觀頁 56 px × iPhone 3 倍
 
 
 def conv(p):
@@ -25,8 +25,8 @@ def conv(p):
     ImageDraw.Draw(m).ellipse((0, 0, SZ * 4 - 1, SZ * 4 - 1), fill=255)
     im.putalpha(ImageChops.multiply(im.getchannel("A"), m.resize((SZ, SZ), Image.Resampling.LANCZOS)))
     buf = io.BytesIO()
-    im.save(buf, "PNG", optimize=True)
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    im.save(buf, "WEBP", quality=85)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
 def main():
