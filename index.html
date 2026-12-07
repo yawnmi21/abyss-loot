@@ -103,6 +103,7 @@ select,input[type=number],textarea{font:inherit;font-size:16px;color:var(--ink);
 <div class="sheet" id="sh" hidden></div>
 <script>
 {
+const VER='v0'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+'%';
 const fmt=n=>{n=+n||0;const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(2)+'B':a>=1e6?(n/1e6).toFixed(2)+'M':a>=1e4?(n/1e3).toFixed(1)+'k':Math.round(n).toLocaleString()};
@@ -494,7 +495,7 @@ function render(){dirty=false;
     <p class="dim" style="margin:10px 0 12px">樓層與等級歸零；裝備、背包、通貨、碎片與強化全部保留。第 30 層起可轉生，越深精華越多。</p>
     <button id="bReb" class="${armReb?'on':'pri'}" style="width:100%" ${ESS(S.mx)<=0?'disabled':''}>${ESS(S.mx)<=0?'到第 30 層後可轉生':armReb?'再按一次確認轉生':'轉生'}</button></div>
     <div class="box"><h3>天賦<small>精華 ${fmt(S.ess)}</small></h3><table class="cg">${TAL.map(t=>{const L=TL(t[0]),mx=t[5]&&L>=t[5];return`<tr><td><b>${t[1]}</b> Lv${L}${t[5]?'/'+t[5]:''}<br><span class="dim">${t[2]}</span></td><td><button data-tal="${t[0]}" ${mx||S.ess<tcost(t[0])?'disabled':''}>${mx?'已滿':fmt(tcost(t[0]))+' 精華'}</button></td></tr>`}).join('')}</table></div>`;
-  else if(v==='set')h=`<div class="box">${li('顯示傷害數字','',sw(S.dn!==false,'id="bDN"'))}</div>
+  else if(v==='set')h=`<div class="box">${li('顯示傷害數字','',sw(S.dn!==false,'id="bDN"'))}${li('遊戲版本','',VER)}</div>
     <div class="box"><h3>存檔備份</h3><p class="dim" style="margin-bottom:10px">清除 Safari 網站資料或換手機會失去進度。匯出後把代碼存到備忘錄；還原時貼回下方再匯入。</p>
     <textarea id="tSave" rows="3" aria-label="存檔代碼" placeholder="存檔代碼">${saveTxt.replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;')}</textarea>
     ${saveMsg?`<p style="margin-top:8px;color:var(--c2)">${saveMsg}</p>`:''}<div class="acts" style="margin-top:10px"><button id="bExp">匯出並複製</button><button id="bImp" class="${armImp?'on':''}">${armImp?'再按一次覆蓋進度':'匯入'}</button></div></div>

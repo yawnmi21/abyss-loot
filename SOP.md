@@ -262,5 +262,6 @@ v6 之後技能池用完，接 ROADMAP 4-1 技能輔助。之後的版本照同�
   python -m http.server 5173 --directory www
   ```
 - [ ] 更新 `CLAUDE.md`（新的鍵、欄位、注意事項）；ROADMAP 項目完成時移到「已完成」。
+- [ ] 版本發布時：改 `VER`、ROADMAP「版本紀錄」補一列、更新 README、`git tag vN` 並推送標籤。
 - [ ] `npm run ios:sync` → 繁體中文 commit → `git push` → 確認 GitHub Actions 成功、線上已是新版。
 - [ ] 回報：內容說明、實測數字、還沒驗證的地方。
