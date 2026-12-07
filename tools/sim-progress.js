@@ -1,5 +1,7 @@
 // 長時間成長曲線模擬：模擬一個「會換裝、會洗裝、會強化、會轉生」的玩家。
-// 用法：node tools/sim-progress.js [分鐘=240] [--no-rebirth] [--no-craft] [--every=30] [--hero=鍵:分支4碼]
+// 用法：node tools/sim-progress.js [分鐘=240] [--no-rebirth] [--no-craft] [--every=30] [--hero=鍵:分支4碼] [--loot]
+// --loot：裝備循環健康檢查，每段時間印出換裝次數（掉落／洗裝）、平均強化等級、碎片花在強化的量，
+//         以及戰力拆解（拿掉該來源後攻擊／防禦戰力剩幾分之一，×N 表示該來源讓戰力變成 N 倍）。
 // 例：--hero=smith:a0a0（熔魂鐵匠，Lv20 選 A、Lv60 選 A；0 表示不選）。有英雄時會開啟普通～稀有自動分解。
 // 輸出：每隔 N 分鐘的樓層／等級／戰力／抗性，以及到達每 10 層的時間（分鐘）。
 const load = require('./load-game');
@@ -7,6 +9,7 @@ const args = process.argv.slice(2);
 const MIN = +(args.find((a) => /^\d+$/.test(a)) || 240);
 const REB = !args.includes('--no-rebirth');
 const CRAFT = !args.includes('--no-craft');
+const LOOT = args.includes('--loot');
 const EVERY = +((args.find((a) => a.startsWith('--every=')) || '--every=30').split('=')[1]);
 
 const G = load();
@@ -14,6 +17,18 @@ const S = G.S;
 const HERO = (args.find((a) => a.startsWith('--hero=')) || '').slice(7);
 if (HERO) { const [k, b = '0000'] = HERO.split(':'); S.hero = k; S.hb = { [k]: [...b].map((c) => (c === '0' ? null : c)) }; S.salv = { 0: true, 1: true, 2: true }; G.recalc(); }
 const reach = {};
+// --loot 用：換裝紀錄與戰力拆解
+let seen = new Set(), upD = 0, upC = 0, enSp = 0;
+const lootLine = () => {
+  const eq = S.eq, A = G.stats(eq), cp = (f) => { const o = {}; for (const k in eq) if (eq[k]) { o[k] = JSON.parse(JSON.stringify(eq[k])); f(o[k]); } return o; };
+  const x = (B) => `×${(A.A / B.A).toFixed(2)}/×${(A.D / B.D).toFixed(2)}`;
+  const tal = S.tal; S.tal = {}; const noT = G.stats(eq); S.tal = tal;
+  const its = Object.values(eq).filter(Boolean), en = its.reduce((s, i) => s + (i.en || 0), 0) / its.length;
+  console.log(`      換裝 掉落 ${upD} 洗裝 ${upC}｜平均強化 +${en.toFixed(1)}｜碎片花在強化 ${Math.round(enSp)}｜` +
+    `戰力拆解（攻/防） 詞綴 ${x(G.stats(cp((i) => { i.a = []; })))} 強化 ${x(G.stats(cp((i) => { i.en = 0; })))} ` +
+    `傳奇套裝 ${x(G.stats(cp((i) => { delete i.u; delete i.set; })))} 天賦 ${x(noT)}`);
+  upD = upC = enSp = 0;
+};
 let bestMx = 0, bestAt = 0;
 
 const tryCraft = (kind, pickFn) => {
@@ -22,7 +37,7 @@ const tryCraft = (kind, pickFn) => {
     if (!cand.length) break;
     const x = cand[Math.floor(Math.random() * cand.length)];
     const c = JSON.parse(JSON.stringify(x));
-    c.id = ++S.uid;
+    c.id = ++S.uid; c._cf = 1;
     G.craft(c, kind);
     S.inv.push(c);
     if (G.best(c).rel > 0) G.equip(c);
@@ -46,7 +61,7 @@ for (let m = 1; m <= MIN; m++) {
       let bi = null, bc = Infinity;
       for (const x of Object.values(S.eq)) if (x) { const c = G.ENC(x); if (c < bc) { bc = c; bi = x; } }
       if (!bi || S.sh < bc) break;
-      S.sh -= bc; bi.en = (bi.en || 0) + 1; bi.ens = (bi.ens || 0) + bc;
+      S.sh -= bc; enSp += bc; bi.en = (bi.en || 0) + 1; bi.ens = (bi.ens || 0) + bc;
     }
     G.recalc();
   }
@@ -66,12 +81,14 @@ for (let m = 1; m <= MIN; m++) {
       if (!bk || !G.buyTal(bk)) break;
     }
   }
+  if (LOOT) for (const i of Object.values(S.eq)) if (i && !seen.has(i.id)) { seen.add(i.id); if (i._cf) upC++; else upD++; }
   for (let f = 10; f <= 1000; f += 10) if (S.best >= f && !reach[f]) reach[f] = m;
   if (m % EVERY === 0) {
     const st = G.ST();
     console.log(`${String(m).padStart(4)}m 樓層 ${S.f}/${S.mx} 最深 ${S.best} Lv${S.lv} 轉生${S.reb} ` +
       `攻 ${st.A.toExponential(2)} 防 ${st.D.toExponential(2)} 抗 ${['fi', 'co', 'li'].map((k) => Math.round(st.res[k] * 100)).join('/')} ` +
       `擊殺 ${S.kc || 0} 死亡 ${S.dc || 0}`);
+    if (LOOT) lootLine();
   }
 }
 console.log('到達樓層（分鐘）', JSON.stringify(reach));
