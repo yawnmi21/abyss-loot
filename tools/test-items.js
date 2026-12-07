@@ -44,4 +44,15 @@ assert(sk / rare > 0.08 && sk / rare < 0.16, '稀有技能比例 ' + sk / rare);
 const c0 = G.mk(80, 2); S.c.ch = 99; for (let i = 0; i < 300; i++) { G.craft(c0, 'ch'); for (const x of c0.a) assert(G.okAf(c0.s, x.k)); }
 // 7. 精髓、工藝台不能加上該部位不允許的詞綴
 const bt = G.mk(80, 2); bt.s = 'bt'; G.setCK('cc'); S.c.es = 5; assert(!G.craft(bt, 'es')); S.sh = 1e9; assert(!G.benchAdd(bt, 'cc'));
+// 8. 過濾規則：保留一律優先於自動分解與「分解無提升」
+{ S.salv = [1, 1, 1]; S.fs = {}; S.min = 0; S.fk = []; S.fn = 1; S.bk = {}; S.bi = 0; S.jr = [1, 1, 1, 0, 0];
+  const w = G.mk(80, 0); assert(G.autoSalv(w) && !G.keep(w));
+  S.bk[w.s + ':' + w.b] = 1; assert(!G.autoSalv(w));
+  S.bi = 81; assert(G.autoSalv(w), '物品等級不足照常分解'); S.bi = 80; assert(!G.autoSalv(w));
+  const m = G.mk(80, 1); m.s = w.s; m.b = w.b; assert(G.autoSalv(m), '底材保留只限普通');
+  const r = G.mk(80, 2); assert(G.autoSalv(r));
+  for (const f of [(i) => { i.lk = 1 }, (i) => { i.en = 1 }, (i) => { i.u = 'crit'; i.im = 1 }]) { const x = G.mk(80, 2); f(x); assert(G.keep(x) && !G.autoSalv(x) && !G.junk(x)); }
+  S.fk = [r.a[0].k]; assert(!G.autoSalv(r) && !G.junk(r)); S.fn = 2; if (!r.a.slice(1).some((x) => x.k === r.a[0].k)) assert(G.autoSalv(r), '條數不足');
+  S.fk = []; S.fn = 1; S.bk = {}; S.salv = [0, 0, 0]; assert(!G.autoSalv(w)); S.fs[w.s] = 1; assert(G.autoSalv(w)); S.fs = {}; }
+console.log('過濾規則 OK');
 console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項、裝備方案、分部位詞綴（稀有技能 '+(sk/rare*100).toFixed(1)+'%）');
