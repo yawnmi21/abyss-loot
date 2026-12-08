@@ -57,6 +57,7 @@ button:disabled{opacity:.35;cursor:default}button.on{background:#ff9f0a2e;color:
 .it.up{border-color:#30d15880}.it.emp{opacity:.45}
 .r0{--rc:var(--c0)}.r1{--rc:var(--c1)}.r2{--rc:var(--c2)}.r3{--rc:var(--c3)}.r4{--rc:var(--c4)}
 .eq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(max-width:460px){.eq{grid-template-columns:minmax(0,1fr)}}
+.eqw{display:flex;gap:6px;min-width:0}.lkb{flex:none;width:34px;min-height:44px;padding:0;font-size:12px;color:var(--dim);background:var(--pn);border-radius:12px}.lkb.on{color:var(--em);background:#ff9f0a2e}
 .eq .it{width:100%;display:flex;gap:10px;align-items:center}.eq .it em{font-style:normal;color:var(--dim);width:2.6em;flex:none;font-size:13px}
 .log{background:var(--pn);border-radius:12px;padding:4px 16px;font-size:14px}.log p{margin:0;padding:8px 0}.log p+p{border-top:.5px solid var(--ln)}
 .dim{color:var(--dim)}.red{color:var(--red)}.grn{color:var(--grn)}.tg{font-size:12px;color:var(--dim);margin-left:6px;white-space:nowrap}
@@ -103,7 +104,7 @@ select,input[type=number],textarea{font:inherit;font-size:16px;color:var(--ink);
 <div class="sheet" id="sh" hidden></div>
 <script>
 {
-const VER='v1.3'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
+const VER='v1.4'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+'%';
 const fmt=n=>{n=+n||0;const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(2)+'B':a>=1e6?(n/1e6).toFixed(2)+'M':a>=1e4?(n/1e3).toFixed(1)+'k':Math.round(n).toLocaleString()};
@@ -283,7 +284,7 @@ const TH=w=>!!(w&&w.s==='wp'&&BASES.wp[w.b].th),LG=s=>Math.log(s.A)+Math.log(s.D
 // 比較結果快取：面板（BV）、背包數量、該件詞綴不變就不重算；背包 100 格時每次重繪才不會卡
 function best(it){const k=BV+'|'+S.inv.length+'|'+(it.en||0)+'|'+it.imp.length+'|'+it.a.map(x=>x.k+x.v).join();if(it._bk===k)return it._bv;const r=bestRaw(it);
   Object.defineProperty(it,'_bv',{value:r,writable:true,configurable:true});Object.defineProperty(it,'_bk',{value:k,writable:true,configurable:true});return r}
-function bestRaw(it){let o=null;for(const l of locsOf(it.s)){const e={...S.eq,[l]:it};let pair=null;
+function bestRaw(it){let o=null;const ls=locsOf(it.s).filter(l=>!S.eq[l]?.lk);for(const l of ls.length?ls:locsOf(it.s)){const e={...S.eq,[l]:it};let pair=null;
   if(TH(it))e.oh=null;
   if(it.s==='oh'&&TH(S.eq.wp)){let bv=-1e9;e.wp=null;for(const w of S.inv)if(w.s==='wp'&&!TH(w)){const v=LG(stats({...e,wp:w}));if(v>bv){bv=v;pair=w}}e.wp=pair}
   if(it.s==='wp'&&!TH(it)&&TH(S.eq.wp)){let bv=LG(stats(e));for(const x of S.inv)if(x.s==='oh'){const v=LG(stats({...e,oh:x}));if(v>bv){bv=v;pair=x}}if(pair)e.oh=pair}
@@ -531,7 +532,7 @@ function render(){dirty=false;
   $('seg').innerHTML=sb?`<div class="segc">${sb.map(([k,n])=>`<button data-sub="${k}" class="${v===k?'on':''}">${n}${k==='hero'&&dot.char||k==='key'&&S.run||k==='skin'&&dot.more?'<span class="dot"></span>':''}</button>`).join('')}</div>`:'';
   let h='';
   if(v==='stat')h=charHtml();
-  else if(v==='eq')h=`${TL('lo')?`<div class="row" style="margin-bottom:12px">${Array.from({length:TL('lo')+1},(_,i)=>`<button data-lo="${i}" class="${i===S.li?'on':''}" style="flex:1">方案 ${i+1}</button>`).join('')}</div>`:''}<div class="eq">${LOCS.map(([l,n])=>S.eq[l]?tile(S.eq[l],l):`<div class="it r0 emp"><em>${n}</em><span>空</span></div>`).join('')}</div>`;
+  else if(v==='eq')h=`${TL('lo')?`<div class="row" style="margin-bottom:12px">${Array.from({length:TL('lo')+1},(_,i)=>`<button data-lo="${i}" class="${i===S.li?'on':''}" style="flex:1">方案 ${i+1}</button>`).join('')}</div>`:''}<div class="eq">${LOCS.map(([l,n])=>S.eq[l]?`<div class="eqw">${tile(S.eq[l],l)}<button class="lkb${S.eq[l].lk?' on':''}" data-lkl="${l}" aria-label="${S.eq[l].lk?'解鎖':'鎖定'}">鎖</button></div>`:`<div class="it r0 emp"><em>${n}</em><span>空</span></div>`).join('')}</div>`;
   else if(v==='inv'){const SF={up:(a,b)=>b[1]-a[1]||score(b[0])-score(a[0]),score:(a,b)=>score(b[0])-score(a[0]),r:(a,b)=>b[0].r-a[0].r||score(b[0])-score(a[0]),il:(a,b)=>b[0].il-a[0].il||score(b[0])-score(a[0]),lk:(a,b)=>!!b[0].lk-!!a[0].lk||score(b[0])-score(a[0]),nw:(a,b)=>!!b[0].nw-!!a[0].nw||b[0].id-a[0].id,en:(a,b)=>(b[0].en||0)-(a[0].en||0)||score(b[0])-score(a[0]),pr:(a,b)=>!!b[0].pr-!!a[0].pr||b[0].r-a[0].r||score(b[0])-score(a[0])};
     const L=S.inv.filter(i=>S.flt==='all'||i.s===S.flt).map(i=>[i,best(i).rel]).sort((a,b)=>(S.sd?-1:1)*(SF[S.sort]||SF.up)(a,b));
     h=`<div class="bar2"><select id="sSort" aria-label="排序">${[['up','提升優先'],['score','評分'],['r','稀有度'],['il','物品等級'],['lk','鎖定'],['nw','新掉落'],['en','強化等級'],['pr','太古優先']].map(o=>`<option value="${o[0]}"${S.sort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><button id="bSd" aria-label="${S.sd?'升冪':'降冪'}" style="min-width:44px">${S.sd?'↑':'↓'}</button>
@@ -620,7 +621,8 @@ function equip(it){delete it.nw;const b=best(it),put=(x,l)=>{S.inv=S.inv.filter(
   if(it.s==='oh'&&TH(S.eq.wp)){S.inv.push(S.eq.wp);S.eq.wp=null}
   put(it,b.loc);if(b.pair)put(b.pair,b.pair.s==='wp'?'wp':'oh');
   if(TH(S.eq.wp)&&S.eq.oh){S.inv.push(S.eq.oh);S.eq.oh=null}recalc()}
-function equipAll(){for(let g=0;g<30;g++){let bi=null,bv=.005;for(const i of S.inv){const r=best(i).rel;if(r>bv){bv=r;bi=i}}if(!bi)break;equip(bi)}}
+const lkBlk=(i,b)=>S.eq[b.loc]?.lk||TH(i)&&S.eq.oh?.lk||i.s==='oh'&&TH(S.eq.wp)&&S.eq.wp.lk;
+function equipAll(){for(let g=0;g<30;g++){let bi=null,bv=.005;for(const i of S.inv){const b=best(i);if(b.rel>bv&&!lkBlk(i,b)){bv=b.rel;bi=i}}if(!bi)break;equip(bi)}}
 function rebirth(){const g=ESS(S.mx);if(g<=0)return false;S.ess+=g;S.essT+=g;S.reb++;S.best=Math.max(S.best,S.mx);
   const st=Math.max(1,Math.min(Math.floor(S.best/2),5*TL('st')));log(`第 ${S.reb} 次轉生：獲得 ${g} 深淵精華，從第 ${st} 層重新出發`,'grn');
   S.f=st;S.mx=st;S.k=0;S.lv=1;S.xp=0;S.hold=0;S.fh=0;S.mk=0;if(S.hero)S.hsw=true;heroReset();clearField();recalc();S.hp=ST.mhp;S.es=ST.es;return true}
@@ -653,7 +655,7 @@ function craft(it,a){if((it.cor&&!(a==='vo'&&cor2(it)))||S.c[a]<1)return false;i
 function act(a){const[it,loc]=find(sel);if(!it)return;const close=()=>{sel=null;$('sh').hidden=true;$('ov').hidden=true};
   if(!['vo','es','bench','unb','imp'].includes(a))corMsg='';if(a!=='ext')armExt=false;if(a==='x')return close();
   if(a==='eq'){equip(it);close()}else if(a==='un'){S.eq[loc]=null;S.inv.push(it);recalc();close()}
-  else if(a==='lk'){it.lk=!it.lk}
+  else if(a==='lk'){it.lk=!it.lk;recalc()}
   else if(a==='ext'){if(!armExt){armExt=true}else{armExt=false;const n=UNQ[it.u][0];if(extract(it,loc)){log(`萃取「${n}」特效`,'grn');dirty=true;return close()}}}
   else if(a==='imp'){if(imprint(it,impK)){corMsg=`刻印：${UNQ[impK][0]}`;if(loc)recalc()}}
   else if(a==='bench'){if(benchAdd(it,craftK)){corMsg='工藝台：已加上詞綴';if(loc)recalc()}}
@@ -683,6 +685,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.id){sel=+b.dataset.id;corMsg='';const f=find(sel)[0];if(f&&f.nw){delete f.nw;dirty=true}sheet()}
   else if(b.dataset.act)act(b.dataset.act);
   else if(b.dataset.key){startRun(+b.dataset.key);render()}
+  else if(b.dataset.lkl){const x=S.eq[b.dataset.lkl];if(x){x.lk=!x.lk;recalc()}render()}
   else if(b.dataset.lo){swLo(+b.dataset.lo);render()}
   else if(b.dataset.kdel){S.ks=S.ks.filter(k=>k.id!==+b.dataset.kdel);render()}
   else if(b.dataset.sk){const x=SKN.find(x=>x[0]===b.dataset.sk);if(x&&x[3]())S.sk=x[0];render()}

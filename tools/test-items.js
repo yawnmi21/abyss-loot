@@ -55,4 +55,8 @@ const bt = G.mk(80, 2); bt.s = 'bt'; G.setCK('cc'); S.c.es = 5; assert(!G.craft(
   S.fk = [r.a[0].k]; assert(!G.autoSalv(r) && !G.junk(r)); S.fn = 2; if (!r.a.slice(1).some((x) => x.k === r.a[0].k)) assert(G.autoSalv(r), '條數不足');
   S.fk = []; S.fn = 1; S.bk = {}; S.salv = [0, 0, 0]; assert(!G.autoSalv(w)); S.fs[w.s] = 1; assert(G.autoSalv(w)); S.fs = {}; }
 console.log('過濾規則 OK');
+// 鎖定的已裝備件不會被自動換掉
+{ const e = { ...S.eq }; for (const k in e) e[k] = null; e.hm = G.mk(1, 0); e.hm.lk = 1; G.setEq(e); S.inv = [G.mk(100, 2)]; S.inv[0].s = 'hm';
+  const old = S.eq.hm; G.equipAll(); assert(S.eq.hm === old, '鎖定件被換掉'); old.lk = 0; G.setEq({ ...S.eq }); G.equipAll(); assert(S.eq.hm !== old, '解鎖後應換上'); S.inv = []; }
+console.log('鎖定換裝 OK');
 console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項、裝備方案、分部位詞綴（稀有技能 '+(sk/rare*100).toFixed(1)+'%）');
