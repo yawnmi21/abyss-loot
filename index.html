@@ -104,10 +104,12 @@ select,input[type=number],textarea{font:inherit;font-size:16px;color:var(--ink);
 <div class="sheet" id="sh" hidden></div>
 <script>
 {
-const VER='v1.4'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
+const VER='v1.5'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+'%';
-const fmt=n=>{n=+n||0;const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(2)+'B':a>=1e6?(n/1e6).toFixed(2)+'M':a>=1e4?(n/1e3).toFixed(1)+'k':Math.round(n).toLocaleString()};
+// B 之後每 ×1000 用字母單位 aa、ab…az、ba…（double 上限約 1e308 ＝ cs）；M 以上 3 位有效數字
+const fmt=n=>{n=+n||0;if(!isFinite(n))return'∞';const a=Math.abs(n);if(a<1e4)return Math.round(n).toLocaleString();if(a<1e6)return(n/1e3).toFixed(1)+'k';
+  const e=Math.floor(Math.log10(a)/3),m=n/10**(3*e),b=Math.abs(m),u=e<4?'MB'[e-2]:String.fromCharCode(97+Math.floor((e-4)/26),97+(e-4)%26);return(b>=100?m.toFixed(0):b>=10?m.toFixed(1):m.toFixed(2))+u};
 const TYPES=['wp','oh','hm','ch','gl','bt','bl','am','rg'];
 const TN={wp:'武器',oh:'副手',hm:'頭盔',ch:'胸甲',gl:'手套',bt:'鞋子',bl:'腰帶',am:'項鍊',rg:'戒指'};
 const LOCS=[['wp','武器'],['oh','副手'],['hm','頭盔'],['ch','胸甲'],['gl','手套'],['bt','鞋子'],['bl','腰帶'],['am','項鍊'],['r1','戒指'],['r2','戒指']],LN=Object.fromEntries(LOCS);
@@ -724,7 +726,7 @@ recalc();if(S.hp<=1)S.hp=ST.mhp;S.es=ST.es;FW=cv.clientWidth||360;FH=cv.clientHe
 if(!S.log.length)log('你踏入深淵。裝備會自動掉落，點擊即可比較與裝備。');render();top();
 // 每秒最多重畫 30 次：遊戲狀態每 50ms 才更新一次，畫 60 次只是讓手機發熱
 let lastD=-1e9;(function loop(t=0){if(t-lastD>=30){lastD=t;draw()}requestAnimationFrame(loop)})();
-if(typeof __SIM==='function')__SIM({H,MT,BOSSK,SKS,okAf,swLo,emul:(e,el)=>emul(e,el),tres:()=>tres(),UNQ,corrupt,forge,extract,imprint,autoSalv2:it=>autoSalv(it),keep,junk:i=>junk(i),setCK:k=>{craftK=k},benchAdd,primal,qual,give,autoSalv,meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
+if(typeof __SIM==='function')__SIM({H,fmt,MT,BOSSK,SKS,okAf,swLo,emul:(e,el)=>emul(e,el),tres:()=>tres(),UNQ,corrupt,forge,extract,imprint,autoSalv2:it=>autoSalv(it),keep,junk:i=>junk(i),setCK:k=>{craftK=k},benchAdd,primal,qual,give,autoSalv,meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
 const save=()=>{if(LOCK)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 // 存檔代碼：UTF-8 JSON → base64（裝備名稱含中文，不能直接 btoa）
