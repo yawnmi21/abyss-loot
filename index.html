@@ -103,7 +103,7 @@ select,input[type=number],textarea{font:inherit;font-size:16px;color:var(--ink);
 <div class="sheet" id="sh" hidden></div>
 <script>
 {
-const VER='v1.2'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
+const VER='v1.3'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+'%';
 const fmt=n=>{n=+n||0;const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(2)+'B':a>=1e6?(n/1e6).toFixed(2)+'M':a>=1e4?(n/1e3).toFixed(1)+'k':Math.round(n).toLocaleString()};
@@ -250,7 +250,7 @@ if(S.v===1){S.v=2;S.c.au=0;S.c.dv=0;S.es=0;if(S.eq.rg){S.eq.r1=S.eq.rg;delete S.
   const fix=it=>{it.b=0;it.m=it.r===3?1.25:it.r===4?1.15:1;it.imp=mkImp(it.s,0,it.il);for(const a of it.a)if(a.t==null)a.t=0};
   S.inv.forEach(fix);Object.values(S.eq).forEach(x=>x&&fix(x));S.log.unshift(['裝備系統已更新：舊裝備保留詞綴，標示為「舊」，可用混沌石重洗。','grn'])}
 
-if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.jr==null)S.jr=[1,1,1,0,0];if(S.bk==null){S.bk={};S.bi=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}if(S.sk==null){S.sk='base';S.h8={};S.skn=1;if(S.hero&&S.lv>=80)S.h8[S.hero]=1}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
+if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.sd==null)S.sd=0;if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.jr==null)S.jr=[1,1,1,0,0];if(S.bk==null){S.bk={};S.bi=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}if(S.sk==null){S.sk='base';S.h8={};S.skn=1;if(S.hero&&S.lv>=80)S.h8[S.hero]=1}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
 for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+UNQ[it.u][0]+SPN[it.s];
 if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 const CAP=()=>40+10*(S.tal.bag||0),TL=k=>S.tal[k]||0,tcost=k=>{const t=TAL.find(x=>x[0]===k);return Math.ceil(t[3]*t[4]**TL(k))},ENC=it=>Math.ceil(10*1.18**(it.en||0)*(1+it.il/50)*(1-.05*TL('fg'))),REF=it=>SH[it.r]+Math.floor((it.ens||0)*.5);
@@ -532,9 +532,9 @@ function render(){dirty=false;
   let h='';
   if(v==='stat')h=charHtml();
   else if(v==='eq')h=`${TL('lo')?`<div class="row" style="margin-bottom:12px">${Array.from({length:TL('lo')+1},(_,i)=>`<button data-lo="${i}" class="${i===S.li?'on':''}" style="flex:1">方案 ${i+1}</button>`).join('')}</div>`:''}<div class="eq">${LOCS.map(([l,n])=>S.eq[l]?tile(S.eq[l],l):`<div class="it r0 emp"><em>${n}</em><span>空</span></div>`).join('')}</div>`;
-  else if(v==='inv'){const SF={up:(a,b)=>b[1]-a[1]||score(b[0])-score(a[0]),score:(a,b)=>score(b[0])-score(a[0]),r:(a,b)=>b[0].r-a[0].r||score(b[0])-score(a[0]),il:(a,b)=>b[0].il-a[0].il||score(b[0])-score(a[0])};
-    const L=S.inv.filter(i=>S.flt==='all'||i.s===S.flt).map(i=>[i,best(i).rel]).sort(SF[S.sort]);
-    h=`<div class="bar2"><select id="sSort" aria-label="排序">${[['up','提升優先'],['score','評分'],['r','稀有度'],['il','物品等級']].map(o=>`<option value="${o[0]}"${S.sort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>
+  else if(v==='inv'){const SF={up:(a,b)=>b[1]-a[1]||score(b[0])-score(a[0]),score:(a,b)=>score(b[0])-score(a[0]),r:(a,b)=>b[0].r-a[0].r||score(b[0])-score(a[0]),il:(a,b)=>b[0].il-a[0].il||score(b[0])-score(a[0]),lk:(a,b)=>!!b[0].lk-!!a[0].lk||score(b[0])-score(a[0]),nw:(a,b)=>!!b[0].nw-!!a[0].nw||b[0].id-a[0].id,en:(a,b)=>(b[0].en||0)-(a[0].en||0)||score(b[0])-score(a[0]),pr:(a,b)=>!!b[0].pr-!!a[0].pr||b[0].r-a[0].r||score(b[0])-score(a[0])};
+    const L=S.inv.filter(i=>S.flt==='all'||i.s===S.flt).map(i=>[i,best(i).rel]).sort((a,b)=>(S.sd?-1:1)*(SF[S.sort]||SF.up)(a,b));
+    h=`<div class="bar2"><select id="sSort" aria-label="排序">${[['up','提升優先'],['score','評分'],['r','稀有度'],['il','物品等級'],['lk','鎖定'],['nw','新掉落'],['en','強化等級'],['pr','太古優先']].map(o=>`<option value="${o[0]}"${S.sort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><button id="bSd" aria-label="${S.sd?'升冪':'降冪'}" style="min-width:44px">${S.sd?'↑':'↓'}</button>
     <select id="sFlt" aria-label="部位">${[['all','全部部位'],...TYPES.map(t=>[t,TN[t]])].map(o=>`<option value="${o[0]}"${S.flt===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>
     <div class="row" style="margin-bottom:10px"><button id="bBest" class="pri" style="flex:1">換上最佳</button><button id="bJunk" style="flex:1">分解無提升</button><button id="bExt" style="flex:1">一鍵萃取</button></div>
     <div class="lbl" style="margin:0 2px 8px"><span>${S.inv.length} / ${CAP()} 格</span><span>綠框：裝上會變強</span></div>`+(L.length?`<div class="grid">${L.map(x=>tile(x[0])).join('')}</div>`:'<p class="dim">沒有符合的裝備。</p>')}
@@ -704,6 +704,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='bBest'){equipAll();render()}
   else if(b.id==='bMk'&&S.mk&&!S.run){const m=S.mk,g=Math.round(10*m*(1+S.mx/10)),n=Math.ceil(m/4),c=pick(CUR.slice(0,5));S.sh+=g;S.c[c[0]]+=n;if(m>=20)addKey(S.mx,ri(1,2));S.mk=0;recalc();log(`收束 ${m} 層印記：碎片 +${g}、${c[1]} ×${n}${m>=20?'、深淵鑰石':''}`,'grn');render()}
   else if(b.id==='bJunk')junkSheet();
+  else if(b.id==='bSd'){S.sd=S.sd?0:1;render()}
   else if(b.id==='bExt')extSheet();
   else if(b.id==='bExtGo'){const out=S.inv.filter(extOk);out.forEach(i=>extract(i));if(out.length)log(`萃取 ${out.length} 件傳奇特效`,'grn');$('sh').hidden=true;$('ov').hidden=true;render()}
   else if(b.dataset.jr!=null){S.jr[+b.dataset.jr]^=1;junkSheet()}
