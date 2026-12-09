@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>整體介面設計稿 v3</title>
+<style>
+:root{--bg:#000;--pn:#1c1c1e;--pn2:#2c2c2e;--pn3:#3a3a3c;--ln:#38383a;--ink:#fff;--dim:#98989f;--em:#ff9f0a;--atk:#ff6b5e;--def:#64b5ff;
+ --c0:#e5e5ea;--c1:#6ea8ff;--c2:#ffd60a;--c3:#ff9f0a;--c4:#30d158;--grn:#30d158;--red:#ff453a;
+ --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;margin:0}body{background:#111;font:15px/1.4 var(--f);color:var(--ink);padding:24px}
+.row{display:flex;gap:24px;align-items:flex-start;margin-bottom:28px}
+.ph{position:relative;overflow:hidden;width:390px;flex:none;background:var(--bg);border-radius:28px;padding:14px 12px 16px;border:1px solid #333}
+.cap{color:var(--dim);font-size:13px;margin:0 4px 10px}
+/* 共用：區塊標題（文字＋細線） */
+.sec{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px;margin:14px 4px 8px;letter-spacing:.08em}
+.sec::after{content:"";flex:1;height:1px;background:var(--ln)}.sec b{color:var(--ink);font-weight:600;letter-spacing:0}
+/* 共用：稀有度框（左側色條＋色字），所有裝備卡都用 */
+.r0{--rc:var(--c0)}.r1{--rc:var(--c1)}.r2{--rc:var(--c2)}.r3{--rc:var(--c3)}.r4{--rc:var(--c4)}
+.card{background:var(--pn);border-radius:14px;padding:10px 12px}
+/* 共用：階級刻度 */
+.pp{display:flex;gap:2px}.pp i{width:6px;height:9px;border-radius:2px;background:var(--pn3)}.pp i.f{background:var(--c2)}.pp i.z{background:var(--em)}
+/* 共用：通貨圓 */
+.orb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--dim)}
+.orb i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--f);color:#000;position:relative;font-style:normal}
+.orb b{position:absolute;right:-7px;bottom:-4px;background:#000;color:#fff;border-radius:8px;padding:0 4px;font:600 10px/14px var(--f);border:1px solid var(--pn3)}
+.orb.sm i{width:22px;height:22px;font-size:10px}
+/* 共用：雙行按鈕 */
+.btn{min-height:48px;border-radius:12px;border:0;background:var(--pn2);color:var(--ink);font:600 15px var(--f);padding:6px 10px}
+.btn small{display:block;font:400 11px/1.3 var(--f);opacity:.7}.btn.pri{background:var(--em);color:#000}.btn.dg{color:var(--red)}.btn.off{opacity:.35}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* 頂部列與戰場（縮小示意） */
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 6px 8px;font-size:14px;color:var(--dim)}
+.top b{font-size:17px}.cur{display:flex;gap:10px;align-items:center}
+.arena{height:150px;background:var(--pn);border-radius:16px;position:relative;padding:10px 12px}
+.arena h1{font-size:24px;color:var(--em)}.arena p{color:var(--dim);font-size:12px}
+.bar{height:6px;border-radius:3px;background:var(--pn3);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%}
+/* 裝備欄：2 欄格子 */
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slot{background:var(--pn);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;border-left:3px solid var(--rc);min-height:62px;position:relative}
+.slot .pt2{font-size:12px;color:var(--dim);writing-mode:vertical-lr;letter-spacing:.2em;justify-self:center}.slot h4{font-size:14px;color:var(--rc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot p{font-size:11px;color:var(--dim)}.slot .lk{position:absolute;right:6px;top:6px;color:var(--em)}
+.slot .en{font-size:11px;color:var(--grn)}
+/* 背包格 */
+.bag{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{background:var(--pn);border-radius:10px;min-height:64px;padding:6px 8px;align-content:start;justify-items:start;border:2px solid color-mix(in srgb,var(--rc) 55%,transparent);display:grid;place-items:center;position:relative}
+.tile h5{font-size:13px;color:var(--rc)}.tile p{font-size:11px;color:var(--dim)}.tile .up{position:absolute;left:8px;bottom:4px;font-size:10px;color:var(--grn);font-weight:700}
+.tile .nw{position:absolute;right:4px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.tile .il{display:none}.tile.emp{border:1px dashed var(--pn3)}
+/* 詞綴列 */
+.af{display:grid;grid-template-columns:20px 1fr auto 26px;gap:8px;align-items:center;min-height:42px;border-bottom:1px solid var(--ln);font-size:13px}
+.af:last-child{border:0}.ty{font-size:10px;color:var(--dim);border:1px solid var(--pn3);border-radius:4px;text-align:center;line-height:16px}
+.af .t{font-size:10px;color:var(--dim);text-align:right}.af svg{color:#555}.af svg.s{color:var(--em)}
+/* 鑰石 */
+.key{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;background:var(--pn);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.stone{width:50px;height:50px;border-radius:12px;background:#2a2140;border:2px solid #8e6cff;display:grid;place-items:center;font:700 17px var(--f);color:#c9b8ff}
+.key h4{font-size:14px}.key p{font-size:12px;color:var(--dim)}.key .rw{color:var(--grn)}.tag{font-size:11px;border:1px solid var(--pn3);border-radius:5px;padding:0 5px;margin-left:4px;color:var(--dim)}
+/* 天賦刻度 */
+.tal{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.tal:last-child{border:0}
+.tal h4{font-size:14px}.tal p{font-size:12px;color:var(--dim)}.lv{display:flex;gap:2px;margin-top:4px}.lv i{width:14px;height:5px;border-radius:2px;background:var(--pn3)}.lv i.f{background:var(--em)}
+/* 英雄 */
+.hero{display:grid;grid-template-columns:72px 1fr;gap:12px;background:var(--pn);border-radius:14px;padding:12px;margin-bottom:8px;align-items:center}
+.pt{width:72px;height:72px;border-radius:50%;background:var(--pn2);border:2px solid var(--rc);display:grid;place-items:center;color:var(--dim);font-size:11px}
+.hero h4{font-size:16px}.hero p{font-size:12px;color:var(--dim);margin:2px 0 6px}
+/* 圖鑑格 */
+.cdx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cdx div{background:var(--pn);border-radius:10px;aspect-ratio:1;display:grid;place-items:center;text-align:center;font-size:11px;padding:4px;border:1px solid var(--pn3)}
+.cdx .got{border-color:var(--c3);color:var(--c3);font-weight:600}.cdx .no{color:#555}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:12px;border-top:1px solid var(--ln);padding-top:8px;font-size:11px;color:var(--dim);text-align:center}.tabs .on{color:var(--em)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--pn);border-radius:10px;padding:3px;margin:10px 0;font-size:13px;text-align:center}.seg span{padding:6px}.seg .on{background:var(--pn3);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:6px 8px;border-bottom:1px solid var(--ln);vertical-align:top}td:first-child{color:var(--dim);white-space:nowrap}
+.wd{width:560px;flex:none;background:var(--pn);border-radius:16px;padding:16px}.wd h3{margin-bottom:8px}
+</style></head><body>
+<script>
+// 部位圖示（線條，與底部分頁列同風格）
+const IC={wp:'<path d="M5 19 19 5M15 5h4v4M7 15l2 2M4 20l2-2"/>',oh:'<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/>',hm:'<path d="M4 16a8 8 0 0 1 16 0v3H4zM12 8v5"/>',ch:'<path d="M8 3 4 6v5h3v10h10V11h3V6l-4-3-4 3z"/>',
+ gl:'<path d="M7 21v-8L5 9l2-1 2 3V4h2v7-8h2v8-6h2v8l2-3 2 1-3 6v5z"/>',bt:'<path d="M7 3h6v10l6 3v5H5V3z"/>',bl:'<path d="M3 10h18v5H3zM10 9h4v7h-4z"/>',am:'<path d="M6 3c0 5 3 8 6 8s6-3 6-8"/><circle cx="12" cy="16" r="4"/>',rg:'<circle cx="12" cy="14" r="6"/><path d="m10 5 2-2 2 2-2 3z"/>'};
+const svg=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const LKS=(s)=>`<svg class="${s?'s':''}" width="14" height="16" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="14" height="10" rx="2" ${s?'fill="currentColor"':''}/><path d="M5 9V6a4 4 0 0 1 8 0v3"/></svg>`;
+const pip=(t)=>{let h='';for(let i=0;i<6;i++)h+=`<i class="${i<6-t?(t===0?'z':'f'):''}"></i>`;return `<div class="pp">${h}</div>`};
+const orb=(n,c,k,cl='')=>`<div class="orb ${cl}"><i style="background:${c}">${n[0]}${k!=null?`<b>${k}</b>`:''}</i>${cl?'':n}</div>`;
+const TOPB=`<div class="top"><span>攻 <b style="color:var(--atk)">628</b>　防 <b style="color:var(--def)">3,822</b></span><span class="cur">${orb('混','#c58bff',41,'sm')}${orb('碎','#8e8e93',null,'sm')}<b style="font-size:14px;color:var(--ink)">2,560</b></span></div>`;
+const arena=`<div class="arena"><h1>第 25 層</h1><p>墮落修院 · 弱冰冷 抗物理</p><div style="position:absolute;inset:60px 12px auto;text-align:center;color:#444;font-size:12px">（戰場畫布不變）</div><div style="position:absolute;left:12px;right:12px;bottom:10px"><div class="bar"><i style="width:45%;background:#8e6cff"></i></div></div></div>
+<div class="bar" style="height:5px"><i style="width:80%;background:var(--def)"></i></div><div class="bar" style="height:5px;margin-top:3px"><i style="width:100%;background:var(--red)"></i></div>`;
+const tabs=(on)=>`<div class="tabs">${['角色','背包','工坊','深淵','更多'].map(t=>`<span class="${t===on?'on':''}">${t}</span>`).join('')}</div>`;
+const PN={wp:'武器',oh:'副手',hm:'頭盔',ch:'胸甲',gl:'手套',bt:'鞋子',bl:'腰帶',am:'項鍊',rg:'戒指'};
+const slot=(k,n,r,s,o={})=>`<div class="slot r${r}"><span class="pt2">${PN[k]}</span><div><h4>${n}</h4><p>${s}</p>${o.en?`<span class="en">+${o.en}</span>`:''}</div>${o.lk?`<span class="lk">${LKS(1)}</span>`:''}</div>`;
+const PRE=['烈焰','風暴','血腥','寂靜','怨恨','荊棘'],SUF={wp:'之牙',oh:'之門',hm:'之盔',ch:'之袍',gl:'之爪',bt:'之徑',bl:'之束',am:'之墜',rg:'之戒'};let ti=0;
+const tile=(k,r,o={})=>`<div class="tile r${r}"><h5>${r>=2?PRE[(ti++)%6]+SUF[k]:(r===0?'粗製':'精鋼')+PN[k]}</h5><p>${PN[k]} iLv${o.il}</p>${o.up?'<span class="up">提升</span>':''}${o.nw?'<span class="nw"></span>':''}<span class="il">${o.il||''}</span></div>`;
+
+document.body.innerHTML=`
+<div class="row">
+<div class="ph"><p class="cap">① 角色 · 裝備：2 欄裝備格，左邊寫部位、左側色條是稀有度（不用圖示）</p>${TOPB}${arena}
+<div class="seg"><span class="on">裝備</span><span>屬性</span><span>英雄</span></div>
+<div class="slots">
+${slot('wp','精鋼戰斧','1','iLv 21 · 評分 62',{en:5})}${slot('oh','怨恨之門','2','iLv 23 · 評分 105',{lk:1})}
+${slot('hm','荊棘之盔','2','iLv 22 · 評分 106')}${slot('ch','暗影之袍','2','iLv 12 · 評分 133',{en:3})}
+${slot('gl','荊棘之爪','2','iLv 19 · 評分 59')}${slot('bt','血腥之徑','2','iLv 21 · 評分 77')}
+${slot('bl','風暴之束','2','iLv 22 · 評分 128')}${slot('am','精鋼琥珀項鍊','1','iLv 17 · 評分 55')}
+${slot('rg','寂靜之環','2','iLv 19 · 評分 121')}${slot('rg','死亡之誓','3','iLv 24 · 評分 140')}
+</div>
+<div class="g2" style="margin-top:10px"><button class="btn pri">一鍵換裝<small>可換上 5 件</small></button><button class="btn">裝備方案<small>方案 1 / 3</small></button></div>
+${tabs('角色')}</div>
+
+<div class="ph"><p class="cap">② 背包：點一格跳出詳情視窗（維持現在的做法，左右滑換下一件）</p>${TOPB}
+<div class="sec"><b>背包</b> 30 / 40</div>
+<div class="bag">
+${tile('rg',2,{up:1,il:7})}${tile('rg',2,{il:9})}${tile('oh',1,{il:18})}${tile('am',1,{il:22})}
+${tile('gl',2,{up:1,il:15})}${tile('rg',1,{nw:1,il:22})}${tile('bl',2,{up:1,il:22})}${tile('gl',1,{nw:1,il:24})}
+${tile('oh',1,{il:19})}${tile('ch',1,{nw:1,up:1,il:21})}${tile('ch',1,{il:21})}${tile('oh',1,{il:12})}
+${tile('bt',1,{il:15})}${tile('gl',4,{il:11})}${tile('ch',1,{up:1,il:17})}${tile('am',0,{il:10})}
+${tile('wp',3,{il:30})}${tile('hm',0,{il:18})}<div class="tile emp"></div><div class="tile emp"></div>
+</div>
+<div class="g3" style="margin-top:10px"><button class="btn pri">一鍵換裝</button><button class="btn">分解雜物<small>12 件</small></button><button class="btn">全部萃取<small>1 件傳奇</small></button></div>
+${tabs('背包')}
+<div style="position:absolute;inset:56px 0 0;background:#000a"></div>
+<div class="r2" style="position:absolute;left:0;right:0;bottom:0;background:var(--pn);border-radius:20px 20px 0 0;padding:14px 16px 20px;border-top:3px solid var(--rc)">
+<div style="width:36px;height:5px;border-radius:3px;background:var(--pn3);margin:0 auto 10px"></div><span style="float:right;color:var(--dim);font-size:12px">3 / 20</span><h4 style="color:var(--rc)">怨魂之牙</h4><p style="font-size:12px;color:var(--dim)">符文單手劍 · 物品等級 112 · 評分 184</p>
+<div class="af"><span class="ty">前</span><span>附加 <b>412</b> 點傷害</span><span>${pip(1)}<div class="t">T1</div></span>${LKS(1)}</div>
+<div class="af"><span class="ty">後</span><span><b>+5.8%</b> 暴擊率</span><span>${pip(2)}<div class="t">T2</div></span>${LKS(0)}</div>
+<p style="font-size:12px;color:var(--dim);margin:8px 0">往下捲還有打造、強化等，見右邊完整內容</p>
+<div class="g2"><button class="btn pri">裝備<small>攻擊 +18%</small></button><button class="btn">分解<small>+8 碎片</small></button></div></div></div>
+
+
+<div class="ph"><p class="cap">②-2 詳情視窗完整內容（往下捲；順序與現在相同）</p>
+<div class="r2" style="background:var(--pn);border-radius:20px;padding:14px 16px 18px;border-top:3px solid var(--rc)">
+<div style="width:36px;height:5px;border-radius:3px;background:var(--pn3);margin:0 auto 10px"></div>
+<span style="float:right;color:var(--dim);font-size:12px">3 / 20</span><h4 style="font-size:19px;color:var(--rc)">怨魂之牙 <span style="color:var(--grn);font-size:15px">+5</span></h4>
+<p style="font-size:13px"><b style="color:var(--c2)">評分 184</b> <span class="tag">刻印</span><span class="tag">已鎖定</span></p>
+<p style="font-size:12px;color:var(--dim)">符文單手劍 · 稀有 · 物品等級 112 · 攻速 1.25</p>
+<div class="sec"><b>固有</b></div><p style="font-size:13px;color:#bcd">+45% 暴擊傷害</p>
+<div class="sec"><b>詞綴</b> 5 / 6 · 封印 1 / 2</div>
+<div class="af" style="background:var(--pn2);margin:0 -8px;padding:0 8px;border-radius:8px"><span class="ty">前</span><span>附加 <b>412</b> 點傷害</span><span>${pip(1)}<div class="t">T1 · 92%</div></span>${LKS(1)}</div>
+<div class="af"><span class="ty">前</span><span>增加 <b>61%</b> 傷害</span><span>${pip(3)}<div class="t">T3 · 70%</div></span>${LKS(0)}</div>
+<div class="af"><span class="ty">後</span><span><b>+5.8%</b> 暴擊率</span><span>${pip(2)}<div class="t">T2 · 81%</div></span>${LKS(0)}</div>
+<div class="af"><span class="ty">後</span><span>增加 <b>14%</b> 攻擊速度 <span class="tag">工藝</span></span><span>${pip(3)}<div class="t">T3</div></span><span></span></div>
+<div class="af"><span class="ty">技</span><span>兩顆環繞火球 <b>96%</b></span><span>${pip(2)}<div class="t">T2</div></span>${LKS(0)}</div>
+<p style="font-size:13px;color:var(--c3);margin-top:6px">傳奇特效（刻印）：霜爆 暴擊時觸發冰霜新星</p>
+<div class="card" style="background:var(--pn2);margin-top:10px;font-size:13px;display:flex;justify-content:space-between"><span style="color:var(--dim)">換上（武器）</span><span><b style="color:var(--grn)">攻擊 +18%</b>　<b style="color:var(--red)">防禦 −2%</b></span></div>
+<div class="sec"><b>打造</b> 點上面一條詞綴來選</div>
+<div class="tp" style="background:var(--pn2);border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--dim)"><span>附加傷害 T1 → T0</span><span>50 混沌</span></div>
+<div class="bar" style="height:8px;display:flex"><i style="width:2%;background:var(--grn)"></i><i style="width:49%;background:#5a2420"></i></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px"><span style="color:var(--grn)">成功 2%</span><span style="color:var(--red)">掉回 T2 49%</span><span style="color:var(--dim)">沒升上去 49%</span></div>
+<div class="g2" style="margin-top:8px"><button class="btn">解除封印<small>不花費</small></button><button class="btn pri">淬鍊<small>50 混沌 · 2%</small></button></div></div>
+<select style="width:100%;margin:10px 0 8px;min-height:44px;background:var(--pn2);color:var(--ink);border:0;border-radius:10px;padding:0 10px;font:15px var(--f)"><option>指定詞綴：後綴｜暴擊傷害</option></select>
+<div class="g2"><button class="btn">精髓<small>換掉同一邊一條</small></button><button class="btn">移除工藝詞綴<small>可重新打造</small></button></div>
+<button class="btn" style="width:100%;margin-top:8px">自動打造<small>設定目標，一次洗完</small></button>
+<div class="g2" style="margin-top:8px"><select style="min-height:44px;background:var(--pn2);color:var(--ink);border:0;border-radius:10px;font:14px var(--f)"><option>刻印：日冕（庫存 1）</option></select><button class="btn">重新刻印<small>732 碎片</small></button></div>
+<div class="sec"><b>強化</b> +5 · 下一級 74 碎片</div>
+<div class="g3"><button class="btn">+1</button><button class="btn">+10</button><button class="btn">全部</button></div>
+<div class="sec"><b>通貨</b></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px">${orb('混沌','#c58bff',41)}${orb('神聖','#fff3c4',14)}${orb('崇高','#ff8f1f',6)}${orb('腐化','#ff5a4a',9)}</div>
+<p style="font-size:11px;color:var(--dim);text-align:center;margin-top:4px">只顯示這件能用的通貨（蛻變、增幅、點金對稀有沒用，就不出現）</p>
+<div class="g2" style="margin-top:10px"><button class="btn pri">裝備<small>攻擊 +18%</small></button><button class="btn">解鎖</button></div>
+<button class="btn" style="width:100%;margin-top:8px">關閉</button>
+<p style="font-size:11px;color:var(--dim);margin-top:6px">已鎖定所以沒有「分解」；不是傳奇所以沒有「萃取」</p>
+</div></div>
+
+<div class="ph"><p class="cap">③ 工坊：通貨變成通貨架；合成、販賣寫在通貨下方</p>${TOPB}
+<div class="sec"><b>通貨架</b></div>
+<div class="card"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:6px 0">
+${orb('蛻變','#9fd3ff',152)}${orb('增幅','#7fb0ff',141)}${orb('點金','#f4e25c',56)}${orb('混沌','#c58bff',41)}
+${orb('神聖','#fff3c4',14)}${orb('崇高','#ff8f1f',6)}${orb('腐化','#ff5a4a',9)}${orb('精髓','#5ac8fa',7)}</div></div>
+<div class="card" style="margin-top:8px;border:1px solid #6b4fa8"><p style="font-size:13px"><b style="color:#c58bff">混沌石</b>　洗掉稀有裝備的一條詞綴，換一條新的（封印的不會被洗掉）</p>
+<div class="g2" style="margin-top:8px"><button class="btn">合成<small>10 → 1 神聖</small></button><button class="btn">全部合成<small>4 次</small></button></div></div>
+<div class="sec"><b>過濾規則</b></div>
+<div class="card" style="font-size:13px;color:var(--dim)">保留詞綴、保留普通底材、自動分解：版面不變，只把按鈕改成同一種雙行按鈕，區塊標題改成上面這種「文字＋細線」。</div>
+${tabs('工坊')}</div>
+</div>
+
+<div class="row">
+<div class="ph"><p class="cap">④ 深淵：鑰石做成石頭；天賦有上限的才用刻度，無上限的只寫等級</p>${TOPB}
+<div class="seg" style="grid-template-columns:1fr 1fr"><span class="on">鑰石</span><span>轉生</span></div>
+<div class="sec"><b>深淵鑰石</b> 7 / 12</div>
+<div class="key"><div class="stone">30</div><div><h4>第 30 層<span class="tag">精英</span><span class="tag">嗜血</span></h4><p>精英 ×3 · 受擊時怪物回血</p><p class="rw">掉落 +25% · 經驗 +60%</p></div><div style="display:grid;gap:6px"><button class="btn pri">挑戰</button><button class="btn dg" style="min-height:36px">丟掉</button></div></div>
+<div class="key"><div class="stone" style="border-color:#5a4a8a">20</div><div><h4>第 20 層<span class="tag">嗜血</span></h4><p>受擊時怪物回血</p><p class="rw">經驗 +60%</p></div><div style="display:grid;gap:6px"><button class="btn pri">挑戰</button><button class="btn dg" style="min-height:36px">丟掉</button></div></div>
+<div class="sec"><b>天賦</b> 精華 60</div>
+<div class="card">
+<div class="tal"><div><h4>深淵之力 <span style="color:var(--em)">Lv 4</span></h4><p>全部傷害 ×1.1（每級相乘），沒有上限</p></div><button class="btn">升級<small>5 精華</small></button></div>
+<div class="tal"><div><h4>元素親和 4/10</h4><p>全部抗性 +3%</p><div class="lv">${'<i class="f"></i>'.repeat(4)}${'<i></i>'.repeat(6)}</div></div><button class="btn">升級<small>26 精華</small></button></div>
+<div class="tal"><div><h4>行囊 6/6</h4><p>背包上限 +10 格</p><div class="lv">${'<i class="f"></i>'.repeat(6)}</div></div><button class="btn off">已滿</button></div></div>
+${tabs('深淵')}</div>
+
+<div class="ph"><p class="cap">⑤ 英雄與圖鑑：英雄說明一句話；圖鑑只放收集格</p>${TOPB}
+<div class="seg"><span>裝備</span><span>屬性</span><span class="on">英雄</span></div>
+<div class="hero r3"><div class="pt">外觀圖</div><div><h4>餘燼祭司</h4><p>擊殺留下餘燼，集滿 10 顆召喚隕石</p><button class="btn pri" style="min-height:40px">出戰中</button></div></div>
+<div class="hero r1"><div class="pt">外觀圖</div><div><h4>血誓者</h4><p>失去的生命越多，傷害越高</p><button class="btn off" style="min-height:40px">選他出戰<small>轉生後才能換</small></button></div></div>
+<div class="sec"><b>傳奇圖鑑</b> 6 / 21</div>
+<div class="cdx"><div class="got">霜爆</div><div class="got">日冕</div><div class="got">玻璃</div><div class="no">還沒拿到</div><div class="got">歸途</div><div class="no">還沒拿到</div><div class="got">盈溢</div><div class="got">殷紅</div><div class="no">還沒拿到</div><div class="no">還沒拿到</div><div class="no">還沒拿到</div><div class="no">還沒拿到</div></div>
+<p style="font-size:12px;color:var(--dim);margin:6px 4px">點一格看特效；怪物、守衛、傷害類型移到「說明」</p>
+${tabs('更多')}</div>
+
+<div class="ph"><p class="cap">⑥ 更多 · 說明（新子頁）：各頁的長說明集中在這裡</p>${TOPB}
+<div class="seg" style="grid-template-columns:repeat(6,1fr);font-size:12px"><span>圖鑑</span><span>外觀</span><span>底材</span><span class="on">說明</span><span>日誌</span><span>設定</span></div>
+${[['打造','混沌石、封印、淬鍊、精髓、工藝台怎麼用',1],['英雄','每位英雄的機制與 20／40／60／80 級分支'],['深淵鑰石','怎麼拿、詞綴的代價與報酬、失敗會怎樣'],['轉生與天賦','什麼時候轉生、精華怎麼算'],['怪物與守衛','6 種怪物、精英、怪群、守衛技能'],['傷害與抗性','四種傷害、抗性上限、樓層弱點'],['詞綴規則','前後綴數量、階級 T5～T0、太古']].map(([h,p,o])=>`<div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;min-height:56px"><div><h4 style="font-size:15px">${h}</h4><p style="font-size:12px;color:var(--dim)">${p}</p></div><span style="color:var(--dim)">${o?'收合':'展開'}</span></div>${o?`<div class="card" style="margin:-4px 0 8px;font-size:13px;color:#ccc;line-height:1.6">混沌石：洗掉一條沒封印的詞綴，換一條新的。<br>封印：最多鎖 2 條，混沌石和精髓不會動到。<br>淬鍊：花混沌石升一階；T1 升 T0 很難，失敗還可能掉回 T2。<br>精髓：指定一條詞綴換上去。</div>`:''}`).join('')}
+${tabs('更多')}</div>
+<div class="wd"><h3>用詞對照（口語、參考常見刷寶遊戲）</h3><table>
+<tr><td>打造：再抽一次</td><td><b>再洗一次</b>（玩家本來就說「洗裝」「洗詞綴」）</td></tr>
+<tr><td>打造：抽換 A → B</td><td><b>洗掉「A」，換成「B」</b></td></tr>
+<tr><td>淬鍊：淬火成功／崩裂／失敗</td><td><b>升階成功／掉階了／沒升上去</b></td></tr>
+<tr><td>封印</td><td>維持<b>封印</b>（火炬之光叫「鎖定」，但遊戲裡「鎖定」已經用在裝備上）</td></tr>
+<tr><td>背包：換上最佳</td><td><b>一鍵換裝</b>（手遊常見）</td></tr>
+<tr><td>背包：分解無提升</td><td><b>分解雜物</b>（小字顯示件數）</td></tr>
+<tr><td>背包：一鍵萃取</td><td><b>全部萃取</b></td></tr>
+<tr><td>鑰石：開啟／丟棄</td><td><b>挑戰／丟掉</b></td></tr>
+<tr><td>英雄：選擇</td><td><b>選他出戰</b>；使用中顯示<b>出戰中</b></td></tr>
+<tr><td>天賦按鈕：1 精華</td><td><b>升級</b>＋小字「1 精華」；滿了顯示<b>已滿</b></td></tr>
+<tr><td>圖鑑：？？？ 尚未取得</td><td><b>還沒拿到</b></td></tr>
+<tr><td>通貨說明</td><td>用「洗掉／換成／加一條」這類動詞，例：混沌石「洗掉一條詞綴，換一條新的」</td></tr>
+</table>
+<h3 style="margin-top:16px">統一規則（更新）</h3><table>
+<tr><td>裝備</td><td>不用圖示；裝備卡與背包格都用「稀有度色條／色框＋名稱＋部位」</td></tr>
+<tr><td>等級</td><td>只有「有上限」的才用刻度（詞綴階級、封印數、有上限的天賦）；無上限的天賦只寫 Lv</td></tr>
+<tr><td>通貨</td><td>同一種彩色圓形通貨（頂部列、工坊、打造）</td></tr>
+<tr><td>按鈕</td><td>兩行：上面動作、下面小字花費或結果；主要動作橘色。這件裝備永遠用不到的按鈕直接不顯示；只是暫時不夠（通貨、碎片、等級）才變灰並寫原因</td></tr>
+<tr><td>區塊標題</td><td>「文字＋細線」</td></tr>
+<tr><td>說明</td><td>頁面只留一句，完整說明放「更多 → 說明」</td></tr>
+<tr><td>詳情</td><td>維持點選跳出視窗（底部彈出、左右滑換件），不放在頁面底部</td></tr>
+<tr><td>不變</td><td>深色、系統字體、底部分頁列、分段控制；不加漸層、光暈、裝飾符號</td></tr></table></div>
+</div>`;
+</script></body></html>

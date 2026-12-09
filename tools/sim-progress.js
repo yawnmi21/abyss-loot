@@ -45,6 +45,36 @@ const tryCraft = (kind, pickFn) => {
   }
 };
 
+// 混沌石（v2：一次換一條，沒有復原）：選一件身上的稀有，先封印最有價值的 2 條，原地一直換到比原本好為止。
+// 洗的過程中仍穿著原本那件（等同玩家拿同底材的備用件在洗），但洗壞了不能回到原本的詞綴。一半混沌石留給淬鍊。
+const val = (eq) => { const st = G.stats(eq); return Math.log(st.A) + 0.5 * Math.log(st.D); };
+let WIP = null;
+const chaosWork = () => {
+  let bud = Math.floor(S.c.ch / 2);
+  if (WIP && (!S.eq[WIP.loc] || S.eq[WIP.loc].id !== WIP.id)) WIP = null;
+  if (!WIP && bud > 0) {
+    const locs = Object.keys(S.eq).filter((l) => { const x = S.eq[l]; return x && x.r === 2 && !x.pr && !x.cor; });
+    if (!locs.length) return;
+    const loc = locs[Math.floor(Math.random() * locs.length)], c = JSON.parse(JSON.stringify(S.eq[loc]));
+    c.id = ++S.uid; c._cf = 1;
+    const v0 = val(S.eq), drop = c.a.map((x, i) => (x.cr ? -1 : v0 - val({ ...S.eq, [loc]: { ...c, a: c.a.filter((_, j) => j !== i) } })));
+    for (const i of drop.map((d, i) => [d, i]).sort((p, q) => q[0] - p[0]).slice(0, 2).map((p) => p[1])) if (drop[i] > 0) G.seal(c, i);
+    WIP = { loc, id: S.eq[loc].id, c, v0 };
+  }
+  while (WIP && bud-- > 0 && G.craft(WIP.c, 'ch')) {
+    if (val({ ...S.eq, [WIP.loc]: WIP.c }) > WIP.v0 + 1e-9) { S.eq[WIP.loc] = WIP.c; G.recalc(); WIP = null; }
+  }
+};
+// 淬鍊：剩下的混沌石，優先淬鍊身上封印過的詞綴，挑最便宜（階級數字最大）的那條
+const temperAll = () => {
+  for (let g = 0; g < 2000; g++) {
+    let best = null;
+    for (const it of Object.values(S.eq)) if (it) it.a.forEach((x, i) => { if (!G.canTp(it, x)) return; const sc = (x.sl ? 10 : 0) + x.t; if (!best || sc > best.sc) best = { it, i, sc, c: G.TPC(x.t)[0] }; });
+    if (!best || S.c.ch < best.c) break;
+    G.temper(best.it, best.i);
+  }
+  G.recalc();
+};
 for (let m = 1; m <= MIN; m++) {
   G.step(60);
   S.auto = true;
@@ -53,7 +83,8 @@ for (let m = 1; m <= MIN; m++) {
     for (const it of [...S.inv]) if (it.r === 1 && S.c.al > 0) G.craft(it, 'al');
     tryCraft('ex', (x) => x && x.r >= 2 && x.a.length < 6);
     tryCraft('dv', (x) => x && x.r >= 2 && x.a.some((a) => a.t));
-    tryCraft('ch', (x) => x && x.r === 2);
+    chaosWork();
+    temperAll();
     if (S.hero === 'cor') tryCraft('vo', (x) => x && x.r >= 2 && !x.cor); // 腐化之子：把身上裝備拿去腐化（變好才換上）
     G.equipAll();
     // 碎片：優先強化身上最便宜的一件

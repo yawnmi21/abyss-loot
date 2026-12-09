@@ -6,7 +6,7 @@ const SUF = { wp: '牙刃鋒脊痕', oh: '壁盾門誓', hm: '冠盔顱冕', ch:
 for (let i = 0; i < 2000; i++) { const it = G.mk(60, 2); assert(SUF[it.s].includes(it.n.slice(-1)), `${it.s} ${it.n}`); }
 // 2. 精髓洗稀有裝備時保留名稱；普通 → 稀有時取新名稱
 S.c.es = 10; G.setCK('inc');
-const mkOk = (r) => { let it; do it = G.mk(60, r); while (!G.okAf(it.s, 'inc')); return it; };
+const mkOk = (r) => { let it; do it = G.mk(60, r); while (!G.okAf(it.s, 'inc') || it.a.some((x) => x.k === 'inc')); return it; };
 const r = mkOk(2), n0 = r.n; assert(G.craft(r, 'es')); assert.strictEqual(r.n, n0);
 const w = mkOk(0); assert(G.craft(w, 'es')); assert(w.r === 2 && w.n && SUF[w.s].includes(w.n.slice(-1)));
 // 3. T0 只在物品等級 100 以上出現，品質與評分正常
@@ -41,7 +41,24 @@ for (let i = 0; i < 6000; i++) {
   if (it.r === 2) { rare++; if (it.a.some((x) => kind(x) === 'k')) sk++; }
 }
 assert(sk / rare > 0.08 && sk / rare < 0.16, '稀有技能比例 ' + sk / rare);
-const c0 = G.mk(80, 2); S.c.ch = 99; for (let i = 0; i < 300; i++) { G.craft(c0, 'ch'); for (const x of c0.a) assert(G.okAf(c0.s, x.k)); }
+const c0 = G.mk(80, 2); S.c.ch = 999; for (let i = 0; i < 300; i++) { G.craft(c0, 'ch'); for (const x of c0.a) assert(G.okAf(c0.s, x.k)); }
+// 6b. 混沌石一次只換一條、不動封印；封印上限 2；淬鍊成功升階、T1 失敗可能掉回 T2
+{ let it; do it = G.mk(120, 2); while (it.a.filter((x) => G.AFK[x.k][4] !== 'k').length < 4);
+  S.sh = 1e12; assert(G.seal(it, 0) && G.seal(it, 1) && !G.seal(it, 2)); const k0 = it.a[0].k, k1 = it.a[1].k;
+  for (let i = 0; i < 200; i++) { const n = it.a.length, ks = it.a.map((x) => x.k); assert(G.craft(it, 'ch'));
+    assert(it.a.length >= n - 1 && it.a.length <= n + 1, '混沌石只換一條'); assert(it.a.filter((x) => !ks.includes(x.k)).length <= 2); assert(it.a.some((x) => x.k === k0) && it.a.some((x) => x.k === k1)); }
+  assert(G.seal(it, 0) && !it.a[0].sl);
+  const x = it.a.find((y) => y.t >= 2 && G.canTp(it, y)) || it.a.find((y) => G.canTp(it, y)); x.t = 3; S.c.ch = 1e6; let up = 0, dn = 0;
+  for (let i = 0; i < 4000 && x.t > 0; i++) { const r = G.temper(it, it.a.indexOf(x)); assert(r !== null); if (r < 0) { dn++; assert(x.t === 2); } if (r > 0) up++; }
+  assert(x.t === 0 && up >= 3 && dn > 0, '淬鍊 ' + x.t + ' ' + up + ' ' + dn); assert(G.temper(it, it.a.indexOf(x)) === null, 'T0 不能再淬鍊');
+  const lo = G.mk(80, 2), y = lo.a.find((z) => G.AFK[z.k][5] == null && z.t != null); y.t = 1; assert(!G.canTp(lo, y), '物品等級 80 不能升 T0'); }
+// 6d. 自動打造：洗到目標會停並封印；淬鍊停在目標階級；保留數量不會被用掉
+{ let it; do it = G.mk(120, 2); while (it.s !== 'wp'); S.sh = 1e12; S.c.ch = 1e5; S.ac = { k: ['cc', 'cm'], t: 3, kp: 0, mx: 1e9 };
+  const m = G.autoCraft(it, 'ch'); assert(/洗到了/.test(m), m); for (const k of ['cc', 'cm']) assert(it.a.some((x) => x.k === k && x.t <= 3 && x.sl), k + ' 應該封印');
+  const i = it.a.findIndex((x) => x.k === 'cc'); it.a[i].t = 3; G.setTp(i); S.ac.t = 2; G.autoCraft(it, 'tp'); assert(it.a[i].t <= 2, '淬鍊到 T2');
+  S.c.ch = 30; S.ac.kp = 25; S.ac.k = ['life']; it.a.forEach((x) => delete x.sl); const n0 = S.c.ch; G.autoCraft(it, 'ch'); assert(S.c.ch >= 25 && S.c.ch <= n0, '保留 ' + S.c.ch); }
+// 6c. 點金石也會出技能詞綴
+{ let n = 0, sk = 0; S.c.tr = S.c.al = 1e6; for (let i = 0; i < 3000; i++) { const it = G.mk(60, 0); G.craft(it, 'tr'); G.craft(it, 'al'); n++; if (it.a.some((x) => G.AFK[x.k][4] === 'k')) sk++; } assert(sk / n > 0.08 && sk / n < 0.2, '點金技能比例 ' + sk / n); }
 // 7. 精髓、工藝台不能加上該部位不允許的詞綴
 const bt = G.mk(80, 2); bt.s = 'bt'; G.setCK('cc'); S.c.es = 5; assert(!G.craft(bt, 'es')); S.sh = 1e9; assert(!G.benchAdd(bt, 'cc'));
 // 8. 過濾規則：保留一律優先於自動分解與「分解無提升」

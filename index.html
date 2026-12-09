@@ -71,7 +71,7 @@ button:disabled{opacity:.35;cursor:default}button.on{background:#ff9f0a2e;color:
 .sheet[hidden]{display:none}.sheet h2{margin:0;color:var(--rc);font:700 22px/1.25 var(--f)}
 .sheet ul{margin:12px 0;padding:2px 14px;list-style:none;background:var(--pn2);border-radius:10px}.sheet li{padding:8px 0;color:var(--c1);font-size:15px}.sheet li+li{border-top:.5px solid var(--ln)}
 .sheet li.imp{color:var(--ink)}.sheet li.cor{color:var(--red)}.sheet li.uq{color:var(--c3)}
-.row{display:flex;flex-wrap:wrap;gap:8px}.chipg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts .full{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px}.chipg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts .full{grid-column:1/-1}.acts small{display:block;font:400 12px/1.4 var(--f);opacity:.65}
 .cmp{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0 12px}.cmp b{font-weight:600}
 .kk{padding:12px 0;border-top:.5px solid var(--ln)}.kk small{display:block;font-size:13px;line-height:1.4;color:var(--dim);margin-top:4px}.kk small.kr{color:var(--grn)}.kk .row{margin-top:10px;justify-content:flex-end}.kk:first-of-type{border-top:0}
 table.cg{width:100%;border-collapse:collapse;font-size:15px}.cg td{padding:8px 6px;border-top:.5px solid var(--ln);vertical-align:middle}.cg tr:first-child td{border-top:0}.cg td:first-child{padding-left:0}.cg td:last-child{text-align:right;padding-right:0}
@@ -147,7 +147,7 @@ const SKS={nova:['ch','hm','am','oh'],dash:['bt','gl','bl'],orb:['oh','rg','am',
 const TX={...Object.fromEntries(AF.map(a=>[a[0],a[1]])),wdmg:'武器傷害 {v}',blk:'+{v}% 格擋率'};
 const TB=[[1,.55,.7,40],[10,.7,.8,30],[25,.8,.9,18],[45,.9,1.05,9],[70,1.05,1.2,3],[100,1.25,1.4,1]];// 最後一階是 T0（t:0），舊詞綴沒有 t
 const CUR=[['tr','蛻變石','#9fd3ff',.04,15,'普通 → 魔法'],['au','增幅石','#7fb0ff',.04,15,'魔法裝備補一條詞綴'],['al','點金石','#f4e25c',.02,40,'魔法 → 稀有'],
- ['ch','混沌石','#c58bff',.014,100,'重洗稀有裝備全部詞綴'],['dv','神聖石','#fff3c4',.004,200,'重骰詞綴數值，階級不變'],['ex','崇高石','#ff8f1f',.003,250,'稀有、傳奇、套裝加一條詞綴'],['vo','腐化石','#ff5a4a',.003,300,'賭一把：特殊詞綴／升階／重洗／不變，腐化後無法再改'],['es','精髓','#5ac8fa',.002,400,'重洗成稀有，並保證一條指定詞綴']];
+ ['ch','混沌石','#c58bff',.014,100,'洗掉稀有裝備的一條詞綴，換一條新的（封印的不會被洗掉）'],['dv','神聖石','#fff3c4',.004,200,'重骰詞綴數值，階級不變'],['ex','崇高石','#ff8f1f',.003,250,'稀有、傳奇、套裝加一條詞綴'],['vo','腐化石','#ff5a4a',.003,300,'賭一把：特殊詞綴／升階／重洗／不變，腐化後無法再改'],['es','精髓','#5ac8fa',.002,400,'普通、魔法直接變稀有並帶上指定詞綴；稀有則把同一邊的一條換成指定詞綴']];
 const RC=[['tr',5,'al'],['au',5,'al'],['al',4,'ch'],['ch',10,'dv']],CN=k=>CUR.find(c=>c[0]===k)[1].slice(0,2),SELL=c=>Math.floor(c[4]/4);
 // 腐化特殊詞綴：數值約 T1 下限，連鎖固定 +1
 const CORK=['cc','cm','as','ra','dred','lifep','inc','area','skd','chain'];
@@ -220,7 +220,7 @@ const NA=1.4,CR=1.03,EZ=f=>Math.min(1,.45+.055*f),monAtk=f=>4*1.12**(f-1)*NA*CR*
 const KEY='abyss-loot-v1';
 
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-let sub={char:'eq',abyss:'key',more:'codex'},armReb=false,aeT=0,OFF=null,tab='char',sel=null,swp=0,armReset=false,armImp=false,armExt=false,impK='',craftK='',nC=0,hz=false,corMsg='',emb=0,TWN={x:0,y:0,a:0,ph:10,sun:1,ext:0,e:0,ec:0},EM=[],FZ=[],metT=0,TUR=[],TU={},zT=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0,preT=0,preL=0,ovN=0;
+let sub={char:'eq',abyss:'key',more:'codex'},armReb=false,aeT=0,OFF=null,tab='char',sel=null,swp=0,armReset=false,armImp=false,armExt=false,impK='',craftK='',tpI=0,acO=false,nC=0,hz=false,corMsg='',emb=0,TWN={x:0,y:0,a:0,ph:10,sun:1,ext:0,e:0,ec:0},EM=[],FZ=[],metT=0,TUR=[],TU={},zT=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0,preT=0,preL=0,ovN=0;
 const SHG={hit:1,tur:1,tw:1,pre:1}; // 盾衛擋得住的傷害來源
 const roll=(a,il,m)=>{const av=TB.filter(t=>il>=t[0]);let u=R()*av.reduce((s,t)=>s+t[3],0),i=0;for(;i<av.length-1;i++){u-=av[i][3];if(u<=0)break}
   const L=LV(a[0],il);return{k:a[0],v:a[5]?a[2](il):Math.max(1,Math.round(a[2](L)*(av[i][1]+R()*(av[i][2]-av[i][1]))*m)),t:5-i}};
@@ -253,7 +253,7 @@ if(S.v===1){S.v=2;S.c.au=0;S.c.dv=0;S.es=0;if(S.eq.rg){S.eq.r1=S.eq.rg;delete S.
   const fix=it=>{it.b=0;it.m=it.r===3?1.25:it.r===4?1.15:1;it.imp=mkImp(it.s,0,it.il);for(const a of it.a)if(a.t==null)a.t=0};
   S.inv.forEach(fix);Object.values(S.eq).forEach(x=>x&&fix(x));S.log.unshift(['裝備系統已更新：舊裝備保留詞綴，標示為「舊」，可用混沌石重洗。','grn'])}
 
-if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.sd==null)S.sd=0;if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.jr==null)S.jr=[1,1,1,0,0];if(S.bk==null){S.bk={};S.bi=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}if(S.sk==null){S.sk='base';S.h8={};S.skn=1;if(S.hero&&S.lv>=80)S.h8[S.hero]=1}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
+if(S.ac==null)S.ac={k:[],t:2,kp:0,mx:300};if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.sd==null)S.sd=0;if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.jr==null)S.jr=[1,1,1,0,0];if(S.bk==null){S.bk={};S.bi=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}if(S.sk==null){S.sk='base';S.h8={};S.skn=1;if(S.hero&&S.lv>=80)S.h8[S.hero]=1}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
 for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+UNQ[it.u][0]+SPN[it.s];
 if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 const CAP=()=>40+10*(S.tal.bag||0),TL=k=>S.tal[k]||0,tcost=k=>{const t=TAL.find(x=>x[0]===k);return Math.ceil(t[3]*t[4]**TL(k))},ENC=it=>Math.ceil(10*1.18**(it.en||0)*(1+it.il/50)*(1-.05*TL('fg'))),REF=it=>SH[it.r]+Math.floor((it.ens||0)*.5);
@@ -604,18 +604,28 @@ function sheet(){const[it,loc]=find(sel),sh=$('sh');if(!it){sel=null;sh.hidden=t
   const B=BASES[it.s][it.b],line=x=>{const v=it.en?Math.round(x.v*ENF(x.k,it.en)*10)/10:x.v;return TX[x.k].replace('{v}',v>=1e4?fmt(v):v)};let cmp;
   if(loc){const o=own(loc);cmp=`<div class="cmp"><span>本件提供　攻擊 ${sgn(o.A)}</span><span>防禦 ${sgn(o.D)}</span></div>`}
   else{const b=best(it);cmp=`<div class="cmp"><span>裝上（${LN[b.loc]}${b.pair?'，搭配 '+iname(b.pair):''}）　攻擊 ${sgn(b.dA,b.pA)}</span><span>防禦 ${sgn(b.dD,b.pD)}</span></div>`}
-  const can=it.cor?(cor2(it)?{vo:true}:{}):{tr:it.r===0,au:it.r===1&&it.a.length<2,al:it.r===1,ch:it.r===2&&!it.pr,dv:it.r>=2&&!it.pr&&it.a.some(x=>x.t!=null),ex:it.r>=2&&it.a.length<6,vo:it.r>=1,es:it.r<=2&&!it.pr};
+  const can=it.cor?(cor2(it)?{vo:true}:{}):{tr:it.r===0,au:it.r===1&&it.a.length<2,al:it.r===1,ch:it.r===2&&!it.pr&&it.a.some(frA),dv:it.r>=2&&!it.pr&&it.a.some(x=>x.t!=null),ex:it.r>=2&&it.a.length<6,vo:it.r>=1,es:it.r<=2&&!it.pr};
   sh.className='sheet r'+it.r;sh.hidden=false;$('ov').hidden=false;
   const PL=[...$('pane').querySelectorAll('button[data-id]')].map(b=>+b.dataset.id),PI=PL.indexOf(sel);
   sh.innerHTML=`<h2>${PI>=0&&PL.length>1?`<span class="dim" style="float:right;font:400 13px/2 var(--f)">${PI+1} / ${PL.length}</span>`:''}${it.n||bname(it)}${EN_(it)}</h2><div><span class="sc" style="color:${scol(score(it))}">裝備評分 ${score(it)}</span>${it.pr?'<span class="tag pr">太古</span>':''}${it.im?'<span class="tag act">刻印</span>':''}${it.lk?'<span class="tag">已鎖定</span>':''}${it.cor?`<span class="tag cor">${it.cor===2?'雙重腐化':'已腐化'}</span>`:''}</div><div class="dim">${it.n?bname(it)+' · ':''}${TN[it.s]}${B.th?'（雙手）':''} · ${RN[it.r]} · 物品等級 ${it.il}${B.aps?` · 攻速 ${B.aps}`:''}${loc?' · 已裝備':''}</div>
   ${it.set?setBlock(it.set,setCount(loc?S.eq:{...S.eq,[best(it).loc]:it})):''}${corMsg?`<p style="margin:6px 0;color:var(--c2)">${corMsg}</p>`:''}<ul>${it.imp.map(x=>`<li class="imp${x.c?' cor':''}">${line(x)}${x.c?'<span class="tg">腐化</span>':''}</li>`).join('')}
-  ${it.a.map((x,i)=>`<li>${line(x)}<span class="tg">${x.cr?'工藝 · ':''}${PSN[AFK[x.k][4]]} ${x.t!=null?'T'+x.t+' · '+Math.round(qual(x,it)*100)+'%':'舊'}</span></li>`).join('')||'<li class="dim">無詞綴</li>'}${UNQ[it.u]?`<li class="uq">傳奇特效：${UNQ[it.u][1]}</li>`:''}</ul>${cmp}
+  ${it.a.map((x,i)=>`<li>${line(x)}<span class="tg">${x.cr?'工藝 · ':''}${x.sl?'封印 · ':''}${PSN[AFK[x.k][4]]} ${x.t!=null?'T'+x.t+' · '+Math.round(qual(x,it)*100)+'%':'舊'}</span></li>`).join('')||'<li class="dim">無詞綴</li>'}${UNQ[it.u]?`<li class="uq">傳奇特效：${UNQ[it.u][1]}</li>`:''}</ul>${cmp}
   ${it.cor?'':(()=>{const opts=AF.filter(a=>okAf(it.s,a[0])&&!it.a.some(x=>x.k===a[0]));if(!AFK[craftK]||it.a.some(x=>x.k===craftK))craftK=opts[0]?opts[0][0]:'';const bc=BCOST(it),bx=bench(it);
-    return`<div class="box" style="background:var(--pn2);margin-bottom:12px"><h3>打造</h3><select id="sAf" aria-label="指定詞綴" style="width:100%;margin-bottom:10px">${opts.map(a=>`<option value="${a[0]}"${a[0]===craftK?' selected':''}>${PSN[a[4]]}｜${a[1].replace('{v}','X')}</option>`).join('')}</select>
-    <div class="acts">${can.es?`<button data-act="es" ${S.c.es<1?'disabled':''}>精髓（${S.c.es}）</button>`:''}${bx?`<button data-act="unb">移除工藝詞綴</button>`:`<button data-act="bench" ${it.r<1||S.sh<bc||!afFree(it,craftK)?'disabled':''}>工藝台 · ${fmt(bc)} 碎片</button>`}</div>
-    ${(it.r===2||it.r===4)&&UK.some(k=>S.ex[k]>0)?(()=>{const ks=UK.filter(k=>S.ex[k]>0);if(!ks.includes(impK))impK=ks[0];return`<div style="margin-top:12px"><select id="sImp" aria-label="刻印特效" style="width:100%;margin-bottom:10px">${ks.map(k=>`<option value="${k}"${k===impK?' selected':''}>${UNQ[k][0]}（庫存 ${S.ex[k]}）｜${UNQ[k][1]}</option>`).join('')}</select>
-    <button data-act="imp" style="width:100%" ${S.sh<ICOST(it)?'disabled':''}>${it.u?'重新刻印':'刻印特效'} · ${fmt(ICOST(it))} 碎片</button></div>`})():''}
-    <p class="dim" style="font-size:13px;margin-top:8px">精髓：重洗成稀有並保證這條詞綴。工藝台：加上這條詞綴（T3，每件限一條，可移除重做）${it.r<1?'，需要魔法以上':''}${!bx&&it.r>=1&&!afFree(it,craftK)?'。這件的'+PSN[AFK[craftK][4]]+'已滿':''}。</p></div>`})()}
+    const fu=(h)=>(h.match(/<button/g)||[]).length===1?h.replace('<button','<button class="full"'):h,
+      w1=it.r<1?'工藝台需要魔法以上':!bx&&!afFree(it,craftK)?PSN[AFK[craftK][4]]+'已滿，工藝台加不上這條':'';
+    return`<div class="box" style="background:var(--pn2);margin-bottom:12px"><h3>打造<small>混沌 ${fmt(S.c.ch)} · 精髓 ${S.c.es} · 碎片 ${fmt(S.sh)}</small></h3><select id="sAf" aria-label="指定詞綴" style="width:100%;margin-bottom:10px">${opts.map(a=>`<option value="${a[0]}"${a[0]===craftK?' selected':''}>${PSN[a[4]]}｜${a[1].replace('{v}','X')}</option>`).join('')}</select>
+    <div class="acts">${fu((can.es?`<button data-act="es" ${S.c.es<1?'disabled':''}>精髓<small>${it.r===2?'換掉同一邊一條':'變稀有並帶上'}</small></button>`:'')+(bx?`<button data-act="unb">移除工藝詞綴<small>可重新打造</small></button>`:`<button data-act="bench" ${it.r<1||S.sh<bc||!afFree(it,craftK)?'disabled':''}>工藝台<small>T3 · ${fmt(bc)} 碎片</small></button>`))}</div>
+    ${w1?`<p class="dim" style="font-size:13px;margin-top:8px">${w1}</p>`:''}
+    ${it.r>=2&&!it.pr&&it.a.length?(()=>{if(!it.a[tpI])tpI=0;const x=it.a[tpI],tc=TPC(x.t),ns=it.a.filter(y=>y.sl).length,
+      tw=x.cr?'工藝詞綴固定 T3':x.t==null||AFK[x.k][5]?'這條無法淬鍊':x.t===0?'已達 T0':!canTp(it,x)?'物品等級需 '+TB[6-x.t][0]:`${tc[0]} 混沌 · ${Math.round(tc[1]*100)}%${tc[2]?' · 失敗可能掉階':''}`;
+      return`<select id="sTp" aria-label="選擇詞綴" style="width:100%;margin:14px 0 10px">${it.a.map((y,i)=>`<option value="${i}"${i===tpI?' selected':''}>${PSN[AFK[y.k][4]]}｜${AFS[y.k]||y.k} ${y.t!=null?'T'+y.t:'舊'}${y.sl?' · 封印':y.cr?' · 工藝':''}</option>`).join('')}</select>
+    <div class="acts">${fu((x.cr?'':x.sl?`<button data-act="sl">解除封印<small>不花費</small></button>`:`<button data-act="sl" ${ns>=SLN||S.sh<BCOST(it)?'disabled':''}>封印<small>${ns}/${SLN} · ${fmt(BCOST(it))} 碎片</small></button>`)+`<button data-act="tp" ${!canTp(it,x)||S.c.ch<tc[0]?'disabled':''}>淬鍊<small>${tw}</small></button>`)}</div>`})():''}
+    ${it.r===2&&!it.pr?`<div class="acts" style="margin-top:8px"><button data-act="aco" class="full">自動打造<small>${acO?'收起':'設定目標，一次洗完'}</small></button></div>${acO?`<div style="margin-top:10px"><div class="chipg">${AF.filter(a=>okAf(it.s,a[0])).map(a=>`<button data-ack="${a[0]}" class="${S.ac.k.includes(a[0])?'on':''}">${AFS[a[0]]}</button>`).join('')}</div>
+    <div class="acts" style="margin-top:10px"><select id="acT" aria-label="最低階級">${[3,2,1,0].map(t=>`<option value="${t}"${S.ac.t===t?' selected':''}>T${t} 以上</option>`).join('')}</select><select id="acMx" aria-label="最多使用">${[50,100,300,1000,1e9].map(v=>`<option value="${v}"${S.ac.mx===v?' selected':''}>${v<1e9?'最多 '+v+' 顆':'不限數量'}</option>`).join('')}</select>
+    <select id="acKp" aria-label="保留混沌石" class="full">${[0,50,100,500].map(v=>`<option value="${v}"${S.ac.kp===v?' selected':''}>${v?'保留 '+v+' 顆混沌石':'不保留混沌石'}</option>`).join('')}</select>
+    <button data-act="ach" ${!S.ac.k.length||S.c.ch<=S.ac.kp?'disabled':''}>自動洗詞綴<small>洗到的會自動封印</small></button><button data-act="atp" ${!canTp(it,it.a[tpI])?'disabled':''}>自動淬鍊<small>選中的這條</small></button></div></div>`:''}`:''}
+    ${(it.r===2||it.r===4)&&UK.some(k=>S.ex[k]>0)?(()=>{const ks=UK.filter(k=>S.ex[k]>0);if(!ks.includes(impK))impK=ks[0];return`<select id="sImp" aria-label="刻印特效" style="width:100%;margin:14px 0 10px">${ks.map(k=>`<option value="${k}"${k===impK?' selected':''}>${UNQ[k][0]}（庫存 ${S.ex[k]}）｜${UNQ[k][1]}</option>`).join('')}</select>
+    <div class="acts"><button data-act="imp" class="full" ${S.sh<ICOST(it)?'disabled':''}>${it.u?'重新刻印':'刻印特效'}<small>${fmt(ICOST(it))} 碎片</small></button></div>`})():''}</div>`})()}
   <div class="box" style="background:var(--pn2);margin-bottom:12px"><h3>強化 +${it.en||0}<small>下一級 ${fmt(ENC(it))} 碎片</small></h3><div class="chipg">${[['en','+1'],['e10','+10'],['emx','全部']].map(([k,t])=>`<button data-act="${k}" ${S.sh<ENC(it)?'disabled':''}>${t}</button>`).join('')}</div></div>
   <div class="acts">${loc?`<button data-act="un" ${S.inv.length>=CAP()?'disabled':''}>卸下</button>`:`<button data-act="eq" class="pri">裝備</button><button data-act="sv" ${it.lk?'disabled':''}>分解 +${REF(it)}</button>`}<button data-act="lk">${it.lk?'解鎖':'鎖定'}</button>${it.r===3&&UNQ[it.u]&&!it.lk?`<button data-act="ext" class="${armExt?'on':''}">${armExt?'再按一次確認萃取':'萃取特效'}</button>`:''}
   ${CUR.filter(c=>c[0]!=='es').map(c=>can[c[0]]?`<button data-act="${c[0]}" ${S.c[c[0]]<1?'disabled':''}>${c[1]} (${S.c[c[0]]})</button>`:'').join('')}<button data-act="x" class="full">關閉</button></div>`}
@@ -636,6 +646,19 @@ const BCOST=it=>Math.round(30*(1+it.il/10)),bench=it=>it.a.find(x=>x.cr);
 function afFree(it,k){const a=AFK[k],cap=a[4]==='k'||it.r===1?1:3;return !it.a.some(x=>x.k===k)&&it.a.filter(x=>AFK[x.k][4]===a[4]).length<cap}
 function benchAdd(it,k){if(it.cor||bench(it)||!okAf(it.s,k)||!afFree(it,k)||S.sh<BCOST(it))return false;const a=AFK[k],tb=Math.min(2,TB.filter(t=>it.il>=t[0]).length-1),b=TB[tb];
   S.sh-=BCOST(it);it.a.push({k,v:a[5]?a[2](it.il):Math.max(1,Math.round(a[2](LV(k,it.il))*(b[1]+b[2])/2*(it.m||1))),t:5-tb,cr:1});return true}
+// 封印（混沌石、精髓不會動到，每件最多 2 條，工藝詞綴視同封印）與淬鍊（花混沌石升一階，T1 失敗可能掉回 T2）
+const frA=x=>!x.sl&&!x.cr,esFr=it=>it.a.filter(x=>frA(x)&&AFK[x.k][4]===AFK[craftK][4]),SLN=2;
+const TPC=t=>t>=3?[10,.4,0]:t===2?[25,.15,0]:[50,.02,.5];// [混沌石, 成功率, 失敗掉階率]
+const canTp=(it,x)=>!!x&&!it.cor&&!it.pr&&it.r>=2&&!x.cr&&x.t!=null&&x.t>0&&!AFK[x.k][5]&&it.il>=TB[6-x.t][0];
+function seal(it,i){const x=it.a[i];if(!x||x.cr||it.cor)return false;if(x.sl){delete x.sl;return true}if(it.a.filter(y=>y.sl).length>=SLN||S.sh<BCOST(it))return false;S.sh-=BCOST(it);x.sl=1;return true}
+// 自動打造：洗到目標詞綴都在且階級夠（達成的自動封印），或淬鍊選中的那條到目標階級；用到上限或混沌石只剩保留數就停
+const acOk=(it,x)=>x.t!=null&&x.t<=S.ac.t,acGoal=it=>S.ac.k.length>0&&S.ac.k.every(k=>it.a.some(x=>x.k===k&&acOk(it,x)));
+function autoCraft(it,m){let n=0;
+  if(m==='ch'){if(!S.ac.k.length)return'先選目標詞綴';const sl=()=>it.a.forEach((x,i)=>{if(S.ac.k.includes(x.k)&&acOk(it,x)&&!x.sl)seal(it,i)});sl();
+    while(!acGoal(it)&&n<S.ac.mx&&S.c.ch>S.ac.kp&&craft(it,'ch')){n++;sl()}return`自動洗詞綴：用了 ${n} 顆混沌石，${acGoal(it)?'洗到了':'還沒洗到'}`}
+  const x=it.a[tpI];if(!x)return'';while(x.t>S.ac.t&&canTp(it,x)){const c=TPC(x.t)[0];if(S.c.ch-c<S.ac.kp||n+c>S.ac.mx)break;temper(it,tpI);n+=c}
+  return`自動淬鍊：用了 ${n} 顆混沌石，${AFS[x.k]||x.k} ${x.t<=S.ac.t?'升到':'停在'} T${x.t}`}
+function temper(it,i){const x=it.a[i];if(!canTp(it,x))return null;const[c,p,d]=TPC(x.t);if(S.c.ch<c)return null;S.c.ch-=c;if(R()<p){x.t--;reval(x,it);return 1}if(R()<d){x.t++;reval(x,it);return -1}return 0}
 // 傳奇萃取：摧毀傳奇、把特效存入 S.ex；刻印：花碎片把存著的特效刻到稀有或套裝上（取代原有刻印）
 const ICOST=it=>BCOST(it)*2;
 function extract(it,loc){if(it.r!==3||!UNQ[it.u])return false;if(loc){S.eq[loc]=null;recalc()}else S.inv=S.inv.filter(i=>i!==it);S.ex[it.u]=(S.ex[it.u]||0)+1;return true}
@@ -650,24 +673,29 @@ function corrupt2(it){it.cor=2;const u=R();
   if(u<.8&&it.a.length){const x=pick(it.a.filter(x=>!AFK[x.k][5])||it.a);if(x&&!AFK[x.k][5]){x.t=1;x.v=Math.max(1,Math.ceil(AFK[x.k][2](LV(x.k,it.il))*TB[4][2]*(it.m||1)))}return'二次腐化：一條詞綴升到 T1 上限'}
   it._gone=1;return'二次腐化：裝備在深淵中碎裂了'}
 const cor2=it=>it.cor===1&&S.hero==='cor'&&HB(1)==='a';
-function craft(it,a){if((it.cor&&!(a==='vo'&&cor2(it)))||S.c[a]<1)return false;if(a==='es'&&(it.r>2||it.pr||!AFK[craftK]||!okAf(it.s,craftK)))return false;S.c[a]--;
+function craft(it,a){if((it.cor&&!(a==='vo'&&cor2(it)))||S.c[a]<1)return false;if(a==='es'&&(it.r>2||it.pr||!AFK[craftK]||!okAf(it.s,craftK)||it.r===2&&(it.a.some(x=>x.k===craftK)||!afFree(it,craftK)&&!esFr(it).length)))return false;if(a==='ch'&&!it.a.some(frA))return false;S.c[a]--;
+  if(a==='es'&&it.r===2){const fr=esFr(it);if(fr.length){const x=pick(fr);it.a=it.a.filter(y=>y!==x)}it.a.push(roll(AFK[craftK],it.il,it.m||1));corMsg=`精髓：換上「${TX[craftK].replace('{v}',it.a[it.a.length-1].v)}」`;return true}
   if(a==='es'){const wr=it.r===2&&it.n;it.r=2;it.a=[roll(AFK[craftK],it.il,it.m||1)];addAf(it,ri(2,4));addSk(it);if(!wr)nm(it);corMsg=`精髓：保證「${TX[craftK].replace('{v}',it.a[0].v)}」`;return true}if(a==='vo'){const m=corrupt(it);corMsg=`腐化：${m}`;log(`${iname(it)} ${corMsg}`,m==='沒有變化'?'dim':'grn');return true}
-  if(a==='tr'){it.r=1;addAf(it,ri(1,2))}else if(a==='au')addAf(it,1);else if(a==='al'){it.r=2;addAf(it,ri(3,4)-it.a.length);nm(it)}
-  else if(a==='ch'){it.a=[];addAf(it,ri(3,5));addSk(it)}else if(a==='dv')it.a.forEach(x=>reval(x,it));else if(a==='ex')addAf(it,1);return true}
+  if(a==='tr'){it.r=1;addAf(it,ri(1,2))}else if(a==='au')addAf(it,1);else if(a==='al'){it.r=2;addAf(it,ri(3,4)-it.a.length);addSk(it);nm(it)}
+  else if(a==='ch'){const x=pick(it.a.filter(frA));it.a=it.a.filter(y=>y!==x);const ks=it.a.map(y=>y.k);addAf(it,1);addSk(it);const nw=it.a.filter(y=>!ks.includes(y.k)).map(y=>AFS[y.k]||y.k);corMsg=`洗掉「${AFS[x.k]||x.k}」，換成「${nw.join('、')||'沒有新詞綴'}」`}else if(a==='dv')it.a.forEach(x=>reval(x,it));else if(a==='ex')addAf(it,1);return true}
 function act(a){const[it,loc]=find(sel);if(!it)return;const close=()=>{sel=null;$('sh').hidden=true;$('ov').hidden=true};
-  if(!['vo','es','bench','unb','imp'].includes(a))corMsg='';if(a!=='ext')armExt=false;if(a==='x')return close();
+  if(!['vo','es','bench','unb','imp','tp','sl','ch','ach','atp','aco'].includes(a))corMsg='';if(a!=='ext')armExt=false;if(a==='x')return close();
   if(a==='eq'){equip(it);close()}else if(a==='un'){S.eq[loc]=null;S.inv.push(it);recalc();close()}
   else if(a==='lk'){it.lk=!it.lk;recalc()}
   else if(a==='ext'){if(!armExt){armExt=true}else{armExt=false;const n=UNQ[it.u][0];if(extract(it,loc)){log(`萃取「${n}」特效`,'grn');dirty=true;return close()}}}
   else if(a==='imp'){if(imprint(it,impK)){corMsg=`刻印：${UNQ[impK][0]}`;if(loc)recalc()}}
   else if(a==='bench'){if(benchAdd(it,craftK)){corMsg='工藝台：已加上詞綴';if(loc)recalc()}}
+  else if(a==='sl'){if(seal(it,tpI))corMsg=(AFS[it.a[tpI].k]||'')+(it.a[tpI].sl?' 已封印':' 已解封')}
+  else if(a==='tp'){const r=temper(it,tpI);if(r!=null){{const x=it.a[tpI],n=AFS[x.k]||'';corMsg=r>0?`升階成功：${n} 升到 T${x.t}`:r<0?`掉階了：${n} 掉回 T${x.t}`:'沒升上去'};if(loc)recalc()}}
+  else if(a==='aco')acO=!acO;
+  else if(a==='ach'||a==='atp'){corMsg=autoCraft(it,a==='ach'?'ch':'tp');if(loc)recalc()}
   else if(a==='unb'){it.a=it.a.filter(x=>!x.cr);corMsg='已移除工藝詞綴';if(loc)recalc()}
   else if(a==='sv'&&!it.lk){S.inv=S.inv.filter(i=>i!==it);S.sh+=REF(it);forge(it,REF(it));close()}
   else if(a==='en'||a==='e10'||a==='emx'){let n=a==='en'?1:a==='e10'?10:1e4;while(n--&&S.sh>=ENC(it)){const c=ENC(it);S.sh-=c;it.en=(it.en||0)+1;it.ens=(it.ens||0)+c}if(loc)recalc()}
   else if(craft(it,a)){if(it._gone){if(loc)S.eq[loc]=null;else S.inv=S.inv.filter(i=>i!==it);recalc();log(`${iname(it)} 碎裂了`,'red');dirty=true;return close()}if(loc)recalc();log(`使用通貨於 ${iname(it)}`,'dim')}
   render()}
 document.addEventListener('input',e=>{if(e.target.id==='tSave'){saveTxt=e.target.value.trim();armImp=false}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='sSort'){S.sort=t.value;render()}else if(t.id==='sFlt'){S.flt=t.value;render()}else if(t.id==='iMin'){S.min=Math.max(0,Math.round(+t.value||0));render()}else if(t.id==='iBi'){S.bi=Math.max(0,Math.round(+t.value||0));render()}else if(t.id==='sAf'){craftK=t.value;sheet()}else if(t.id==='sImp'){impK=t.value;sheet()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='sSort'){S.sort=t.value;render()}else if(t.id==='sFlt'){S.flt=t.value;render()}else if(t.id==='iMin'){S.min=Math.max(0,Math.round(+t.value||0));render()}else if(t.id==='iBi'){S.bi=Math.max(0,Math.round(+t.value||0));render()}else if(t.id==='sAf'){craftK=t.value;sheet()}else if(t.id==='sImp'){impK=t.value;sheet()}else if(t.id==='sTp'){tpI=+t.value;sheet()}else if(t.id==='acT'||t.id==='acMx'||t.id==='acKp'){S.ac[{acT:'t',acMx:'mx',acKp:'kp'}[t.id]]=+t.value;sheet()}});
 // 裝備詳情左右滑動：面板跟著手指，依目前頁面上裝備按鈕的順序切換；拖曳中 swp=1 暫停自動重繪
 {let x0,y0,t0,dir,dx=0;const sh=$('sh'),ids=()=>[...$('pane').querySelectorAll('button[data-id]')].map(b=>+b.dataset.id),
   mv=(x,ms)=>{sh.style.transition=ms?`transform ${ms}ms ease-out`:'none';sh.style.transform=x?`translateX(${x}px)`:''};
@@ -687,6 +715,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.id){sel=+b.dataset.id;corMsg='';const f=find(sel)[0];if(f&&f.nw){delete f.nw;dirty=true}sheet()}
   else if(b.dataset.act)act(b.dataset.act);
   else if(b.dataset.key){startRun(+b.dataset.key);render()}
+  else if(b.dataset.ack){const k=b.dataset.ack;S.ac.k=S.ac.k.includes(k)?S.ac.k.filter(x=>x!==k):[...S.ac.k,k];sheet()}
   else if(b.dataset.lkl){const x=S.eq[b.dataset.lkl];if(x){x.lk=!x.lk;recalc()}render()}
   else if(b.dataset.lo){swLo(+b.dataset.lo);render()}
   else if(b.dataset.kdel){S.ks=S.ks.filter(k=>k.id!==+b.dataset.kdel);render()}
@@ -726,7 +755,7 @@ recalc();if(S.hp<=1)S.hp=ST.mhp;S.es=ST.es;FW=cv.clientWidth||360;FH=cv.clientHe
 if(!S.log.length)log('你踏入深淵。裝備會自動掉落，點擊即可比較與裝備。');render();top();
 // 每秒最多重畫 30 次：遊戲狀態每 50ms 才更新一次，畫 60 次只是讓手機發熱
 let lastD=-1e9;(function loop(t=0){if(t-lastD>=30){lastD=t;draw()}requestAnimationFrame(loop)})();
-if(typeof __SIM==='function')__SIM({H,fmt,MT,BOSSK,SKS,okAf,swLo,emul:(e,el)=>emul(e,el),tres:()=>tres(),UNQ,corrupt,forge,extract,imprint,autoSalv2:it=>autoSalv(it),keep,junk:i=>junk(i),setCK:k=>{craftK=k},benchAdd,primal,qual,give,autoSalv,meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
+if(typeof __SIM==='function')__SIM({H,fmt,seal,temper,autoCraft,setTp:i=>{tpI=i},canTp,TPC,frA,MT,BOSSK,SKS,okAf,swLo,emul:(e,el)=>emul(e,el),tres:()=>tres(),UNQ,corrupt,forge,extract,imprint,autoSalv2:it=>autoSalv(it),keep,junk:i=>junk(i),setCK:k=>{craftK=k},benchAdd,primal,qual,give,autoSalv,meteor,emb:()=>emb,TUR:()=>TUR,heroReset,craft,addKey,startRun,mkImp,mk,mkSet,AFK,AF,LV,TB,BASES,SETS,MT,stats,score,equipAll,setEq:e=>{S.eq=e;recalc();S.hp=ST.mhp;S.es=ST.es},EN:()=>EN,H,dead:()=>dead,monAtk,monHp,rebirth,buyTal,ENC,ESS,TAL,TL,S,tick,best,equip,craft,recalc,ST:()=>ST,cnt:()=>EN.length});
 const save=()=>{if(LOCK)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 // 存檔代碼：UTF-8 JSON → base64（裝備名稱含中文，不能直接 btoa）
