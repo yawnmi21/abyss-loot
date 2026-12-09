@@ -40,7 +40,7 @@ for (let i = 0; i < 6000; i++) {
   assert(it.a.filter((x) => kind(x) === 'p').length <= 3 && it.a.filter((x) => kind(x) === 's').length <= 3 && it.a.filter((x) => kind(x) === 'k').length <= 1);
   if (it.r === 2) { rare++; if (it.a.some((x) => kind(x) === 'k')) sk++; }
 }
-assert(sk / rare > 0.08 && sk / rare < 0.16, '稀有技能比例 ' + sk / rare);
+assert(sk / rare > 0.08 && sk / rare < 0.18, '稀有技能比例 ' + sk / rare); // 期望約 15%，抽樣會飄
 const c0 = G.mk(80, 2); S.c.ch = 999; for (let i = 0; i < 300; i++) { G.craft(c0, 'ch'); for (const x of c0.a) assert(G.okAf(c0.s, x.k)); }
 // 6b. 混沌石一次只換一條、不動封印；封印上限 2；淬鍊成功升階、T1 失敗可能掉回 T2
 { let it; do it = G.mk(120, 2); while (it.a.filter((x) => G.AFK[x.k][4] !== 'k').length < 4);
@@ -50,7 +50,7 @@ const c0 = G.mk(80, 2); S.c.ch = 999; for (let i = 0; i < 300; i++) { G.craft(c0
   assert(G.seal(it, 0) && !it.a[0].sl);
   const x = it.a.find((y) => y.t >= 2 && G.canTp(it, y)) || it.a.find((y) => G.canTp(it, y)); x.t = 3; S.c.ch = 1e6; let up = 0, dn = 0;
   for (let i = 0; i < 4000 && x.t > 0; i++) { const r = G.temper(it, it.a.indexOf(x)); assert(r !== null); if (r < 0) { dn++; assert(x.t === 2); } if (r > 0) up++; }
-  assert(x.t === 0 && up >= 3 && dn > 0, '淬鍊 ' + x.t + ' ' + up + ' ' + dn); assert(G.temper(it, it.a.indexOf(x)) === null, 'T0 不能再淬鍊');
+  assert(x.t === 0 && up >= 3, '淬鍊 ' + x.t + ' ' + up); x.t = 1; for (let i = 0; i < 3000 && !dn; i++) { const r = G.temper(it, it.a.indexOf(x)); if (r < 0) { dn++; assert(x.t === 2); } else if (r > 0) x.t = 1; } assert(dn > 0, 'T1 失敗應該會掉階'); x.t = 0; assert(G.temper(it, it.a.indexOf(x)) === null, 'T0 不能再淬鍊');
   const lo = G.mk(80, 2), y = lo.a.find((z) => G.AFK[z.k][5] == null && z.t != null); y.t = 1; assert(!G.canTp(lo, y), '物品等級 80 不能升 T0'); }
 // 6d. 自動打造：洗到目標會停並封印；淬鍊停在目標階級；保留數量不會被用掉
 { let it; do it = G.mk(120, 2); while (it.s !== 'wp'); S.sh = 1e12; S.c.ch = 1e5; S.ac = { k: ['cc', 'cm'], t: 3, kp: 0, mx: 1e9 };
