@@ -57,7 +57,7 @@ button:disabled{opacity:.35;cursor:default}button.on{background:#ff9f0a2e;color:
 .it.emp{opacity:.45}
 .r0{--rc:var(--c0)}.r1{--rc:var(--c1)}.r2{--rc:var(--c2)}.r3{--rc:var(--c3)}.r4{--rc:var(--c4)}
 .eq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.eqw{position:relative;min-width:0}.eqw .lkI{position:absolute;right:0;top:0}
+.eqw{position:relative;min-width:0}.eqw .lkI{position:absolute;right:0;top:0}.lkI.on{background:none}
 .eq .it{width:100%;display:flex;gap:8px;align-items:center;border-left:3px solid var(--rc);padding:8px 34px 8px 8px;min-height:66px}.eq .it em{font-style:normal;color:var(--dim);flex:none;font-size:12px;writing-mode:vertical-lr;letter-spacing:.15em}.eq .it.emp{border:1px dashed var(--pn3)}
 .grid .it{border:1.5px solid color-mix(in srgb,var(--rc) 45%,transparent)}.it .nwd{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--red)}.it .upt{color:var(--grn);font-weight:600;margin-right:4px}
 .log{background:var(--pn);border-radius:12px;padding:4px 16px;font-size:14px}.log p{margin:0;padding:8px 0}.log p+p{border-top:.5px solid var(--ln)}
@@ -119,7 +119,7 @@ button small{display:block;font:400 12px/1.35 var(--f);opacity:.7;margin-top:1px
 <div class="sheet" id="sh" hidden></div>
 <script>
 {
-const VER='v1.7'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
+const VER='v1.71'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+'%';
 // B 之後每 ×1000 用字母單位 aa、ab…az、ba…（double 上限約 1e308 ＝ cs）；M 以上 3 位有效數字
@@ -235,7 +235,7 @@ const NA=1.4,CR=1.03,EZ=f=>Math.min(1,.45+.055*f),monAtk=f=>4*1.12**(f-1)*NA*CR*
 const KEY='abyss-loot-v1';
 
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-let cSel='ch',cxSel='',hlp='',sub={char:'eq',abyss:'key',more:'codex'},armReb=false,aeT=0,OFF=null,tab='char',sel=null,swp=0,armReset=false,armImp=false,armExt=false,impK='',craftK='',tpI=0,acO=false,nC=0,hz=false,corMsg='',emb=0,TWN={x:0,y:0,a:0,ph:10,sun:1,ext:0,e:0,ec:0},EM=[],FZ=[],metT=0,TUR=[],TU={},zT=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0,preT=0,preL=0,ovN=0;
+let loV=-1,cSel='ch',cxSel='',hlp='',sub={char:'eq',abyss:'key',more:'codex'},armReb=false,aeT=0,OFF=null,tab='char',sel=null,swp=0,armReset=false,armImp=false,armExt=false,impK='',craftK='',tpI=0,acO=false,nC=0,hz=false,corMsg='',emb=0,TWN={x:0,y:0,a:0,ph:10,sun:1,ext:0,e:0,ec:0},EM=[],FZ=[],metT=0,TUR=[],TU={},zT=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0,preT=0,preL=0,ovN=0;
 const SHG={hit:1,tur:1,tw:1,pre:1}; // 盾衛擋得住的傷害來源
 const roll=(a,il,m)=>{const av=TB.filter(t=>il>=t[0]);let u=R()*av.reduce((s,t)=>s+t[3],0),i=0;for(;i<av.length-1;i++){u-=av[i][3];if(u<=0)break}
   const L=LV(a[0],il);return{k:a[0],v:a[5]?a[2](il):Math.max(1,Math.round(a[2](L)*(av[i][1]+R()*(av[i][2]-av[i][1]))*m)),t:5-i}};
@@ -268,7 +268,7 @@ if(S.v===1){S.v=2;S.c.au=0;S.c.dv=0;S.es=0;if(S.eq.rg){S.eq.r1=S.eq.rg;delete S.
   const fix=it=>{it.b=0;it.m=it.r===3?1.25:it.r===4?1.15:1;it.imp=mkImp(it.s,0,it.il);for(const a of it.a)if(a.t==null)a.t=0};
   S.inv.forEach(fix);Object.values(S.eq).forEach(x=>x&&fix(x));S.log.unshift(['裝備系統已更新：舊裝備保留詞綴，標示為「舊」，可用混沌石重洗。','grn'])}
 
-if(S.ac==null)S.ac={k:[],t:2,kp:0,mx:300};if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.sd==null)S.sd=0;if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.jr==null)S.jr=[1,1,1,0,0];if(S.bk==null){S.bk={};S.bi=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}if(S.sk==null){S.sk='base';S.h8={};S.skn=1;if(S.hero&&S.lv>=80)S.h8[S.hero]=1}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
+if(S.lon==null)S.lon=[];if(S.ac==null)S.ac={k:[],t:2,kp:0,mx:300};if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.sd==null)S.sd=0;if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo==null)S.c.vo=0;if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.jr==null)S.jr=[1,1,1,0,0];if(S.bk==null){S.bk={};S.bi=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}if(S.sk==null){S.sk='base';S.h8={};S.skn=1;if(S.hero&&S.lv>=80)S.h8[S.hero]=1}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
 for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+UNQ[it.u][0]+SPN[it.s];
 if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 const CAP=()=>40+10*(S.tal.bag||0),TL=k=>S.tal[k]||0,tcost=k=>{const t=TAL.find(x=>x[0]===k);return Math.ceil(t[3]*t[4]**TL(k))},ENC=it=>Math.ceil(10*1.18**(it.en||0)*(1+it.il/50)*(1-.05*TL('fg'))),REF=it=>SH[it.r]+Math.floor((it.ens||0)*.5);
@@ -551,7 +551,10 @@ function render(){dirty=false;
   $('seg').innerHTML=sb?`<div class="segc">${sb.map(([k,n])=>`<button data-sub="${k}" class="${v===k?'on':''}">${n}${k==='hero'&&dot.char||k==='key'&&S.run||k==='skin'&&dot.more?'<span class="dot"></span>':''}</button>`).join('')}</div>`:'';
   let h='';
   if(v==='stat')h=charHtml();
-  else if(v==='eq')h=`${TL('lo')?`<div class="row" style="margin-bottom:12px">${Array.from({length:TL('lo')+1},(_,i)=>`<button data-lo="${i}" class="${i===S.li?'on':''}" style="flex:1">方案 ${i+1}</button>`).join('')}</div>`:''}<div class="eq">${LOCS.map(([l,n])=>S.eq[l]?`<div class="eqw">${tile(S.eq[l],l)}<button class="lkI${S.eq[l].lk?' on':''}" data-lkl="${l}" aria-label="${S.eq[l].lk?'解鎖':'鎖定'}">${LKS(S.eq[l].lk)}</button></div>`:`<div class="it r0 emp"><em>${n}</em><span class="dim">空</span></div>`).join('')}</div>${(n=>`<button id="bBest" class="pri" style="width:100%;margin-top:10px" ${n?'':'disabled'}>一鍵換裝<small>${n?'可換上 '+n+' 件':'身上已經是最好的'}</small></button>`)(upN())}`;
+  else if(v==='eq'){if(loV>TL('lo')||loV===S.li)loV=-1;const LV_=loV<0?S.li:loV,E=loV<0?S.eq:S.lo[loV]||{},LN_=i=>S.lon[i]||'方案 '+(i+1);
+    h=`${TL('lo')?`<div class="segc" style="margin-bottom:8px">${Array.from({length:TL('lo')+1},(_,i)=>`<button data-lo="${i}" class="${i===LV_?'on':''}">${LN_(i)}${i===S.li?'<span class="dot" style="background:var(--grn)"></span>':''}</button>`).join('')}</div>
+    ${(()=>{if(loV<0)return`<div class="row" style="margin-bottom:10px;align-items:center"><span class="dim" style="flex:1;font-size:13px">使用中：${LN_(S.li)}（綠點）</span><button data-lon="${S.li}">改名</button></div>`;const t=stats(E),pa=t.A/ST.A-1,pd=t.D/ST.D-1;
+      return`<div class="box"><div class="row" style="align-items:center"><span style="flex:1"><b>${LN_(loV)}</b><small class="dim" style="display:block;font-size:13px">攻 ${fmt(t.A)} <span class="${pa<0?'red':'grn'}">(${pa>=0?'+':''}${(pa*100).toFixed(1)}%)</span>　防 ${fmt(t.D)} <span class="${pd<0?'red':'grn'}">(${pd>=0?'+':''}${(pd*100).toFixed(1)}%)</span></small></span><button data-lon="${loV}">改名</button></div><button id="bLoGo" class="pri" style="width:100%;margin-top:10px">啟用這套<small>數字是和使用中的方案比較</small></button></div>`})()}`:''}<div class="eq"${loV<0?'':' style="pointer-events:none;opacity:.75"'}>${LOCS.map(([l,n])=>E[l]?`<div class="eqw">${tile(E[l],l)}${loV<0?`<button class="lkI${E[l].lk?' on':''}" data-lkl="${l}" aria-label="${E[l].lk?'解鎖':'鎖定'}">${LKS(E[l].lk)}</button>`:''}</div>`:`<div class="it r0 emp"><em>${n}</em><span class="dim">空</span></div>`).join('')}</div>${loV>=0?'':(n=>`<button id="bBest" class="pri" style="width:100%;margin-top:10px" ${n?'':'disabled'}>一鍵換裝<small>${n?'可換上 '+n+' 件':'身上已經是最好的'}</small></button>`)(upN())}`}
   else if(v==='inv'){const SF={up:(a,b)=>b[1]-a[1]||score(b[0])-score(a[0]),score:(a,b)=>score(b[0])-score(a[0]),r:(a,b)=>b[0].r-a[0].r||score(b[0])-score(a[0]),il:(a,b)=>b[0].il-a[0].il||score(b[0])-score(a[0]),lk:(a,b)=>!!b[0].lk-!!a[0].lk||score(b[0])-score(a[0]),nw:(a,b)=>!!b[0].nw-!!a[0].nw||b[0].id-a[0].id,en:(a,b)=>(b[0].en||0)-(a[0].en||0)||score(b[0])-score(a[0]),pr:(a,b)=>!!b[0].pr-!!a[0].pr||b[0].r-a[0].r||score(b[0])-score(a[0])};
     const L=S.inv.filter(i=>S.flt==='all'||i.s===S.flt).map(i=>[i,best(i).rel]).sort((a,b)=>(S.sd?-1:1)*(SF[S.sort]||SF.up)(a,b));
     h=`<div class="bar2"><select id="sSort" aria-label="排序">${[['up','提升優先'],['score','評分'],['r','稀有度'],['il','物品等級'],['lk','鎖定'],['nw','新掉落'],['en','強化等級'],['pr','太古優先']].map(o=>`<option value="${o[0]}"${S.sort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><button id="bSd" aria-label="${S.sd?'升冪':'降冪'}" style="min-width:44px">${S.sd?'↑':'↓'}</button>
@@ -742,7 +745,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.key){startRun(+b.dataset.key);render()}
   else if(b.dataset.ack){const k=b.dataset.ack;S.ac.k=S.ac.k.includes(k)?S.ac.k.filter(x=>x!==k):[...S.ac.k,k];sheet()}
   else if(b.dataset.lkl){const x=S.eq[b.dataset.lkl];if(x){x.lk=!x.lk;recalc()}render()}
-  else if(b.dataset.lo){swLo(+b.dataset.lo);render()}
+  else if(b.dataset.lo){loV=+b.dataset.lo;render()}
+  else if(b.id==='bLoGo'){swLo(loV);loV=-1;render()}
+  else if(b.dataset.lon){const i=+b.dataset.lon,n=typeof prompt==='function'?prompt('方案名稱（最多 8 個字）',S.lon[i]||'方案 '+(i+1)):null;if(n!=null){S.lon[i]=String(n).trim().slice(0,8);render()}}
   else if(b.dataset.kdel){S.ks=S.ks.filter(k=>k.id!==+b.dataset.kdel);render()}
   else if(b.dataset.sk){const x=SKN.find(x=>x[0]===b.dataset.sk);if(x&&x[3]())S.sk=x[0];render()}
   else if(b.dataset.hero){const k=b.dataset.hero;if((!S.hero||S.hsw)&&!S.run&&(S.best>=20||S.mx>=20)){S.hsw=false;S.hero=k;S.hb[k]=S.hb[k]||[];heroReset();recalc();log(`英雄：${HERO[k].n}`,'grn')}render()}
