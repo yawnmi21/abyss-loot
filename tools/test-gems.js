@@ -63,8 +63,9 @@ const piece = (s, n, r = 2) => { let it; do it = G.mk(100, r); while (it.s !== s
   S.tal.gb = 0; S.gb = Array.from({ length: G.GCAP() }, () => g('nova')); const sh = S.sh; assert(G.addGem(g('dash')) === null && S.sh > sh && S.gb.length === 20); S.gb = []; }
 
 // 7. 升級：碎片＋通貨，最高 20 級
-{ const x = g('nova', 1); S.sh = 0; assert(!G.gemUp(x)); S.sh = 1e15; S.c.ch = S.c.dv = S.c.ex = 0; while (G.gemUp(x)); assert.strictEqual(x.lv, 5, '第 5 級起要混沌石');
-  S.c.ch = 15; S.c.dv = 15; S.c.ex = 15; while (G.gemUp(x)); assert.strictEqual(x.lv, 20); assert(S.c.ch === 0 && S.c.dv === 0 && S.c.ex === 0, '5～19 級剛好 15／15／15'); assert(!G.gemUp(x)); }
+{ const x = g('nova', 1); S.sh = 0; assert(!G.gemUp(x)); S.sh = 1e15; S.c.ch = S.c.dv = S.c.ex = 0; while (G.gemUp(x)); assert.strictEqual(x.lv, 1, '每級都要通貨');
+  S.c.ch = 14; S.c.dv = 20; S.c.ex = 156; while (G.gemUp(x)); assert.strictEqual(x.lv, 20); assert(S.c.ch === 0 && S.c.dv === 0 && S.c.ex === 0, '1～19 級剛好 14／20／156'); assert(!G.gemUp(x));
+  assert(G.GUC(15) / G.GUC(14) === 3 || Math.abs(G.GUC(15) / G.GUC(14) - 3) < .01, '升 16 級起碎片 ×2'); }
 
 // 8. 實戰：所有主動寶石＋輔助、每位英雄的兩顆英雄寶石，跑 40 秒不出錯、數值有限
 { const act = ['nova', 'dash', 'orb', 'ovf', 'pre', 'mt', 'ac'], sup = ['mul', 'are', 'chn', 'hst', 'foc', 'cvf', 'cvc', 'cvl', 'ign', 'lch'];
