@@ -347,7 +347,7 @@ function stats(eq){const t=Z();for(const it of Object.values(eq)){if(!it)continu
   const res={ph:dr,fi:Math.min(75,t.rf+t.ra-pen)/100,co:Math.min(75,t.rc+t.ra-pen)/100,li:Math.min(75,t.rl+t.ra-pen)/100},dred=Math.min(40,t.dred);
   const take=Object.entries(MIX0).reduce((s,[k,w])=>s+w*(1-res[k]),0)*(1-dred/100);
   // 攻擊戰力 = 實戰單體每秒傷害 × √清怪倍率（以 sim-builds.js 實測打王 DPS 校正；傳奇特效的係數也是實測：點燃不吃攻速、新星每 4 秒（×2，含凍結與範圍）、衝刺每 3 秒、電弧 ×2（連鎖）、火球約每秒 1.2 次）
-  const gc=k=>GCD[k]*(t.sg[k]||SG0).cd,one=t.thorn*arm*THK(S.mx)*(1+blk/200)*.5+dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(2/gc('nova')+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/gc('dash')+t.orb*(u.orb4?2.4:1.2)+t.mt/gc('mt')+2*t.ac/gc('ac'))+(t.pre?dps*(t.pre/100*skm-.5)*2.6/(4+gc('pre')):0),A=(one+heroA(dmg*(S.hero==='smith'&&u.smithH?(1+Math.min(100,cc)/100*(cm-100)/100)*(HB(0)==='a'?1.25:1.5):1),skm,dps,u))*Math.sqrt((1+(t.ovf?t.ovf*(u.ovfU?2:1):0)/250)*(1+Math.max(-50,t.area)/250)*(1+t.chain*(u.chainF?.43:.3))*(1+.15*Object.values(t.sg).reduce((a,q)=>a+q.ch,0)))*(1+.25*cv.li*ee*(u.shockJ?2:1))*(u.burnS&&t.burn?1.2:1)*(u.frostH&&cv.co?1.25:1);// 熔核、霜心：實測係數
+  const gc=k=>GCD[k]*(t.sg[k]||SG0).cd,one=t.thorn*arm*THK(S.mx)*(1+blk/200)*.5+dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(2/gc('nova')+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/gc('dash')+t.orb*(u.orb4?2.4:1.2)+t.mt/gc('mt')+2*t.ac/gc('ac'))+(t.pre?dps*(t.pre/100*skm-.5)*2.6/(4+gc('pre')):0),A=(one+heroA(dmg*(S.hero==='smith'&&u.smithH?(1+Math.min(100,cc)/100*(cm-100)/100)*(HB(0)==='a'?1.25:1.5):1),skm,dps,u))*Math.sqrt((1+(t.ovf?t.ovf*(u.ovfU?2:1):0)/250)*(1+Math.max(-50,t.area)/500)*(1+t.chain*(u.chainF?.43:.3))*(1+.15*Object.values(t.sg).reduce((a,q)=>a+q.ch,0)))*(1+.25*cv.li*ee*(u.shockJ?2:1))*(u.burnS&&t.burn?1.2:1)*(u.frostH&&cv.co?1.25:1);// 熔核、霜心：實測係數
   const D=(1+.2*cv.co*ee)*(mhp+t.es)/(take*(S.hero==='sleep'?(HB(2)==='a'?.7:.85):1)*(S.hero==='twin'?(HB(3)==='a'?.85:.925):1)*(S.hero==='cor'&&HB(3)==='b'?1-.03*t.cn:1)*(t.mk?Math.max(.4,1+.01*t.mk*((HB(3)==='a'?1:HB(3)==='b'?-1:0)-(HB(2)==='b'?1:0))):1)*(1-dg)*(1-blk/100))*(1+Math.min(2,(reg+t.loh*aps)/(h*2)))*(t.cheat?1.2:1)*(1+Math.min(.5,t.kb/80))*(1+chill/200)*(1+t.nova/1000);
   return{...t,dmg,aps,cc,cm,skm,mhp,arm,blk,chill,dps,one,dr,dg,reg,A,D,res,dred,pen,cv,ee}}
 let BV=0;
@@ -439,22 +439,24 @@ function hitE(e,d,src,cr){if(e.hp<=0)return;e.ls=src;if(S.hero==='blood'){d*=blo
   if(S.hero==='cor'){if(e.cr)d*=1.2+HG('corB')/100;else if(HB(2)==='a'&&ST.cn>=5&&src==='hit'&&R()<.15){e.cr=1;if(VX())fx({k:'ring',x:e.x,y:e.y,r:e.r+10,c:'#bf5af2',d:350,w:2})}if(HB(2)==='b'&&S.hp<ST.mhp*.3)d*=(1+2*ST.cn*ST.cp/100)/(1+ST.cn*ST.cp/100)}if(ST.exe&&e.hp<e.max*(ST.u.exe?.4:.25))d*=2;if(e.b&&ST.u.exe)d*=1.3;e.hp-=d;if(e.hp<=0&&ST.ovf&&ovN<(ST.u.ovfU?16:8)){const n=nearest(e);if(n&&D(n,e)<=(ST.u.ovfU?240:160)){ovN++;bolt(e.x,e.y,n.x,n.y,'#ff6b8a',200);hitE(n,Math.max(Math.min(d,-e.hp),d*.3)*ST.ovf/100*(ST.u.ovfU?2:1),'ovf');ovN--}}dn(e.x,e.y-e.r-4,d,src,cr);hitFx(e,src,cr);if(zw&&e.hp<=0&&HB(1)==='a')for(const o of EN)if(o!==e&&o.hp>0&&!o.b&&D(o,e)<=60+o.r)o.zz=3;if(e.b&&S.hero==='ash'&&HB(2)==='b'){const q=Math.floor((1-Math.max(0,e.hp)/e.max)*10);while((e.eg||0)<q){e.eg=(e.eg||0)+1;dropEm(e.x,e.y,1)}}
   if(ST.burn&&src!=='pre'){e.bt=3;const nb=d*ST.burn/100*ST.skm;e.bd=ST.u.ign3?Math.min(e.bd+nb,Math.max(e.bd,nb*3)):Math.max(e.bd,nb)}if(ST.chill){e.sl=2;e.sp=ST.chill/100}{const q=ST.sg[src];if(q){if(q.ig){e.bt=3;e.bd=Math.max(e.bd,d*q.ig/100)}if(q.lc)S.hp=Math.min(ST.mhp,S.hp+ST.mhp*q.lc/100)}}
   if(ST.kb&&src==='hit'){const dd=D(H,e)||1,k=ST.kb*(e.b||e.ty==='t'?.3:1);e.x+=(e.x-H.x)/dd*k;e.y+=(e.y-H.y)/dd*k}}
-function swing(tg){let d=ST.dmg*(preL>0?.5:1);const cr=R()*100<ST.cc;if(cr)d*=ST.cm/100;const sr=20*(1+ST.area/100),hs=new Set();
+function swing(tg){let d=ST.dmg*(preL>0?.5:1);const cr=R()*100<ST.cc;if(cr)d*=ST.cm/100;const sr=AR(20),hs=new Set();
   for(const e of EN)if(e.hp>0&&D(e,tg)<=sr+e.r){hitE(e,d,'hit',cr);hs.add(e)}
   if(VX()){fx({k:'sl',x:H.x,y:H.y,a:Math.atan2(tg.y-H.y,tg.x-H.x),r:D(H,tg),c:cr?'#ffd23a':'#ffb35c',d:170});if(ST.area>0)fx({k:'ring',x:tg.x,y:tg.y,r:sr,c:'#ffb35c',d:180,w:1})}else fx({k:'ring',x:tg.x,y:tg.y,r:sr,c:cr?'#ffd23a':'#ffb35c',d:180,w:cr?3:2});
   let l=tg;for(let i=0;i<ST.chain;i++){const n=nearest(l,hs);if(!n||D(l,n)>130)break;hitE(n,d*(ST.u.chainF?1:.7),'hit');hs.add(n);bolt(l.x,l.y,n.x,n.y,'#9fd3ff',220);l=n}
   if(cr&&ST.u.critN&&ST.nova&&nC<=0){nC=1;nova()}S.hp=Math.min(ST.mhp,S.hp+ST.loh)}
-function nova(){const r=85*(1+ST.area/100)*SG('nova').ar;for(const e of EN)if(D(H,e)<=r+e.r){hitE(e,ST.dmg*ST.nova/100*ST.skm,'nova');e.fz=1.2}fx({k:'ring',x:H.x,y:H.y,r,c:'#9fd3ff',d:420,w:3});if(VX()){fx({k:'wave',x:H.x,y:H.y,r,c:'#9fd3ff',d:380});burst(H.x,H.y,'#cfeeff',16,r*2.6,{k:'s',d:400});gd({x:H.x,y:H.y,r,k:'fr',d:1400})}}
+// 範圍加成算面積：半徑 ×√倍率，最多 ×2.4（曾經新星＋1 級擴散就全場）
+function AR(b,k){return b*Math.min(2.4,Math.sqrt(Math.max(.1,1+ST.area/100)*(k?SG(k).ar:1)))}
+function nova(){const r=AR(85,'nova');for(const e of EN)if(D(H,e)<=r+e.r){hitE(e,ST.dmg*ST.nova/100*ST.skm,'nova');e.fz=1.2}fx({k:'ring',x:H.x,y:H.y,r,c:'#9fd3ff',d:420,w:3});if(VX()){fx({k:'wave',x:H.x,y:H.y,r,c:'#9fd3ff',d:380});burst(H.x,H.y,'#cfeeff',16,r*2.6,{k:'s',d:400});gd({x:H.x,y:H.y,r,k:'fr',d:1400})}}
 const SG=k=>ST.sg[k]||SG0;
 // 技能擊中＋「連鎖」輔助：從被打中的敵人彈到附近沒打過的敵人（70%）
 function sH(e,d,k,n){hitE(e,d,k);n=n??SG(k).ch;if(!n)return;const hs=new Set([e]);let l=e;for(let i=0;i<n;i++){const o=nearest(l,hs);if(!o||D(l,o)>130)break;hitE(o,d*.7,k);hs.add(o);bolt(l.x,l.y,o.x,o.y,DNC[k]||'#9fd3ff',200);l=o}}
-function gMet(){const r=60*(1+ST.area/100)*SG('mt').ar;let b=null,bn=-1;for(const e of EN){if(e.hp<=0)continue;let n=0;for(const o of EN)if(o.hp>0&&D(o,e)<=r)n++;if(n>bn){bn=n;b=e}}if(!b)return;const x=b.x,y=b.y;
+function gMet(){const r=AR(60,'mt');let b=null,bn=-1;for(const e of EN){if(e.hp<=0)continue;let n=0;for(const o of EN)if(o.hp>0&&D(o,e)<=r)n++;if(n>bn){bn=n;b=e}}if(!b)return;const x=b.x,y=b.y;
   for(const e of EN)if(e.hp>0&&D(e,{x,y})<=r+e.r)hitE(e,ST.dmg*ST.mt/100*ST.skm,'mt');fx({k:'ring',x,y,r,c:'#ff8a3c',d:450,w:4});if(VX()){fx({k:'ring',x,y,r:r*.45,c:'#ffd08a',d:300,w:3});fx({k:'wave',x,y,r:r*1.15,c:'#ff8a3c',d:400});embers(x,y,16,'#ffb347');gd({x,y,r:r*.6,k:'sc',d:2200});shake(4)}}
 function gArc(){const q=SG('ac'),hs=new Set();let l=H;for(let i=0;i<3+q.ch;i++){const n=nearest(l,hs);if(!n||D(l,n)>(i?130:220))break;hitE(n,ST.dmg*ST.ac/100*ST.skm,'ac');n.shk=3;n.shv=Math.max(n.shv||0,.15);hs.add(n);bolt(l.x,l.y,n.x,n.y,'#f4e25c',220);l=n}
   if(!hs.size)return false;if(VX())burst(l.x,l.y,'#fff6b0',6,100,{k:'s'});return true}
 function dash(){let t=null,bd=-1;for(const e of EN){const d=D(H,e);if(e.hp>0&&d>bd){bd=d;t=e}}if(!t||bd<50)return false;
   const x0=H.x,y0=H.y;stepTo(H,t,1e9,t.r+H.r+2);const vx=H.x-x0,vy=H.y-y0,L=vx*vx+vy*vy||1;
-  for(const e of EN){const u=Math.max(0,Math.min(1,((e.x-x0)*vx+(e.y-y0)*vy)/L));if(Math.hypot(x0+vx*u-e.x,y0+vy*u-e.y)<=e.r+12*SG('dash').ar)sH(e,ST.dmg*ST.dash/100*ST.skm,'dash')}
+  for(const e of EN){const u=Math.max(0,Math.min(1,((e.x-x0)*vx+(e.y-y0)*vy)/L));if(Math.hypot(x0+vx*u-e.x,y0+vy*u-e.y)<=e.r+12*Math.sqrt(SG('dash').ar))sH(e,ST.dmg*ST.dash/100*ST.skm,'dash')}
   fx({k:'line',x:x0,y:y0,x2:H.x,y2:H.y,c:'#ff7a1a',d:320,w:VX()?3:7});if(VX())for(let i=0;i<5;i++){const q=i/5;fx({k:'gh',x:x0+(H.x-x0)*q,y:y0+(H.y-y0)*q,d:120+i*45});spark(x0+(H.x-x0)*q,y0+(H.y-y0)*q,Math.atan2(y0-H.y,x0-H.x),'#ffb35c',1)}return true}
 function hurt(atk,e,mx){mx=mx||(e&&e.mx)||{ph:1};if(R()<Math.min(.6,ST.eva/(ST.eva+4*atk))){fx({k:'txt',x:H.x,y:H.y-16,s:'閃避',c:'#9fd3ff',d:500});return}
   if(R()*100<ST.blk){fx({k:'txt',x:H.x,y:H.y-16,s:'格擋',c:'#ffe08a',d:500});thorns(e,1.5);return}
@@ -479,7 +481,7 @@ function tick(dt){if(dead>0){dead-=dt;if(dead<=0){S.hp=ST.mhp;S.es=ST.es;clearFi
   if(!S.run&&S.auto&&S.hold<=0&&!boss()&&S.k>=kpf()&&!EN.length)nextFloor();
   const live=EN.filter(e=>!e.mini).length,need=(S.run||(S.auto&&S.hold<=0)||boss())?kpf()-S.k:99;spT+=dt;
   const cap=Math.min(boss()?1:hz?14:MAXN(),need);if(live<cap&&spT>=SPI()){spT=0;if(boss())spawnE('B');else{const[x,y]=edge(),n=Math.min(cap-live,1+Math.floor(S.f/25));for(let i=0;i<n;i++)spawnE(pickType(),x+R()*24-12,y+R()*24-12)}}// 深層成群出現，範圍流派才有發揮空間
-  const dz=DZ.find(z=>D(H,z)<z.r+H.r+4),tg=nearest(H),reach=H.r+14*(1+ST.area/100),hs=70*(1+ST.ms/100)*dt;
+  const dz=DZ.find(z=>D(H,z)<z.r+H.r+4),tg=nearest(H),reach=H.r+AR(14),hs=70*(1+ST.ms/100)*dt;
   if(dz){const d=D(H,dz)||1;H.x+=(H.x-dz.x)/d*hs*1.3;H.y+=(H.y-dz.y)/d*hs*1.3}
   else if(tg)stepTo(H,tg,hs,reach+tg.r-2);else stepTo(H,{x:FW/2,y:FH/2},40*dt,0);
   H.x=Math.max(H.r,Math.min(FW-H.r,H.x));H.y=Math.max(H.r,Math.min(FH-H.r,H.y));
@@ -900,7 +902,7 @@ function twinTick(dt){if((TWN.ph-=dt)<=0){TWN.ph=10;TWN.sun=!TWN.sun;TWN.ext=0;i
   if(HB(0)==='a'){for(const e of EN)if(e.hp>0&&segD(e,TWN,E)<e.r+6)hitE(e,d,'tw',cr)}else hitE(tg,d,'tw',cr);
   if(VX())bolt(TWN.x,TWN.y,HB(0)==='a'?E.x:tg.x,HB(0)==='a'?E.y:tg.y,TWN.sun?'#ffd23a':'#b48cff',140);else fx({k:'line',x:TWN.x,y:TWN.y,x2:HB(0)==='a'?E.x:tg.x,y2:HB(0)==='a'?E.y:tg.y,c:'#b48cff',d:160,w:2})}
 function dropEm(x,y,n){for(let i=0;i<n&&EM.length<40;i++)EM.push({x:x+R()*16-8,y:y+R()*16-8,t:10})}
-function meteor(x,y,sub,mm){const k=(HB(0)==='b'?.65:1)*(mm||1),d=ST.dmg*14*ST.skm*k,r=70*(1+ST.area/100)*(HB(0)==='b'?.8:1),B=HB(3)==='b';
+function meteor(x,y,sub,mm){const k=(HB(0)==='b'?.65:1)*(mm||1),d=ST.dmg*14*ST.skm*k,r=AR(70)*(HB(0)==='b'?.8:1),B=HB(3)==='b';
   for(const e of EN)if(D(e,{x,y})<=r+e.r)hitE(e,d*(HB(3)==='a'&&e.b?1.5:1),'met');if(HB(0)==='a'||B||HG('ashB'))FZ.push({x,y,r:r*(B?1.5:1),t:(B?8:4)*(1+HG('ashB')/100),d:d*.25});if(FZ.length>4)FZ.shift();
   if(!sub&&HG('ashA')){const e=EN.find(o=>o.b&&o.hp>0)||(EN.length?EN[Math.floor(R()*EN.length)]:null);meteor(e?e.x:x+R()*120-60,e?e.y:y+R()*120-60,1,HG('ashA')/100)}
   if(HB(3)==='a'&&!sub)for(let i=0;i<2;i++){const e=EN.find(o=>o.b&&o.hp>0)||(EN.length?EN[Math.floor(R()*EN.length)]:null);meteor(e?e.x:x+R()*120-60,e?e.y:y+R()*120-60,1)}
