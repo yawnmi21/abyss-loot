@@ -97,7 +97,7 @@ button small{display:block;font:400 12px/1.35 var(--f);opacity:.7;margin-top:1px
 /* v1.8 技能寶石：欄位列 .gr、寶石圖示 .gi（圓＝主動、方＝輔助、葉形＝英雄）、寶石袋格 .gc */
 .gr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 0;background:none;border-radius:0;text-align:left;font-weight:400}.gr+.gr{border-top:.5px solid var(--ln)}.gr>span{flex:1;min-width:0}.gr b{font-weight:600}.gr small{display:block;color:var(--dim);font-size:13px;line-height:1.35;margin-top:1px}.gr.na{opacity:.45}
 .gi{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:600 15px var(--f);color:#000;font-style:normal}.gi.s{border-radius:9px}.gi.h{border-radius:50% 9px}.gi.e{background:none;border:1.5px dashed #5a5a5e;color:var(--dim)}.gi.sm{width:18px;height:18px;font-size:10px;border-radius:5px;border-width:1px}.gi.na{opacity:.35}
-.gso{display:flex;gap:4px;margin-top:6px;align-items:center}.gso small{margin:0}
+.gso{display:flex;gap:4px;margin-top:6px;align-items:center}.soc{display:inline-flex;gap:3px;align-items:center;vertical-align:middle;margin:0 4px}.soc i{width:9px;height:9px;border-radius:50%;border:1.5px solid #8e8e93;box-sizing:border-box}.soc i.f{border:none}.soc i.x{border:none;background:#48484a}.soc.lg i{width:13px;height:13px}.gso small{margin:0}
 .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.gc{position:relative;display:flex;align-items:center;gap:10px;background:var(--pn);border-radius:12px;padding:10px;text-align:left;min-height:60px;font-weight:400}.gc>span{min-width:0}.gc b{display:block;font-size:14px;font-weight:600}.gc small{display:block;color:var(--dim);font-size:12px}.gc .nwd{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--red)}
 @media(prefers-reduced-motion:reduce){.bar i,.sw::after{transition:none}}
 </style></head><body>
@@ -124,7 +124,7 @@ button small{display:block;font:400 12px/1.35 var(--f);opacity:.7;margin-top:1px
 <div class="sheet" id="sh" hidden></div>
 <script>
 {
-const VER='v1.81'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
+const VER='v1.82'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+'%';
 // B 之後每 ×1000 用字母單位 aa、ab…az、ba…（double 上限約 1e308 ＝ cs）；M 以上 3 位有效數字
@@ -608,7 +608,7 @@ const arw=(l,x)=>`<span class="${x>.005?'grn':x<-.005?'red':'dim'}">${l}${x>.005
 const sgn=(x,p)=>`<b class="${x>0?'grn':x<0?'red':'dim'}">${x>0?'+':''}${fmt(x)}${p!=null?` (${p>0?'+':''}${(p*100).toFixed(1)}%)`:''}</b>`;
 const LKS=on=>`<svg width="16" height="18" viewBox="0 0 18 20" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="9" width="14" height="10" rx="2"/><path d="M5 9V6a4 4 0 0 1 8 0v3" fill="none"/></svg>`;
 function tile(it,loc){const sc=loc?null:best(it),up=sc&&sc.rel>.005;
-  return`<button class="it r${it.r}" data-id="${it.id}">${loc?`<em>${LN[loc]}</em>`:''}${it.nw?'<span class="nwd"></span>':''}<span style="flex:1;overflow:hidden"><b>${it.n||bname(it)}${EN_(it)}</b>${loc?`iLv${it.il} · <span class="sc" style="color:${scol(score(it))}">評分 ${score(it)}</span>${it.pr?'<span class="tag pr">太古</span>':''}${it.cor?'<span class="tag cor">腐</span>':''}`:`<span class="sc" style="color:${scol(score(it))}">${score(it)}</span> ${TN[it.s]} iLv${it.il}${it.pr?'<span class="tag pr">太古</span>':''}${it.so&&it.so.length?`<span class="tag">${it.so.length} 孔</span>`:''}${it.lk?'<span class="tag">鎖</span>':''}${it.cor?'<span class="tag cor">腐</span>':''}<br>${up?'<span class="upt">提升</span>':''}${arw('攻',sc.pA)} ${arw('防',sc.pD)}`}</span></button>`}
+  return`<button class="it r${it.r}" data-id="${it.id}">${loc?`<em>${LN[loc]}</em>`:''}${it.nw?'<span class="nwd"></span>':''}<span style="flex:1;overflow:hidden"><b>${it.n||bname(it)}${EN_(it)}</b>${loc?`iLv${it.il} · <span class="sc" style="color:${scol(score(it))}">評分 ${score(it)}</span>${it.so&&it.so.length?SOC(it.so,S.gs[loc]):''}${it.pr?'<span class="tag pr">太古</span>':''}${it.cor?'<span class="tag cor">腐</span>':''}`:`<span class="sc" style="color:${scol(score(it))}">${score(it)}</span> ${TN[it.s]} iLv${it.il}${it.pr?'<span class="tag pr">太古</span>':''}${it.so&&it.so.length?SOC(it.so,S.gs[it.s]):''}${it.lk?'<span class="tag">鎖</span>':''}${it.cor?'<span class="tag cor">腐</span>':''}<br>${up?'<span class="upt">提升</span>':''}${arw('攻',sc.pA)} ${arw('防',sc.pD)}`}</span></button>`}
 const SUBS={char:[['eq','裝備'],['gem','技能'],['stat','屬性'],['hero','英雄']],abyss:[['key','鑰石'],['reb','轉生']],more:[['codex','圖鑑'],['skin','外觀'],['base','底材'],['help','說明'],['log','日誌'],['set','設定']]};
 const ICO={char:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',inv:'<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
  shop:'<path d="M4 20h16"/><path d="M7 16h10l-1-4H8z"/><path d="M10 12V6l2-2 2 2v6"/>',abyss:'<path d="M12 3c2.5 3.5 6 6 6 11a6 6 0 0 1-12 0c0-2.6 1.5-4.4 3-6 .5 1.8 1.5 3 3 3-.6-2.6-.6-5 0-8z"/>',
@@ -958,13 +958,15 @@ function gemHtml(){if(!S.kb&&!S.gb.length&&!Object.values(S.gs).some(Boolean))re
   const row=l=>{const g=S.gs[l],it=S.eq[l],hero=l==='wp',off=g&&hero&&GEM[g.k][5]!==S.hero,q=g&&!hero?ST.sg[g.k]:null,sp=hero?[]:it&&it.so||[];
     const d=hero?(g?(off?`${HERO[GEM[g.k][5]].n}專屬，目前英雄不適用`:gTxt(g)):S.hero?'英雄寶石孔：第 80 層起的鑰石掉落':'選了英雄才有效')
       :g?(q?`${q.L>g.lv?`Lv${q.L}（裝備 +${q.L-g.lv}）· `:''}`+GEM[g.k][2].replace('{c}',GCD[g.k]?String(+(GCD[g.k]*q.cd).toFixed(1)):'').replace('{v}',R0(ST[g.k])):gTxt(g)):'空的技能孔，點一下鑲主動寶石';
-    const sps=hero?'':`<span class="gso">${sp.length?sp.map(x=>x?`<i class="gi s sm${g&&!sOk(x.k,g.k)?' na':''}" style="background:${GEM[x.k][6]}">${GEM[x.k][0][0]}</i>`:'<i class="gi e sm"></i>').join('')+`<small>${GSN[l]}輔助孔</small>`:`<small>${it?'這件'+GSN[l]+'沒有輔助孔':'沒有裝備'+GSN[l]}</small>`}</span>`;
+    const sps=hero?'':`<span class="gso">${sp.length?SOC(sp,g,1)+`<small>${sp.filter(Boolean).map(x=>GEM[x.k][0]).join('、')||GSN[l]+'輔助孔'}</small>`:`<small>${it?'這件'+GSN[l]+'沒有輔助孔':'沒有裝備'+GSN[l]}</small>`}</span>`;
     return`<button class="gr${off?' na':''}" ${g?`data-gem="${g.id}"`:`data-gsl="${l}"`}>${gi(g)}<span><b>${g?GEM[g.k][0]:GSN[l]}</b>${g?`<span class="tg">${GSN[l]} · Lv${g.lv}</span>`:''}<small>${d}</small>${sps}</span></button>`};
   const bag=[...S.gb].sort((a,b)=>'ash'.indexOf(GEM[a.k][1])-'ash'.indexOf(GEM[b.k][1])||b.lv-a.lv||(a.k<b.k?-1:1));
   return`<div class="sec"><b>技能</b> 同一種主動寶石只能鑲一個</div><div class="box" style="padding:2px 16px">${['wp',...GSL].map(row).join('')}</div>
   <div class="sec"><b>寶石袋</b> ${S.gb.length} / ${GCAP()}</div>${bag.length?`<div class="gg">${bag.map(g=>`<button class="gc" data-gem="${g.id}">${g.nw?'<span class="nwd"></span>':''}${gi(g)}<span><b>${GEM[g.k][0]}</b><small>${GTN[GEM[g.k][1]]} · Lv${g.lv}</small></span></button>`).join('')}</div>`:'<p class="dim">寶石袋是空的。完成鑰石挑戰會掉寶石。</p>'}`}
+// 孔位圓圈：空心＝空孔、實心（寶石顏色）＝有輔助、灰色＝對這欄的技能沒效果；a＝這欄的主動寶石
+function SOC(so,a,lg){return `<span class="soc${lg?' lg':''}">${so.map(x=>!x?'<i></i>':a&&!sOk(x.k,a.k)?'<i class="x"></i>':`<i class="f" style="background:${GEM[x.k][6]}"></i>`).join('')}</span>`}// 用 function：開局 render() 會先呼叫到
 // 裝備詳情裡的輔助孔
-function soBox(it,loc){const g=loc&&GSL.includes(loc)?S.gs[loc]:null;return`<div class="box" style="background:var(--pn2);margin-bottom:12px"><h3>輔助孔 ${it.so.length}<small>${loc?(g?`作用在${GSN[loc]}的${GEM[g.k][0]}`:`${GSN[loc]}的技能孔還是空的`):`裝上後作用在${GSN[it.s]}的技能`}</small></h3>
+function soBox(it,loc){const g=loc&&GSL.includes(loc)?S.gs[loc]:null;return`<div class="box" style="background:var(--pn2);margin-bottom:12px"><h3>輔助孔${SOC(it.so,g,1)}<small>${loc?(g?`作用在${GSN[loc]}的${GEM[g.k][0]}`:`${GSN[loc]}的技能孔還是空的`):`裝上後作用在${GSN[it.s]}的技能`}</small></h3>
   ${it.so.length?it.so.map((x,i)=>x?`<button class="gr${g&&!sOk(x.k,g.k)?' na':''}" data-gem="${x.id}">${gi(x)}<span><b>${GEM[x.k][0]}</b><span class="tg">Lv${x.lv}</span><small>${g&&!sOk(x.k,g.k)?'對這個技能沒有效果':gTxt(x)}</small></span></button>`:`<button class="gr" data-gsp="${it.id}:${i}">${gi(null)}<span><b>空孔</b><small>點一下鑲輔助寶石</small></span></button>`).join(''):`<p class="dim" style="font-size:14px">沒有輔助孔${it.cor?'。':'，可以用鑿孔石重洗孔數。'}</p>`}</div>`}
 // 寶石詳情
 function gemSheet(){const f=gFind(gSel),sh=$('sh');if(!f){gSel=0;sh.hidden=true;$('ov').hidden=true;return}sel=null;const g=f.g,G_=GEM[g.k],ty=G_[1];if(g.nw){delete g.nw;dirty=true}

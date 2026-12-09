@@ -91,8 +91,11 @@ const piece = (s, n, r = 2) => { let it; do it = G.mk(100, r); while (it.s !== s
   S.run = { lv: 30, mods: ['spd'], m: { spd: 1 }, q: 15, r: 0, x: 0, t: null, ph: 1, rf: 30, au: false }; G.runEnd(false); assert(S.gb.length === 0);
   S.ks = Array.from({ length: 12 }, (_, i) => ({ id: 9000 + i, lv: 30, m: ['hp'] })); const sh = S.sh; G.addKey(40, 1); assert(S.ks.length === 12 && S.sh > sh, '鑰石滿了要換碎片'); S.ks = []; }
 // 13. 主動寶石等級（v1.81）：只作用在同一欄；數值依階級；不再額外出技能詞綴
-{ const e = blank(); e.hm = piece('hm', 2); e.ch = piece('ch', 2); e.hm.a.push({ k: 'gml', v: 4, t: 0 }); G.setEq(e); S.gs = { hm: g('nova', 5), ch: g('dash', 5) }; G.recalc();
+{ const e = blank(); e.hm = piece('hm', 2); e.ch = piece('ch', 2); for (const x of [e.hm, e.ch]) x.a = x.a.filter((y) => y.k !== 'gml'); e.hm.a.push({ k: 'gml', v: 4, t: 0 }); G.setEq(e); S.gs = { hm: g('nova', 5), ch: g('dash', 5) }; G.recalc();
   assert.strictEqual(G.ST().sg.nova.L, 9, '頭盔的寶石等級加到頭盔欄'); assert.strictEqual(G.ST().sg.dash.L, 5, '不加到別欄');
   const lv = { 0: 4, 1: 3, 2: 2, 3: 2, 4: 1, 5: 1 }; for (let i = 0; i < 3000; i++) { const it = G.mk(120, 2); for (const x of it.a) { assert(G.AFK[x.k][4] !== 'k', '不該再出舊技能詞綴'); if (x.k === 'gml') assert.strictEqual(x.v, lv[x.t]); } }
   const it = G.mk(120, 2); it.s = 'gl'; it.a = it.a.filter((x) => G.AFK[x.k][4] === 's'); S.sh = 1e12; assert(G.benchAdd(it, 'gml') && it.a.find((x) => x.k === 'gml').v === 2, '工藝台 T3 → +2'); }
+// 14. 讀檔開局就會畫裝備格（孔位圓圈）：有孔的存檔不能在初始化時出錯（v1.82 曾因 SOC 用 const 宣告而整頁壞掉）
+{ const G0 = load(), S0 = G0.S; S0.eq.hm = G0.mk(40, 2); S0.eq.hm.s = 'hm'; S0.eq.hm.so = [{ id: 7001, k: 'mul', lv: 1 }, null]; S0.inv.push({ ...G0.mk(40, 2), s: 'gl', so: [null] });
+  const sv = JSON.parse(JSON.stringify(S0)); const G1 = load({ save: sv }); G1.render(); }
 console.log('寶石測試全部通過');

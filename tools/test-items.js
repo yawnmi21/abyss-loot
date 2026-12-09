@@ -72,7 +72,7 @@ const bt = G.mk(80, 2); bt.s = 'bt'; G.setCK('cc'); S.c.es = 5; assert(!G.craft(
   S.fk = []; S.fn = 1; S.bk = {}; S.salv = [0, 0, 0]; assert(!G.autoSalv(w)); S.fs[w.s] = 1; assert(G.autoSalv(w)); S.fs = {}; }
 console.log('過濾規則 OK');
 // 鎖定的已裝備件不會被自動換掉
-{ const e = { ...S.eq }; for (const k in e) e[k] = null; e.hm = G.mk(1, 0); e.hm.lk = 1; G.setEq(e); S.inv = [G.mk(100, 2)]; S.inv[0].s = 'hm';
+{ const e = { ...S.eq }; for (const k in e) e[k] = null; e.hm = G.mk(1, 0); e.hm.lk = 1; G.setEq(e); S.inv = [G.mk(100, 2)]; S.inv[0].s = 'hm'; S.inv[0].a.push({ k: 'life', v: 1e9, t: 1 }); // 保證比較好（隨機詞綴偶爾全是沒用的，曾讓這項偶發失敗）
   const old = S.eq.hm; G.equipAll(); assert(S.eq.hm === old, '鎖定件被換掉'); old.lk = 0; G.setEq({ ...S.eq }); G.equipAll(); assert(S.eq.hm !== old, '解鎖後應換上'); S.inv = []; }
 console.log('鎖定換裝 OK');
 // 數字單位：B 之後是 aa、ab…
