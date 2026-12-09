@@ -12,11 +12,12 @@ const load = require('./load-game');
   S0.inv.push(mk('bt', 30, [{ k: 'dash', v: 70, t: 4 }]));
   S0.fk = ['nova']; const old = JSON.parse(JSON.stringify(S0)); delete old.gb; delete old.gs; delete old.c.so; delete old.inv[0].so; delete old.eq.hm.so;
   const G = load({ save: old }), S = G.S;
-  assert.strictEqual(S.eq.hm.a[1].k, 'knova'); assert.strictEqual(S.eq.hm.a[1].v, 3, '物品等級 90 → +3');
-  assert.strictEqual(S.inv[0].a[0].k, 'kdash'); assert.strictEqual(S.inv[0].a[0].v, 1);
+  // v1.81：頭盔、胸甲、手套、鞋子上的技能等級再換成「主動寶石等級」（+3→T1、+1→T4）
+  assert.strictEqual(S.eq.hm.a[1].k, 'gml'); assert.strictEqual(S.eq.hm.a[1].v, 3, '物品等級 90 → +3'); assert.strictEqual(S.eq.hm.a[1].t, 1);
+  assert.strictEqual(S.inv[0].a[0].k, 'gml'); assert.strictEqual(S.inv[0].a[0].v, 1); assert.strictEqual(S.inv[0].a[0].t, 4);
   const on = Object.values(S.gs).find((g) => g && g.k === 'nova'); assert(on, '身上有的新星要自動鑲上');
   assert.strictEqual(on.lv, Math.round((150 / 68 - 1) / 0.1 + 1)); assert(S.gb.some((g) => g.k === 'dash'), '背包裡的衝刺給寶石到寶石袋');
-  assert.deepStrictEqual(S.fk, ['knova']); assert.strictEqual(S.c.so, 0); assert(Array.isArray(S.eq.hm.so) && Array.isArray(S.inv[0].so));
+  assert.deepStrictEqual(S.fk, ['gml']); assert.strictEqual(S.c.so, 0); assert(Array.isArray(S.eq.hm.so) && Array.isArray(S.inv[0].so));
   const nv = G.ST().nova; assert(Math.abs(nv - G.GV('nova', on.lv + 3)) < 1e-6, '新星數值＝寶石等級＋3 級 ' + nv); }
 
 const G = load(), S = G.S;
@@ -89,4 +90,9 @@ const piece = (s, n, r = 2) => { let it; do it = G.mk(100, r); while (it.s !== s
   assert(S.inv.length === inv0, '鑰石完成不該給裝備'); assert(Math.abs(gems / N - 1.1) < .06, '寶石平均 ' + gems / N);
   S.run = { lv: 30, mods: ['spd'], m: { spd: 1 }, q: 15, r: 0, x: 0, t: null, ph: 1, rf: 30, au: false }; G.runEnd(false); assert(S.gb.length === 0);
   S.ks = Array.from({ length: 12 }, (_, i) => ({ id: 9000 + i, lv: 30, m: ['hp'] })); const sh = S.sh; G.addKey(40, 1); assert(S.ks.length === 12 && S.sh > sh, '鑰石滿了要換碎片'); S.ks = []; }
+// 13. 主動寶石等級（v1.81）：只作用在同一欄；數值依階級；不再額外出技能詞綴
+{ const e = blank(); e.hm = piece('hm', 2); e.ch = piece('ch', 2); e.hm.a.push({ k: 'gml', v: 4, t: 0 }); G.setEq(e); S.gs = { hm: g('nova', 5), ch: g('dash', 5) }; G.recalc();
+  assert.strictEqual(G.ST().sg.nova.L, 9, '頭盔的寶石等級加到頭盔欄'); assert.strictEqual(G.ST().sg.dash.L, 5, '不加到別欄');
+  const lv = { 0: 4, 1: 3, 2: 2, 3: 2, 4: 1, 5: 1 }; for (let i = 0; i < 3000; i++) { const it = G.mk(120, 2); for (const x of it.a) { assert(G.AFK[x.k][4] !== 'k', '不該再出舊技能詞綴'); if (x.k === 'gml') assert.strictEqual(x.v, lv[x.t]); } }
+  const it = G.mk(120, 2); it.s = 'gl'; it.a = it.a.filter((x) => G.AFK[x.k][4] === 's'); S.sh = 1e12; assert(G.benchAdd(it, 'gml') && it.a.find((x) => x.k === 'gml').v === 2, '工藝台 T3 → +2'); }
 console.log('寶石測試全部通過');

@@ -33,14 +33,14 @@ S.tal = {}; G.setEq(B['均衡基準（單手劍＋盾）']()); const wp0 = S.eq.
 S.tal = { lo: 2 }; G.swLo(1); assert(!S.eq.wp && S.li === 1 && S.lo[0].wp === wp0);
 G.swLo(2); assert(S.li === 2 && S.lo[1] && !S.lo[2]); G.swLo(0); assert(S.eq.wp === wp0 && S.li === 0 && S.lo[0] === null);
 G.swLo(3); assert.strictEqual(S.li, 0);
-// 6. 分部位詞綴：新掉落的詞綴都在該部位清單內；前後綴各 ≤3、技能 ≤1；稀有約 15% 有技能等級詞綴（v1.8 起每個部位都有）
+// 6. 分部位詞綴：新掉落的詞綴都在該部位清單內；前後綴各 ≤3、不再出舊技能詞綴；頭盔、胸甲、手套、鞋子的稀有約 10% 有主動寶石等級
 const kind = (x) => G.AFK[x.k][4]; let rare = 0, sk = 0;
 for (let i = 0; i < 6000; i++) {
   const it = G.mk(80, 1 + (i % 3)); for (const x of it.a) assert(G.okAf(it.s, x.k), `${it.s} 不該有 ${x.k}`);
-  assert(it.a.filter((x) => kind(x) === 'p').length <= 3 && it.a.filter((x) => kind(x) === 's').length <= 3 && it.a.filter((x) => kind(x) === 'k').length <= 1);
-  if (it.r === 2) { rare++; if (it.a.some((x) => kind(x) === 'k')) sk++; }
+  assert(it.a.filter((x) => kind(x) === 'p').length <= 3 && it.a.filter((x) => kind(x) === 's').length <= 3 && it.a.filter((x) => kind(x) === 'k').length === 0);
+  if (it.r === 2 && ['hm', 'ch', 'gl', 'bt'].includes(it.s)) { rare++; if (it.a.some((x) => x.k === 'gml')) sk++; }
 }
-assert(sk / rare > 0.08 && sk / rare < 0.18, '稀有技能比例 ' + sk / rare); // 期望約 15%，抽樣會飄
+assert(sk / rare > 0.06 && sk / rare < 0.2, '稀有寶石等級比例 ' + sk / rare); // 期望約 10%，抽樣會飄
 const c0 = G.mk(80, 2); S.c.ch = 999; for (let i = 0; i < 300; i++) { G.craft(c0, 'ch'); for (const x of c0.a) assert(G.okAf(c0.s, x.k)); }
 // 6b. 混沌石一次只換一條、不動封印；封印上限 2；淬鍊成功升階、T1 失敗可能掉回 T2
 { let it; do it = G.mk(120, 2); while (it.a.filter((x) => G.AFK[x.k][4] !== 'k').length < 4);
@@ -58,8 +58,6 @@ const c0 = G.mk(80, 2); S.c.ch = 999; for (let i = 0; i < 300; i++) { G.craft(c0
   const i = it.a.findIndex((x) => x.k === 'cc'); it.a[i].t = 3; G.setTp(i); S.ac.t = 2; G.autoCraft(it, 'tp'); assert(it.a[i].t <= 2, '淬鍊到 T2');
   S.c.ch = 30; S.ac.kp = 25; S.ac.k = ['life']; it.a.forEach((x) => delete x.sl); const n0 = S.c.ch; G.autoCraft(it, 'ch'); assert(S.c.ch >= 25 && S.c.ch <= n0, '保留 ' + S.c.ch); }
 { const it = G.mk(120, 2); S.c.ch = 99; S.ac = { k: ['flat', 'inc', 'skd', 'burn'], t: 3, kp: 0, mx: 99 }; it.s = 'wp'; const n = S.c.ch; assert(/不可能/.test(G.autoCraft(it, 'ch')) && S.c.ch === n, '前綴 4 條不能開始'); }
-// 6c. 點金石也會出技能詞綴
-{ let n = 0, sk = 0; S.c.tr = S.c.al = 1e6; for (let i = 0; i < 3000; i++) { const it = G.mk(60, 0); G.craft(it, 'tr'); G.craft(it, 'al'); n++; if (it.a.some((x) => G.AFK[x.k][4] === 'k')) sk++; } assert(sk / n > 0.08 && sk / n < 0.2, '點金技能比例 ' + sk / n); }
 // 7. 精髓、工藝台不能加上該部位不允許的詞綴
 const bt = G.mk(80, 2); bt.s = 'bt'; G.setCK('cc'); S.c.es = 5; assert(!G.craft(bt, 'es')); S.sh = 1e9; assert(!G.benchAdd(bt, 'cc'));
 // 8. 過濾規則：保留一律優先於自動分解與「分解無提升」
@@ -80,4 +78,4 @@ console.log('鎖定換裝 OK');
 // 數字單位：B 之後是 aa、ab…
 for (const [n, t] of [[8520, '8,520'], [12500, '12.5k'], [3.4e6, '3.40M'], [125e9, '125B'], [1e12, '1.00aa'], [4.21e15, '4.21ab'], [1e36, '1.00ai'], [1e90, '1.00ba'], [Infinity, '∞'], [-2.5e12, '-2.50aa']]) assert.strictEqual(G.fmt(n), t, String(n));
 console.log('數字單位 OK');
-console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項、裝備方案、分部位詞綴（稀有技能 '+(sk/rare*100).toFixed(1)+'%）');
+console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項、裝備方案、分部位詞綴（稀有寶石等級 '+(sk/rare*100).toFixed(1)+'%）');
