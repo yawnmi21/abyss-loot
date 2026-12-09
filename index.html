@@ -169,7 +169,7 @@ const SKS={},okAf=(s,k)=>SLA[s].includes(k)||!!(SKS[k]&&SKS[k].includes(s));
 // 技能寶石（v1.8）：主動寶石鑲在欄位孔 S.gs（頭盔、胸甲、手套、鞋子），英雄寶石鑲在武器欄 S.gs.wp；
 // 輔助寶石鑲在該欄裝備的孔 it.so（陣列，null 為空孔），只作用在同一欄的主動寶石；換裝自動搬（mvSo），分解退回寶石袋 S.gb（unSo）
 // GEM[鍵]=[名稱, 類型 a主動／s輔助／h英雄, 說明（{v} 數值、{c} 冷卻）, 第 1 級數值, 第 20 級數值（輔助、英雄）, 適用技能（輔助，0＝全部）或英雄鍵, 顏色]
-const GSL=['hm','ch','gl','bt'],GCD={nova:4,dash:3,pre:8,mt:5,ac:2},GMAX=20,SKL=new Set(['gml','knova','kdash','korb','kovf','kpre','kmt','kac']);
+const GSL=['hm','ch','gl','bt'],GCD={nova:4,dash:3,pre:8,mt:5,ac:2},ORX=28,ORY=22,GMAX=20,SKL=new Set(['gml','knova','kdash','korb','kovf','kpre','kmt','kac']);
 const GEM={
  nova:['冰霜新星','a','每 {c} 秒冰霜新星：{v}% 傷害並凍結',68,0,0,'#9fd3ff'],dash:['衝刺斬','a','每 {c} 秒衝向最遠的敵人：{v}% 傷害',90,0,0,'#ffb35c'],
  orb:['環繞火球','a','兩顆火球繞著你轉：接觸 {v}% 傷害',30,0,0,'#ff8a3c'],ovf:['溢傷','a','擊殺時溢出的傷害以 {v}% 跳到最近的敵人',63,0,0,'#ff6b8a'],
@@ -347,7 +347,7 @@ function stats(eq){const t=Z();for(const it of Object.values(eq)){if(!it)continu
   const res={ph:dr,fi:Math.min(75,t.rf+t.ra-pen)/100,co:Math.min(75,t.rc+t.ra-pen)/100,li:Math.min(75,t.rl+t.ra-pen)/100},dred=Math.min(40,t.dred);
   const take=Object.entries(MIX0).reduce((s,[k,w])=>s+w*(1-res[k]),0)*(1-dred/100);
   // 攻擊戰力 = 實戰單體每秒傷害 × √清怪倍率（以 sim-builds.js 實測打王 DPS 校正；傳奇特效的係數也是實測：點燃不吃攻速、新星每 4 秒（×2，含凍結與範圍）、衝刺每 3 秒、電弧 ×2（連鎖）、火球約每秒 1.2 次）
-  const gc=k=>GCD[k]*(t.sg[k]||SG0).cd,one=t.thorn*arm*THK(S.mx)*(1+blk/200)*.5+dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(2/gc('nova')+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/gc('dash')+t.orb*(u.orb4?2.4:1.2)+t.mt/gc('mt')+2*t.ac/gc('ac'))+(t.pre?dps*(t.pre/100*skm-.5)*2.6/(4+gc('pre')):0),A=(one+heroA(dmg*(S.hero==='smith'&&u.smithH?(1+Math.min(100,cc)/100*(cm-100)/100)*(HB(0)==='a'?1.25:1.5):1),skm,dps,u))*Math.sqrt((1+(t.ovf?t.ovf*(u.ovfU?2:1):0)/250)*(1+Math.max(-50,t.area)/500)*(1+t.chain*(u.chainF?.43:.3))*(1+.15*Object.values(t.sg).reduce((a,q)=>a+q.ch,0)))*(1+.25*cv.li*ee*(u.shockJ?2:1))*(u.burnS&&t.burn?1.2:1)*(u.frostH&&cv.co?1.25:1);// 熔核、霜心：實測係數
+  const gc=k=>GCD[k]*(t.sg[k]||SG0).cd,one=t.thorn*arm*THK(S.mx)*(1+blk/200)*.5+dps+dmg*(1+cc/100*(cm/100-1))*t.burn/100*skm*(u.ign3?1.8:1)+dmg*skm/100*(t.nova*(2/gc('nova')+(u.critN?Math.min(1,aps*cc/100):0))+t.dash/gc('dash')+t.orb*(u.orb4?3:1.5)+t.mt/gc('mt')+2*t.ac/gc('ac'))+(t.pre?dps*(t.pre/100*skm-.5)*2.6/(4+gc('pre')):0),A=(one+heroA(dmg*(S.hero==='smith'&&u.smithH?(1+Math.min(100,cc)/100*(cm-100)/100)*(HB(0)==='a'?1.25:1.5):1),skm,dps,u))*Math.sqrt((1+(t.ovf?t.ovf*(u.ovfU?2:1):0)/250)*(1+Math.max(-50,t.area)/500)*(1+t.chain*(u.chainF?.43:.3))*(1+.15*Object.values(t.sg).reduce((a,q)=>a+q.ch,0)))*(1+.25*cv.li*ee*(u.shockJ?2:1))*(u.burnS&&t.burn?1.2:1)*(u.frostH&&cv.co?1.25:1);// 熔核、霜心：實測係數
   const D=(1+.2*cv.co*ee)*(mhp+t.es)/(take*(S.hero==='sleep'?(HB(2)==='a'?.7:.85):1)*(S.hero==='twin'?(HB(3)==='a'?.85:.925):1)*(S.hero==='cor'&&HB(3)==='b'?1-.03*t.cn:1)*(t.mk?Math.max(.4,1+.01*t.mk*((HB(3)==='a'?1:HB(3)==='b'?-1:0)-(HB(2)==='b'?1:0))):1)*(1-dg)*(1-blk/100))*(1+Math.min(2,(reg+t.loh*aps)/(h*2)))*(t.cheat?1.2:1)*(1+Math.min(.5,t.kb/80))*(1+chill/200)*(1+t.nova/1000);
   return{...t,dmg,aps,cc,cm,skm,mhp,arm,blk,chill,dps,one,dr,dg,reg,A,D,res,dred,pen,cv,ee}}
 let BV=0;
@@ -493,7 +493,7 @@ function tick(dt){if(dead>0){dead-=dt;if(dead<=0){S.hp=ST.mhp;S.es=ST.es;clearFi
   if(ST.dash&&(dT+=dt)>=GCD.dash*SG('dash').cd&&dash())dT=0;
   if(ST.mt&&(mT+=dt)>=GCD.mt*SG('mt').cd&&EN.length){mT=0;gMet()}
   if(ST.ac&&(aT+=dt)>=GCD.ac*SG('ac').cd&&gArc())aT=0;
-  oA+=dt*3;const orbs=ST.orb?(ST.u.orb4?[0,1.571,3.142,4.712]:[0,Math.PI]).map(a=>({x:H.x+Math.cos(oA+a)*46,y:H.y+Math.sin(oA+a)*32})):[];
+  oA+=dt*3;const orbs=ST.orb?(ST.u.orb4?[0,1.571,3.142,4.712]:[0,Math.PI]).map(a=>({x:H.x+Math.cos(oA+a)*ORX,y:H.y+Math.sin(oA+a)*ORY})):[];
   for(const e of EN){if(e.hp<=0)continue;e.ot-=dt;
     for(const o of orbs)if(e.ot<=0&&D(o,e)<e.r+7){sH(e,ST.dmg*ST.orb/100*ST.skm,'orb');embers(e.x,e.y,2);e.ot=.5}
     if(e.bt>0){e.bt-=dt;e.hp-=e.bd*dt;e.ba=(e.ba||0)+e.bd*dt;if((e.bk=(e.bk||0)+dt)>=.6){dn(e.x,e.y-e.r-4,e.ba,'burn');e.ba=0;e.bk=0}}else e.bd=0;
@@ -549,9 +549,9 @@ function draw(){const w=cv.clientWidth,h=cv.clientHeight,dp=window.devicePixelRa
     if(e.ty==='s'){c.fillStyle='#0005';c.beginPath();c.arc(e.x,e.y,e.r*.45,0,7);c.fill()}
     c.fillStyle='#ffe9a8';const s=Math.max(1.5,e.r*.18),zs=e.ds>0||e.zz>0&&!e.b,sy=zs?1:s;c.fillRect(e.x-e.r*.45,e.y-e.r*.2,s,sy);c.fillRect(e.x+e.r*.45-s,e.y-e.r*.2,s,sy);if(zs){c.fillStyle='#b9c6ff';c.font='bold 11px system-ui';c.fillText('z',e.x+e.r*.6,e.y-e.r-2)}
     }
-  if(ST.orb){const vx=VX();for(const a of(ST.u.orb4?[0,1.571,3.142,4.712]:[0,Math.PI])){if(vx){c.globalCompositeOperation='lighter';for(let i=3;i>=1;i--){c.globalAlpha=.18*(4-i)/3;c.fillStyle='#ff7a1a';c.beginPath();c.arc(H.x+Math.cos(oA+a-i*.18)*46,H.y+Math.sin(oA+a-i*.18)*32,5-i,0,7);c.fill()}
-    const ox=H.x+Math.cos(oA+a)*46,oy=H.y+Math.sin(oA+a)*32,gg=c.createRadialGradient(ox,oy,1,ox,oy,11);gg.addColorStop(0,'#ffd08a');gg.addColorStop(1,'#ff7a1a00');c.globalAlpha=.8;c.fillStyle=gg;c.beginPath();c.arc(ox,oy,11,0,7);c.fill();c.globalCompositeOperation='source-over';c.globalAlpha=1}
-    c.fillStyle='#ff9a3c';c.beginPath();c.arc(H.x+Math.cos(oA+a)*46,H.y+Math.sin(oA+a)*32,5,0,7);c.fill()}}
+  if(ST.orb){const vx=VX();for(const a of(ST.u.orb4?[0,1.571,3.142,4.712]:[0,Math.PI])){if(vx){c.globalCompositeOperation='lighter';for(let i=3;i>=1;i--){c.globalAlpha=.18*(4-i)/3;c.fillStyle='#ff7a1a';c.beginPath();c.arc(H.x+Math.cos(oA+a-i*.18)*ORX,H.y+Math.sin(oA+a-i*.18)*ORY,5-i,0,7);c.fill()}
+    const ox=H.x+Math.cos(oA+a)*ORX,oy=H.y+Math.sin(oA+a)*ORY,gg=c.createRadialGradient(ox,oy,1,ox,oy,11);gg.addColorStop(0,'#ffd08a');gg.addColorStop(1,'#ff7a1a00');c.globalAlpha=.8;c.fillStyle=gg;c.beginPath();c.arc(ox,oy,11,0,7);c.fill();c.globalCompositeOperation='source-over';c.globalAlpha=1}
+    c.fillStyle='#ff9a3c';c.beginPath();c.arc(H.x+Math.cos(oA+a)*ORX,H.y+Math.sin(oA+a)*ORY,5,0,7);c.fill()}}
   for(const z of FZ){c.fillStyle=`rgba(255,110,30,${.1+.15*z.t/4})`;c.beginPath();c.arc(z.x,z.y,z.r,0,7);c.fill()}
   c.fillStyle='#ffb347';for(const o of EM){c.globalAlpha=Math.min(1,o.t/2);c.beginPath();c.arc(o.x,o.y,3.5,0,7);c.fill()}c.globalAlpha=1;
   if(S.hero==='ash'&&emb>=EMAX()){c.strokeStyle='#ffb347';c.lineWidth=3;c.globalAlpha=.5+.4*Math.sin(t/150);c.beginPath();c.arc(H.x,H.y,H.r+8,0,7);c.stroke();c.globalAlpha=1}
