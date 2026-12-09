@@ -57,6 +57,7 @@ const c0 = G.mk(80, 2); S.c.ch = 999; for (let i = 0; i < 300; i++) { G.craft(c0
   const m = G.autoCraft(it, 'ch'); assert(/洗到了/.test(m), m); for (const k of ['cc', 'cm']) assert(it.a.some((x) => x.k === k && x.t <= 3 && x.sl), k + ' 應該封印');
   const i = it.a.findIndex((x) => x.k === 'cc'); it.a[i].t = 3; G.setTp(i); S.ac.t = 2; G.autoCraft(it, 'tp'); assert(it.a[i].t <= 2, '淬鍊到 T2');
   S.c.ch = 30; S.ac.kp = 25; S.ac.k = ['life']; it.a.forEach((x) => delete x.sl); const n0 = S.c.ch; G.autoCraft(it, 'ch'); assert(S.c.ch >= 25 && S.c.ch <= n0, '保留 ' + S.c.ch); }
+{ const it = G.mk(120, 2); S.c.ch = 99; S.ac = { k: ['flat', 'inc', 'skd', 'burn'], t: 3, kp: 0, mx: 99 }; it.s = 'wp'; const n = S.c.ch; assert(/不可能/.test(G.autoCraft(it, 'ch')) && S.c.ch === n, '前綴 4 條不能開始'); }
 // 6c. 點金石也會出技能詞綴
 { let n = 0, sk = 0; S.c.tr = S.c.al = 1e6; for (let i = 0; i < 3000; i++) { const it = G.mk(60, 0); G.craft(it, 'tr'); G.craft(it, 'al'); n++; if (it.a.some((x) => G.AFK[x.k][4] === 'k')) sk++; } assert(sk / n > 0.08 && sk / n < 0.2, '點金技能比例 ' + sk / n); }
 // 7. 精髓、工藝台不能加上該部位不允許的詞綴

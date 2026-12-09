@@ -600,7 +600,7 @@ function charHtml(){const rs=k=>R0(ST.res[k]*100),pen=PEN(S.mx);
   ${grp('轉生天賦',[['傷害','×'+XM(TL('str'))],['生命與護盾','×'+XM(TL('vit'))],['經驗','+'+TL('xp')*20+'%'],['全部抗性','+'+TL('res')*3+'%'],['深淵精華',fmt(S.ess)]])}</div>`}
 function setBlock(k,sc){const s=SETS[k],c=sc[k]||0;return`<div class="set"><h4>${s.n}（${c}/3）</h4><p>${s.s.map(x=>TN[x]).join('、')}</p>${s.b.map((b,i)=>`<p class="${c>=i+2?'ok':''}">${i+2} 件：${b[0]}</p>`).join('')}</div>`}
 function find(id){for(const k in S.eq)if(S.eq[k]&&S.eq[k].id===id)return[S.eq[k],k];const it=S.inv.find(i=>i.id===id);return it?[it,null]:[null]}
-function sheet(){const[it,loc]=find(sel),sh=$('sh');if(!it){sel=null;sh.hidden=true;$('ov').hidden=true;return}
+function sheet(){const[it,loc]=find(sel),sh=$('sh');if(sel!==sheet.l){sheet.l=sel;tpI=0;acO=false}if(!it){sel=null;sh.hidden=true;$('ov').hidden=true;return}
   const B=BASES[it.s][it.b],line=x=>{const v=it.en?Math.round(x.v*ENF(x.k,it.en)*10)/10:x.v;return TX[x.k].replace('{v}',v>=1e4?fmt(v):v)};let cmp;
   if(loc){const o=own(loc);cmp=`<div class="cmp"><span>本件提供　攻擊 ${sgn(o.A)}</span><span>防禦 ${sgn(o.D)}</span></div>`}
   else{const b=best(it);cmp=`<div class="cmp"><span>裝上（${LN[b.loc]}${b.pair?'，搭配 '+iname(b.pair):''}）　攻擊 ${sgn(b.dA,b.pA)}</span><span>防禦 ${sgn(b.dD,b.pD)}</span></div>`}
@@ -623,7 +623,7 @@ function sheet(){const[it,loc]=find(sel),sh=$('sh');if(!it){sel=null;sh.hidden=t
     ${it.r===2&&!it.pr?`<div class="acts" style="margin-top:8px"><button data-act="aco" class="full">自動打造<small>${acO?'收起':'設定目標，一次洗完'}</small></button></div>${acO?`<div style="margin-top:10px"><div class="chipg">${AF.filter(a=>okAf(it.s,a[0])).map(a=>`<button data-ack="${a[0]}" class="${S.ac.k.includes(a[0])?'on':''}">${AFS[a[0]]}</button>`).join('')}</div>
     <div class="acts" style="margin-top:10px"><select id="acT" aria-label="最低階級">${[3,2,1,0].map(t=>`<option value="${t}"${S.ac.t===t?' selected':''}>T${t} 以上</option>`).join('')}</select><select id="acMx" aria-label="最多使用">${[50,100,300,1000,1e9].map(v=>`<option value="${v}"${S.ac.mx===v?' selected':''}>${v<1e9?'最多 '+v+' 顆':'不限數量'}</option>`).join('')}</select>
     <select id="acKp" aria-label="保留混沌石" class="full">${[0,50,100,500].map(v=>`<option value="${v}"${S.ac.kp===v?' selected':''}>${v?'保留 '+v+' 顆混沌石':'不保留混沌石'}</option>`).join('')}</select>
-    <button data-act="ach" ${!S.ac.k.length||S.c.ch<=S.ac.kp?'disabled':''}>自動洗詞綴<small>洗到的會自動封印</small></button><button data-act="atp" ${!canTp(it,it.a[tpI])?'disabled':''}>自動淬鍊<small>選中的這條</small></button></div></div>`:''}`:''}
+    <button data-act="ach" ${!S.ac.k.length||acBad(it)||S.c.ch<=S.ac.kp?'disabled':''}>自動洗詞綴<small>${acBad(it)?'前綴、後綴各最多 3 條、技能 1 條':S.c.ch<=S.ac.kp?'混沌石不夠':'洗到的會自動封印'}</small></button><button data-act="atp" ${!canTp(it,it.a[tpI])?'disabled':''}>自動淬鍊<small>選中的這條</small></button></div></div>`:''}`:''}
     ${(it.r===2||it.r===4)&&UK.some(k=>S.ex[k]>0)?(()=>{const ks=UK.filter(k=>S.ex[k]>0);if(!ks.includes(impK))impK=ks[0];return`<select id="sImp" aria-label="刻印特效" style="width:100%;margin:14px 0 10px">${ks.map(k=>`<option value="${k}"${k===impK?' selected':''}>${UNQ[k][0]}（庫存 ${S.ex[k]}）｜${UNQ[k][1]}</option>`).join('')}</select>
     <div class="acts"><button data-act="imp" class="full" ${S.sh<ICOST(it)?'disabled':''}>${it.u?'重新刻印':'刻印特效'}<small>${fmt(ICOST(it))} 碎片</small></button></div>`})():''}</div>`})()}
   <div class="box" style="background:var(--pn2);margin-bottom:12px"><h3>強化 +${it.en||0}<small>下一級 ${fmt(ENC(it))} 碎片</small></h3><div class="chipg">${[['en','+1'],['e10','+10'],['emx','全部']].map(([k,t])=>`<button data-act="${k}" ${S.sh<ENC(it)?'disabled':''}>${t}</button>`).join('')}</div></div>
@@ -652,9 +652,9 @@ const TPC=t=>t>=3?[10,.4,0]:t===2?[25,.15,0]:[50,.02,.5];// [混沌石, 成功�
 const canTp=(it,x)=>!!x&&!it.cor&&!it.pr&&it.r>=2&&!x.cr&&x.t!=null&&x.t>0&&!AFK[x.k][5]&&it.il>=TB[6-x.t][0];
 function seal(it,i){const x=it.a[i];if(!x||x.cr||it.cor)return false;if(x.sl){delete x.sl;return true}if(it.a.filter(y=>y.sl).length>=SLN||S.sh<BCOST(it))return false;S.sh-=BCOST(it);x.sl=1;return true}
 // 自動打造：洗到目標詞綴都在且階級夠（達成的自動封印），或淬鍊選中的那條到目標階級；用到上限或混沌石只剩保留數就停
-const acOk=(it,x)=>x.t!=null&&x.t<=S.ac.t,acGoal=it=>S.ac.k.length>0&&S.ac.k.every(k=>it.a.some(x=>x.k===k&&acOk(it,x)));
+const acBad=it=>{const c={p:0,s:0,k:0};for(const k of S.ac.k)if(okAf(it.s,k))c[AFK[k][4]]++;return c.p>3||c.s>3||c.k>1||S.ac.k.some(k=>!okAf(it.s,k))},acOk=(it,x)=>x.t!=null&&x.t<=S.ac.t,acGoal=it=>S.ac.k.length>0&&S.ac.k.every(k=>it.a.some(x=>x.k===k&&acOk(it,x)));
 function autoCraft(it,m){let n=0;
-  if(m==='ch'){if(!S.ac.k.length)return'先選目標詞綴';const sl=()=>it.a.forEach((x,i)=>{if(S.ac.k.includes(x.k)&&acOk(it,x)&&!x.sl)seal(it,i)});sl();
+  if(m==='ch'){if(!S.ac.k.length)return'先選目標詞綴';if(acBad(it))return'目標詞綴不可能同時出現';const sl=()=>it.a.forEach((x,i)=>{if(S.ac.k.includes(x.k)&&acOk(it,x)&&!x.sl)seal(it,i)});sl();
     while(!acGoal(it)&&n<S.ac.mx&&S.c.ch>S.ac.kp&&craft(it,'ch')){n++;sl()}return`自動洗詞綴：用了 ${n} 顆混沌石，${acGoal(it)?'洗到了':'還沒洗到'}`}
   const x=it.a[tpI];if(!x)return'';while(x.t>S.ac.t&&canTp(it,x)){const c=TPC(x.t)[0];if(S.c.ch-c<S.ac.kp||n+c>S.ac.mx)break;temper(it,tpI);n+=c}
   return`自動淬鍊：用了 ${n} 顆混沌石，${AFS[x.k]||x.k} ${x.t<=S.ac.t?'升到':'停在'} T${x.t}`}

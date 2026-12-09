@@ -66,12 +66,13 @@ const chaosWork = () => {
   }
 };
 // 淬鍊：剩下的混沌石，優先淬鍊身上封印過的詞綴，挑最便宜（階級數字最大）的那條
+const TS = { n: 0, c: 0, up: 0, dn: 0, z: 0 };
 const temperAll = () => {
   for (let g = 0; g < 2000; g++) {
     let best = null;
     for (const it of Object.values(S.eq)) if (it) it.a.forEach((x, i) => { if (!G.canTp(it, x)) return; const sc = (x.sl ? 10 : 0) + x.t; if (!best || sc > best.sc) best = { it, i, sc, c: G.TPC(x.t)[0] }; });
     if (!best || S.c.ch < best.c) break;
-    G.temper(best.it, best.i);
+    const r = G.temper(best.it, best.i); TS.n++; TS.c += best.c; if (r > 0) TS.up++; if (r < 0) TS.dn++; if (r > 0 && best.it.a[best.i].t === 0) TS.z++;
   }
   G.recalc();
 };
@@ -124,3 +125,4 @@ for (let m = 1; m <= MIN; m++) {
 }
 console.log('到達樓層（分鐘）', JSON.stringify(reach));
 console.log('天賦', JSON.stringify(S.tal), '累計精華', S.essT);
+console.log(`淬鍊：${TS.n} 次、花 ${TS.c} 混沌、升階 ${TS.up}、掉階 ${TS.dn}、升到 T0 ${TS.z}｜身上詞綴階級`, JSON.stringify(Object.values(S.eq).filter(Boolean).flatMap((i) => i.a.map((x) => (x.t == null ? 'o' : 'T' + x.t))).reduce((o, k) => ((o[k] = (o[k] || 0) + 1), o), {})));
