@@ -8,10 +8,14 @@ const B = require('./builds')(G, 60);
 const heroes = [null, 'ash', 'smith', 'cor', 'walk', 'twin', 'sleep', 'blood'];
 const legs = Object.keys(G.UNQ);
 let n = 0;
+const ACT = ['nova', 'dash', 'orb', 'ovf', 'pre', 'mt', 'ac'], SUP = ['mul', 'are', 'chn', 'hst', 'foc', 'cvf', 'cvc', 'cvl', 'ign', 'lch'];
 for (const h of heroes) for (const br of ['aaaa', 'bbbb']) for (const bn of Object.keys(B)) {
   Object.assign(S, { lv: 85, mx: 50, f: 50, best: 50, k: 0, auto: false, hold: 0, tal: {}, hero: h, hb: h ? { [h]: [...br] } : {}, mk: 15, salv: {} });
   G.EN().length = 0; G.heroReset();
   const eq = B[bn](); eq.am.u = legs[n++ % legs.length]; G.setEq(eq);
+  // v1.8 寶石：四個技能孔輪流鑲 7 種主動寶石、每件一顆輔助，英雄寶石輪流 A／B
+  G.GSL.forEach((l, i) => { S.gs[l] = { id: ++S.uid, k: ACT[(n + i) % ACT.length], lv: 12 }; if (eq[l]) eq[l].so = [{ id: ++S.uid, k: SUP[(n + i) % SUP.length], lv: 10 }]; });
+  if (h) S.gs.wp = { id: ++S.uid, k: h + (br[0] === 'a' ? 'A' : 'B'), lv: 15 }; G.recalc();
   try {
     for (let i = 0; i < 800; i++) { G.step(0.05); if (i % 2 === 0) G.draw(); if (i === 400) { S.f = 51; S.k = 0; } }
   } catch (e) { console.log(`失敗：英雄 ${h || '無'} ${br} · ${bn} · 傳奇 ${eq.am.u}`); throw e; }

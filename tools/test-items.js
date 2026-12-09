@@ -33,7 +33,7 @@ S.tal = {}; G.setEq(B['均衡基準（單手劍＋盾）']()); const wp0 = S.eq.
 S.tal = { lo: 2 }; G.swLo(1); assert(!S.eq.wp && S.li === 1 && S.lo[0].wp === wp0);
 G.swLo(2); assert(S.li === 2 && S.lo[1] && !S.lo[2]); G.swLo(0); assert(S.eq.wp === wp0 && S.li === 0 && S.lo[0] === null);
 G.swLo(3); assert.strictEqual(S.li, 0);
-// 6. 分部位詞綴：新掉落的詞綴都在該部位清單內；前後綴各 ≤3、技能 ≤1；稀有約 11.7% 有技能（7/9 部位 × 15%）
+// 6. 分部位詞綴：新掉落的詞綴都在該部位清單內；前後綴各 ≤3、技能 ≤1；稀有約 15% 有技能等級詞綴（v1.8 起每個部位都有）
 const kind = (x) => G.AFK[x.k][4]; let rare = 0, sk = 0;
 for (let i = 0; i < 6000; i++) {
   const it = G.mk(80, 1 + (i % 3)); for (const x of it.a) assert(G.okAf(it.s, x.k), `${it.s} 不該有 ${x.k}`);

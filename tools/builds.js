@@ -2,11 +2,14 @@
 // 用法：const BUILDS = require('./builds')(G, IL); G.setEq(BUILDS['均衡基準（單手劍＋盾）']())
 module.exports = function builds(G, IL) {
   let id = 100000;
+  // v1.8：技能改成寶石。範本裡的 nova／orb／dash 詞綴自動換成「技能等級」，技能本身由 GEMS 指定鑲在哪一欄（寶石 Lv GLV）
+  const OLDK = { nova: 1, dash: 1, orb: 1, ovf: 1, pre: 1 }, GLV = 12;
+  const GEMS = { '技能觸發（秘術師）': { hm: 'nova', ch: 'orb', gl: 'dash' }, '擊退控場（戰斧）': { hm: 'nova' } };
 
   // 造一件裝備：s=部位類型、b=底材索引、ks=詞綴鍵（前 3 前綴、後 3 後綴）、set=套裝代號
   const it = (s, b, ks, set) => ({
     id: id++, s, b, il: IL, r: set ? 4 : 2, m: 1, set,
-    a: ks.map((k) => { const a = G.AFK[k]; return { k, v: a[5] ? 2 : Math.round(a[2](G.LV(k, IL)) * 0.95), t: 2 }; }),
+    a: ks.map((k) => (OLDK[k] ? 'k' + k : k)).map((k) => { const a = G.AFK[k]; return { k, v: a[5] ? 2 : Math.round(a[2](G.LV(k, IL)) * 0.95), t: 2 }; }),
     imp: G.mkImp(s, b, IL),
   });
   const DEFA = ['life', 'arm', 'dred', 'rf', 'rc', 'rl'];
@@ -27,5 +30,7 @@ module.exports = function builds(G, IL) {
     '閃電轉換': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvl']), am: it('am', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvl']) }),
     '三元素混合': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'as', 'cvf', 'cvc', 'cvl']), am: it('am', 0, ['flat', 'inc', 'as', 'cvf', 'cvc', 'cvl']) }),
   };
+  // 呼叫範本時一併設定寶石（S.gs）；其他流派清空，避免上一個流派的寶石留著
+  for (const n of Object.keys(BUILDS)) { const f = BUILDS[n]; BUILDS[n] = () => { const eq = f(); G.S.gs = {}; for (const [l, k] of Object.entries(GEMS[n] || {})) G.S.gs[l] = { id: id++, k, lv: GLV }; return eq; }; }
   return BUILDS;
 };

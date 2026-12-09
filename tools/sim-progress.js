@@ -76,8 +76,27 @@ const temperAll = () => {
   }
   G.recalc();
 };
+// 寶石（v1.8，只從鑰石掉）：有鑰石就挑戰（不高於這輪最深的裡面挑最高的）；空的技能孔鑲最強的主動寶石、
+// 空的輔助孔鑲等級最高的適用輔助、英雄寶石孔鑲目前英雄的；碎片的一半與通貨優先拿去升身上的寶石（最便宜的先升）。--no-gem 關閉
+const GEMS = !args.includes('--no-gem'), GS = { run: 0, ok: 0, up: 0 };
+const gemWork = () => {
+  if (!S.run && S.ks.length && G.dead() <= 0) { const ok = S.ks.filter((k) => k.lv <= S.mx), k = ok.length ? ok[0] : S.ks[S.ks.length - 1]; G.startRun(k.id); if (S.run) GS.run++; }
+  const T = (g) => G.GEM[g.k][1], val = (g) => G.GV(g.k, g.lv) * (G.GCD[g.k] ? 4 / G.GCD[g.k] : 1);
+  for (const l of G.GSL) {
+    const cur = S.gs[l], c = S.gb.filter((g) => T(g) === 'a' && !G.GSL.some((m) => m !== l && S.gs[m] && S.gs[m].k === g.k)).sort((a, b) => val(b) - val(a))[0];
+    if (c && (!cur || val(c) > val(cur) * 1.05)) G.gemPut(c.id, l);
+    const it = S.eq[l], a = S.gs[l]; if (!it || !it.so || !a) continue;
+    for (let i = 0; i < it.so.length; i++) if (!it.so[i]) { const p = S.gb.filter((g) => T(g) === 's' && G.GEM[g.k][5] !== undefined && (!G.GEM[g.k][5] || G.GEM[g.k][5].split(' ').includes(a.k)) && !it.so.some((x) => x && x.k === g.k)).sort((x, y) => y.lv - x.lv)[0]; if (p) G.gemSo(p.id, it, i); }
+  }
+  if (S.hero && (!S.gs.wp || G.GEM[S.gs.wp.k][5] !== S.hero)) { const h = S.gb.filter((g) => T(g) === 'h' && G.GEM[g.k][5] === S.hero).sort((a, b) => b.lv - a.lv)[0]; if (h) G.gemPut(h.id, 'wp'); }
+  const on = () => [...Object.values(S.gs), ...G.GSL.flatMap((l) => (S.eq[l] && S.eq[l].so) || [])].filter((g) => g && g.lv < 20);
+  let bud = S.sh / 2;
+  for (let n = 0; n < 200; n++) { const g = on().sort((a, b) => a.lv - b.lv)[0]; if (!g) break; const c = G.GUC(g.lv); if (c > bud || !G.gemUp(g)) break; bud -= c; GS.up++; }
+  S.gb = S.gb.filter((g) => { if (T(g) === 'h' && G.GEM[g.k][5] !== S.hero) return true; const keep = S.gb.filter((x) => x.k === g.k).sort((a, b) => b.lv - a.lv)[0] === g; return keep; }); // 重複的只留最高等級（分解）
+};
 for (let m = 1; m <= MIN; m++) {
   G.step(60);
+  if (GEMS) gemWork();
   S.auto = true;
   G.equipAll();
   if (CRAFT) {
@@ -98,7 +117,7 @@ for (let m = 1; m <= MIN; m++) {
     G.recalc();
   }
   // 背包整理：留傳奇與套裝，其餘分解（經過英雄的分解效果）
-  S.inv = S.inv.filter((i) => { if (i.r >= 3) return true; S.sh += 1; G.forge && G.forge(i, 1); return false; }).slice(-20);
+  S.inv = S.inv.filter((i) => { if (i.r >= 3) return true; G.unSo(i); S.sh += 1; G.forge && G.forge(i, 1); return false; }).slice(-20);
   // 轉生策略：本輪 10 分鐘沒有新高就轉生，精華買最便宜的天賦
   if (S.mx > bestMx) { bestMx = S.mx; bestAt = m; }
   if (REB && G.ESS(S.mx) > 0 && m - bestAt >= 10) {
@@ -124,5 +143,6 @@ for (let m = 1; m <= MIN; m++) {
   }
 }
 console.log('到達樓層（分鐘）', JSON.stringify(reach));
+if (GEMS) console.log(`寶石：鑰石挑戰 ${GS.run} 次、升級 ${GS.up} 次｜鑲著`, JSON.stringify(Object.fromEntries(Object.entries(S.gs).filter((e) => e[1]).map(([l, g]) => [l, g.k + g.lv + (S.eq[l] && S.eq[l].so ? '+' + S.eq[l].so.filter(Boolean).map((x) => x.k + x.lv).join('/') : '')]))));
 console.log('天賦', JSON.stringify(S.tal), '累計精華', S.essT);
 console.log(`淬鍊：${TS.n} 次、花 ${TS.c} 混沌、升階 ${TS.up}、掉階 ${TS.dn}、升到 T0 ${TS.z}｜身上詞綴階級`, JSON.stringify(Object.values(S.eq).filter(Boolean).flatMap((i) => i.a.map((x) => (x.t == null ? 'o' : 'T' + x.t))).reduce((o, k) => ((o[k] = (o[k] || 0) + 1), o), {})));
