@@ -444,8 +444,8 @@ function swing(tg){let d=ST.dmg*(preL>0?.5:1);const cr=R()*100<ST.cc;if(cr)d*=ST
   if(VX()){fx({k:'sl',x:H.x,y:H.y,a:Math.atan2(tg.y-H.y,tg.x-H.x),r:D(H,tg),c:cr?'#ffd23a':'#ffb35c',d:170});if(ST.area>0)fx({k:'ring',x:tg.x,y:tg.y,r:sr,c:'#ffb35c',d:180,w:1})}else fx({k:'ring',x:tg.x,y:tg.y,r:sr,c:cr?'#ffd23a':'#ffb35c',d:180,w:cr?3:2});
   let l=tg;for(let i=0;i<ST.chain;i++){const n=nearest(l,hs);if(!n||D(l,n)>130)break;hitE(n,d*(ST.u.chainF?1:.7),'hit');hs.add(n);bolt(l.x,l.y,n.x,n.y,'#9fd3ff',220);l=n}
   if(cr&&ST.u.critN&&ST.nova&&nC<=0){nC=1;nova()}S.hp=Math.min(ST.mhp,S.hp+ST.loh)}
-// 範圍加成算面積：半徑 ×√倍率，最多 ×2.4（曾經新星＋1 級擴散就全場）
-function AR(b,k){return b*Math.min(2.4,Math.sqrt(Math.max(.1,1+ST.area/100)*(k?SG(k).ar:1)))}
+// 範圍加成算面積：半徑 ×√倍率（曾經直接乘半徑，新星＋1 級擴散就全場）
+function AR(b,k){return b*Math.sqrt(Math.max(.1,1+ST.area/100)*(k?SG(k).ar:1))}
 function nova(){const r=AR(85,'nova');for(const e of EN)if(D(H,e)<=r+e.r){hitE(e,ST.dmg*ST.nova/100*ST.skm,'nova');e.fz=1.2}fx({k:'ring',x:H.x,y:H.y,r,c:'#9fd3ff',d:420,w:3});if(VX()){fx({k:'wave',x:H.x,y:H.y,r,c:'#9fd3ff',d:380});burst(H.x,H.y,'#cfeeff',16,r*2.6,{k:'s',d:400});gd({x:H.x,y:H.y,r,k:'fr',d:1400})}}
 const SG=k=>ST.sg[k]||SG0;
 // 技能擊中＋「連鎖」輔助：從被打中的敵人彈到附近沒打過的敵人（70%）
