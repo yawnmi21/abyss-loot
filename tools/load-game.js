@@ -25,7 +25,7 @@ module.exports = function loadGame({ save = null, width = 360, height = 300, fx 
   });
   const el = (id) => ({
     id, style: {}, classList: { add() {}, remove() {} }, setAttribute() {}, addEventListener() {}, firstChild: {}, dataset: {},
-    innerHTML: '', textContent: '',
+    innerHTML: '', textContent: '', querySelectorAll: () => [], querySelector: () => null,
     clientWidth: id === 'cv' ? width : 0, clientHeight: id === 'cv' ? height : 0,
     getContext: () => ctx2d,
   });

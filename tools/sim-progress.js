@@ -16,6 +16,8 @@ const G = load();
 const S = G.S;
 const HERO = (args.find((a) => a.startsWith('--hero=')) || '').slice(7);
 if (HERO) { const [k, b = '0000'] = HERO.split(':'); S.hero = k; S.hb = { [k]: [...b].map((c) => (c === '0' ? null : c)) }; S.salv = { 0: true, 1: true, 2: true }; G.recalc(); }
+// 天賦盤：--tree=路的順序（預設 wdasm），每條路照編號點，大節點 8 點後點；--no-tree 不點
+const TREE = !args.includes('--no-tree'), TREE_ORDER = [...((args.find((a) => a.startsWith('--tree=')) || '--tree=wdasm').slice(7))].flatMap((p) => [0, 1, 2, 3, 4, 5, 6, 8, 10, 9, 11].map((i) => p + i));
 const reach = {};
 // --loot 用：換裝紀錄與戰力拆解
 let seen = new Set(), upD = 0, upC = 0, enSp = 0;
@@ -98,6 +100,7 @@ for (let m = 1; m <= MIN; m++) {
   G.step(60);
   if (GEMS) gemWork();
   S.auto = true;
+  if (TREE) for (const k of TREE_ORDER) G.tpBuy(k);
   G.equipAll();
   if (CRAFT) {
     for (const it of [...S.inv]) if (it.r === 1 && S.c.al > 0) G.craft(it, 'al');
@@ -105,7 +108,7 @@ for (let m = 1; m <= MIN; m++) {
     tryCraft('dv', (x) => x && x.r >= 2 && x.a.some((a) => a.t));
     chaosWork();
     temperAll();
-    if (S.hero === 'cor') tryCraft('vo', (x) => x && x.r >= 2 && !x.cor); // 腐化之子：把身上裝備拿去腐化（變好才換上）
+    if (S.hero === 'cor') for (const x of Object.values(S.eq)) { const c = x && x.r >= 1 && !x.em && !x.cor ? Math.round(30 * (1 + x.il / 10)) * 3 : 0; if (c && S.sh >= c * 2) { S.sh -= c; x.em = 1; } } // 腐化之子：身上裝備刻侵蝕印記
     G.equipAll();
     // 碎片：優先強化身上最便宜的一件
     for (let g = 0; g < 200; g++) {

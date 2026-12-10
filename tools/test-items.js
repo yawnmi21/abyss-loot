@@ -15,7 +15,7 @@ for (let i = 0; i < 3000; i++) { const it = G.mk(150, 2); for (const x of it.a) 
 assert(t0 > 0, '物品等級 150 應該能出 T0');
 // 4. 元素轉換：主題弱點 +12%、抗性 −20%、精英抗性 −20%；純物理在抗物理的樓層 ×0.8
 const B = require('./builds')(G, 60), eq = B['均衡基準（單手劍＋盾）']();
-S.f = 50; G.setEq(eq); assert.deepStrictEqual(G.tres(), ['li', 'ph']); assert(Math.abs(G.emul({}) - 0.8) < 1e-9);
+S.f = 50; G.setEq(eq); assert.deepStrictEqual(G.tres(), [['ho', 'li'], ['sh', 'ph']]); assert(Math.abs(G.emul({}) - 0.8) < 1e-9);
 eq.am.a.push({ k: 'cvl', v: 60, t: 1 }); G.setEq(eq); assert(Math.abs(G.emul({}) - (0.4 * 0.8 + 0.6 * 1.12)) < 1e-9);
 assert(Math.abs(G.emul({ er: 'li' }) - (0.4 * 0.8 + 0.6 * 0.92)) < 1e-9);
 assert(Math.abs(G.emul({}, 'fi') - 1) < 1e-9 && Math.abs(G.emul({ er: 'co' }, 'co') - 0.8) < 1e-9); // 固定元素技能
@@ -26,13 +26,23 @@ eq.am.u = 'pierce'; G.setEq(eq); assert(Math.abs(G.emul({ er: 'li' }) - (0.4 * 0
 G.setEq(eq);
 // 每種傷害：全部主題、守衛主題（奇數）各自弱點與抗性次數相同
 const TR = []; for (let f = 1; f <= 40; f += 5) { S.f = f; TR.push(G.tres()); }
-for (const k of ['ph', 'fi', 'co', 'li']) for (const set of [TR, TR.filter((_, i) => i % 2)]) assert(set.filter((x) => x[0] === k).length === set.filter((x) => x[1] === k).length, k);
-eq.am.a.push({ k: 'cvc', v: 100, t: 1 }); G.setEq(eq); const cv = G.ST().cv; assert(Math.abs(cv.ph + cv.fi + cv.co + cv.li - 1) < 1e-9 && cv.ph === 0);
+for (const k of ['ph', 'fi', 'co', 'li', 'po', 'sh', 'vo', 'ho']) for (const set of [TR, TR.filter((_, i) => i % 2)]) { const a = set.filter((x) => x[0].includes(k)).length, b = set.filter((x) => x[1].includes(k)).length; assert(a === b && a === (set === TR ? 2 : 1), k); }
+eq.am.a.push({ k: 'cvc', v: 100, t: 1 }); G.setEq(eq); const cv = G.ST().cv; assert(Math.abs(Object.values(cv).reduce((a, x) => a + x, 0) - 1) < 1e-9 && cv.ph < 1e-9);
 // 5. 裝備方案：切換後原本的裝備保留在方案裡，切回來完全還原；沒有天賦時不能切
 S.tal = {}; G.setEq(B['均衡基準（單手劍＋盾）']()); const wp0 = S.eq.wp; G.swLo(1); assert.strictEqual(S.eq.wp, wp0);
 S.tal = { lo: 2 }; G.swLo(1); assert(!S.eq.wp && S.li === 1 && S.lo[0].wp === wp0);
 G.swLo(2); assert(S.li === 2 && S.lo[1] && !S.lo[2]); G.swLo(0); assert(S.eq.wp === wp0 && S.li === 0 && S.lo[0] === null);
 G.swLo(3); assert.strictEqual(S.li, 0);
+// 調整沒在使用的方案：裝備換到那一套，使用中的裝備、面板、生命都不變，也不會掉件或重複
+{ const w = { id: 990001, s: 'wp', b: 0, il: 60, r: 0, m: 1, a: [], imp: G.mkImp('wp', 0, 60) }; S.inv = [w]; S.lo = [null]; G.recalc(); S.hp = G.ST().mhp;
+  const A0 = G.ST().A, hp = S.hp, eq = S.eq; G.setTab('inv'); G.setLo(1);
+  G.clk({ dataset: { id: String(w.id) } }); G.inLo(() => G.setSel(w.id)); G.inLo(() => G.act('eq'));
+  assert(S.eq === eq && S.li === 0 && S.lo[0] === null && S.lo[1].wp === w && !S.inv.length);
+  assert.strictEqual(G.ST().A, A0); assert.strictEqual(S.hp, hp);
+  G.inLo(() => { G.setSel(w.id); G.act('un'); }); assert(S.inv[0] === w && !S.lo[1].wp && S.eq === eq);
+  G.inLo(() => G.equipAll()); assert(S.lo[1].wp === w);
+  assert.throws(() => G.inLo(() => { throw new Error('x'); })); assert(S.eq === eq && S.li === 0);
+  G.setTab('shop'); G.inLo(() => assert(S.eq === eq)); G.setLo(-1); G.setTab('char'); S.inv = []; S.lo = []; }
 // 6. 分部位詞綴：新掉落的詞綴都在該部位清單內；前後綴各 ≤3、不再出舊技能詞綴；頭盔、胸甲、手套、鞋子的稀有約 10% 有主動寶石等級
 const kind = (x) => G.AFK[x.k][4]; let rare = 0, sk = 0;
 for (let i = 0; i < 6000; i++) {
@@ -79,3 +89,23 @@ console.log('鎖定換裝 OK');
 for (const [n, t] of [[8520, '8,520'], [12500, '12.5k'], [3.4e6, '3.40M'], [125e9, '125B'], [1e12, '1.00aa'], [4.21e15, '4.21ab'], [1e36, '1.00ai'], [1e90, '1.00ba'], [Infinity, '∞'], [-2.5e12, '-2.50aa']]) assert.strictEqual(G.fmt(n), t, String(n));
 console.log('數字單位 OK');
 console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、元素轉換 4 項、裝備方案、分部位詞綴（稀有寶石等級 '+(sk/rare*100).toFixed(1)+'%）');
+// 太古可以用神聖石重骰：留在 T0、數值在範圍內；全滿的太古介面不給用（重骰只會變差）
+{ let it; do it = G.mk(120, 2); while (it.a.filter((x) => !G.AFK[x.k][5]).length < 4); for (const x of it.a) if (!G.AFK[x.k][5]) { x.t = 0; x.v = 1; } assert(G.prChk(it) && it.pr);
+  S.c.dv = 5; assert(G.craft(it, 'dv') && S.c.dv === 4); for (const x of it.a) if (!G.AFK[x.k][5]) assert(x.t === 0 && x.v > 1, x.k); }
+console.log('太古神聖石 OK');
+// 選中的詞綴是 T0 或沒有階級（舊詞綴）時，裝備詳情要畫得出來（曾拋錯，看起來像自動打造沒反應）
+for (const t of [0, undefined, 3]) { const it = G.mk(110, 2); it.a[0].t = t; S.inv = [it]; G.setSel(it.id); G.setTp(0); G.act('lk'); S.inv = []; G.setSel(null); }
+console.log('詳情面板 T0 OK');
+// v2：底材詞綴池、互斥、異常、穿透
+for (const s in G.BASES) G.BASES[s].forEach((_, b) => { const L = G.AF.filter((a) => G.okAf(s, a[0], b)); assert(L.length >= 13 && L.length <= 24, `${s}${b} ${L.length}`); for (const g of 'ps') assert(L.filter((a) => a[4] === g).length >= 3, s + b + g); });
+for (let i = 0; i < 5000; i++) { const it = G.mk(100, 2); for (const x of it.a) assert(G.okAf(it.s, x.k, it.b), it.s + it.b + x.k); assert(it.a.filter((x) => x.k.startsWith('cv')).length <= 1); assert(it.a.filter((x) => ['arp', 'pel', 'pro', 'par'].includes(x.k)).length <= 1); assert(it.a.every((x) => x.v > 0 && Number.isFinite(x.v))); }
+{ const b = require('./builds')(G, 60), e = b['均衡基準（單手劍＋盾）'](); S.f = 11; G.setEq(e); const p0 = G.emul({}); S.f = 1; const n0 = G.emul({}); e.wp.a.push({ k: 'arp', v: 100, t: 1 }); G.setEq(e); assert(Math.abs(G.emul({}) - 1 / 0.85) < 1e-9 && Math.abs(n0 - 1) < 1e-9 && Math.abs(p0 - 1.12) < 1e-9);
+  for (const k of ['psn', 'bld', 'rft', 'jdg', 'wth', 'shk', 'frz', 'tru', 'lee', 'rmx', 'fdr', 'ctk', 'rec']) { const A0 = G.ST().A * G.ST().D; e.wp.a.push({ k, v: 10, t: 1 }); G.setEq(e); assert(G.ST().A * G.ST().D > A0 * (1 - 1e-9) && Number.isFinite(G.ST().A), k); }
+  S.f = 30; G.step(120); assert(Number.isFinite(S.hp) && G.EN().every((x) => Number.isFinite(x.hp))); }
+console.log('v2 詞綴池 OK');
+// 新傳奇：裂創流血疊加但不超過單次 3 倍、瘟源傳染、星核讓技能暴擊；魔法詞綴部位
+{ for (const s of ['gl', 'rg']) assert(G.okAf(s, 'isp') && G.okAf(s, 'cdr')); assert(G.okAf('am', 'cdr'));
+  G.setEq(B['流血物理']()); const st = G.ST(), mkE = (x) => ({ x, y: 50, r: 8, hp: 1e15, max: 1e15, ty: 'n' }); st.u = { wound: 1 }; st.cc = 0; G.EN().length = 0;
+  const e = mkE(50); G.EN().push(e); G.hitE(e, 1000, 'hit'); const one = e.gv; for (let i = 0; i < 20; i++) G.hitE(e, 1000, 'hit'); assert(e.gv > one * 1.5 && e.gv <= one * 3.7, e.gv / one);
+  G.setEq(B['技能觸發（秘術師）']()); const t = G.ST(); t.cc = 100; t.tru = 0; t.u = {}; const a = mkE(50), b = mkE(50); G.hitE(a, 1000, 'nova'); t.u = { star: 1 }; G.hitE(b, 1000, 'nova');
+  assert(Math.abs((1e15 - b.hp) / (1e15 - a.hp) - (1 + (t.cm / 100 - 1) / 2)) < .05); G.EN().length = 0; console.log('新傳奇 OK'); }

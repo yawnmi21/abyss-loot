@@ -48,13 +48,12 @@ const piece = (s, n, r = 2) => { let it; do it = G.mk(100, r); while (it.s !== s
   assert(G.gemPut(S.gb.find((x) => x.k === 'ashA').id, 'wp')); assert(G.ST().hg === null, '不是餘燼祭司時英雄寶石不生效');
   S.hero = 'ash'; G.recalc(); assert(G.ST().hg && G.ST().hg.k === 'ashA'); S.hero = null; G.recalc(); }
 
-// 5. 打造出太古：4 條以上一般詞綴全部 T0；工藝詞綴不算；腐化過的不行；太古腐化只拿特殊詞綴或不變
+// 5. 打造出太古：4 條以上一般詞綴全部 T0；工藝詞綴不算；腐化過的不行
 { const it = piece('bt', 1); it.a = ['life', 'arm', 'ms', 'reg'].map((k) => ({ k, v: 100, t: 0 })); it.pr = 0; it.cor = 0; it.imp = it.imp.filter((x) => !x.c);
   const c2 = JSON.parse(JSON.stringify(it)); c2.a[3].t = 1; assert(!G.prChk(c2, 1));
   const c3 = JSON.parse(JSON.stringify(it)); c3.a[3].cr = 1; assert(!G.prChk(c3, 1), '工藝詞綴不算 → 只剩 3 條');
   const c4 = JSON.parse(JSON.stringify(it)); c4.cor = 1; assert(!G.prChk(c4, 1));
-  assert(G.prChk(it, 1) && it.pr === 1 && it.so.length === 2 && /^太古/.test(it.n));
-  for (let i = 0; i < 400; i++) { const x = JSON.parse(JSON.stringify(it)), m = G.corrupt(x); assert(x.a.length === 4 && x.a.every((y) => y.t === 0), m); assert(/特殊詞綴|沒有變化/.test(m), m); } }
+  assert(G.prChk(it, 1) && it.pr === 1 && it.so.length === 2 && /^太古/.test(it.n)); }
 
 // 6. 鑰石掉落分層與起始等級；寶石袋滿了自動分解
 { const ty = (lv) => { const t = new Set(); S.gb = []; S.tal.gb = 3; for (let i = 0; i < 400; i++) { const x = G.gemDrop(lv); if (x) t.add(G.GEM[x.k][1]); S.gb = []; } return [...t].sort().join(''); };

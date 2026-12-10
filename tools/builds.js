@@ -28,9 +28,12 @@ module.exports = function builds(G, IL) {
     '火焰轉換': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'burn', 'as', 'cc', 'cvf']), am: it('am', 0, ['flat', 'inc', 'burn', 'as', 'cc', 'cvf']) }),
     '冰冷轉換': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvc']), am: it('am', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvc']) }),
     '閃電轉換': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvl']), am: it('am', 0, ['flat', 'inc', 'life', 'as', 'cc', 'cvl']) }),
+    '流血物理': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'iph', 'bld', 'as', 'cc', 'cm']), gl: it('gl', 0, ['flat', 'bld', 'life', 'as', 'cc', 'rf']), am: it('am', 0, ['flat', 'iph', 'bld', 'as', 'cc', 'cm']) }),
+    '技能暴擊': () => { const e = BUILDS['技能觸發（秘術師）'](); for (const l of ['wp', 'am', 'r1', 'r2', 'gl']) { const b = e[l].b, s = e[l].s; e[l] = it(s, b, [...(s === 'gl' ? ['flat', 'isp', 'life'] : s === 'rg' ? ['flat', 'inc', 'isp'] : ['flat', 'inc', 'skd']), 'cdr', 'cc', 'cm'].filter((k) => s !== 'wp' || k !== 'cdr')); } return e; },
+    ...Object.fromEntries([['毒素', 'cvp'], ['暗影', 'cvs'], ['虛空', 'cvv'], ['神聖', 'cvh']].map(([n, k]) => [n + '轉換', () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'life', 'as', 'cc', k]), am: it('am', 0, ['flat', 'inc', 'life', 'as', 'cc', k]) })])),
     '三元素混合': () => ({ ...BUILDS['均衡基準（單手劍＋盾）'](), wp: it('wp', 0, ['flat', 'inc', 'as', 'cvf', 'cvc', 'cvl']), am: it('am', 0, ['flat', 'inc', 'as', 'cvf', 'cvc', 'cvl']) }),
   };
   // 呼叫範本時一併設定寶石（S.gs）；其他流派清空，避免上一個流派的寶石留著
-  for (const n of Object.keys(BUILDS)) { const f = BUILDS[n]; BUILDS[n] = () => { const eq = f(); G.S.gs = {}; for (const [l, k] of Object.entries(GEMS[n] || {})) G.S.gs[l] = { id: id++, k, lv: GLV }; return eq; }; }
+  for (const n of Object.keys(BUILDS)) { const f = BUILDS[n]; BUILDS[n] = () => { const eq = f(); G.S.gs = {}; for (const [l, k] of Object.entries(GEMS[n] || (n === '技能暴擊' && GEMS['技能觸發（秘術師）']) || {})) G.S.gs[l] = { id: id++, k, lv: GLV }; return eq; }; }
   return BUILDS;
 };
