@@ -25,6 +25,11 @@ const fin = (G, m) => { const t = G.ST(); for (const k of ['A', 'D', 'dmg', 'mhp
 }
 { // 決鬥點名血最厚的
   const G = fresh(); G.S.tp = { w10: 1 }; G.step(10); const en = G.EN(), d = G.tst().DUEL; if (en.length) assert(d && en.includes(d));
+  // 走向決鬥對象，不是最近的那隻
+  G.H.x = 180; G.H.y = 150; en.length = 0; G.S.hp = G.ST().mhp;
+  const foe = (x, max) => ({ ty: 'n', mx: { ph: 1 }, x, y: 150, hp: max, max, atk: 0, aps: 0.1, at: 0, ab: 0, spd: 0, r: 8, in: 1, bt: 0, bd: 0, sl: 0, sp: 0, fz: 0, ot: 0 });
+  const big = foe(340, 1e12); en.push(foe(80, 1e11), big); for (let i = 0; i < 20; i++) G.tick(0.05);
+  assert.strictEqual(G.tst().DUEL, big); assert(G.H.x > 200, '要走向決鬥對象：' + G.H.x);
 }
 { // 石像：不受傷，結束後解除
   const G = fresh(); G.S.tp = { d10: 1 }; let on = 0; for (let i = 0; i < 400; i++) { G.step(0.05); if (G.tst().ston > 0) { on++; const h = G.S.hp; G.hurt(1e12, G.EN()[0], { ph: 1 }); assert(G.S.hp === h, '石像要擋下'); } }

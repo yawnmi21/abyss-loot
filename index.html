@@ -141,7 +141,7 @@ button small{display:block;font:400 12px/1.35 var(--f);opacity:.7;margin-top:1px
 <div class="sheet" id="sh" hidden></div>
 <script>
 {
-const VER='v2.2'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
+const VER='v2.3'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+'%';
 // B 之後每 ×1000 用字母單位 aa、ab…az、ba…（double 上限約 1e308 ＝ cs）；M 以上 3 位有效數字
@@ -236,7 +236,7 @@ const GVT=v=>v<1?v.toFixed(2).replace(/0$/,''):String(Math.round(v));
 const sOk=(s,a)=>!GEM[s][5]||GEM[s][5].split(' ').includes(a);// 這個輔助對這個技能有沒有效果
 const GL0=lv=>lv<50?1:Math.min(10,2+Math.floor((lv-50)/20));// 鑰石掉落的寶石等級：第 50 層起提高
 // 升級（v1.84 拉慢成型）：碎片 40×1.5^(lv-1)，升 16 級起 ×2；每級都要通貨，GUXN[目前等級-1]。分解只退碎片
-const GUXN=[2,3,4,5,2,3,4,5,6,3,4,5,6,8,15,20,25,30,40],GUC=lv=>Math.ceil(40*1.5**(lv-1)*(1+S.mx/50)*(lv>=15?2:1)),GUX=lv=>lv>=GMAX?null:[lv<5?'ch':lv<10?'dv':'ex',GUXN[lv-1]],GSH=g=>Math.ceil(20*1.5**(g.lv-1)*(1+S.mx/50)*(g.lv>=16?2:1));
+const GUXN=[2,3,4,5,2,3,4,5,6,3,4,5,6,8,15,20,25,30,40],GUC=lv=>Math.ceil(40*1.5**(lv-1)*(1+Math.max(S.best||0,S.mx)/50)*(lv>=15?2:1)),GUX=lv=>lv>=GMAX?null:[lv<5?'ch':lv<10?'dv':'ex',GUXN[lv-1]],GSH=g=>Math.ceil(20*1.5**(g.lv-1)*(1+Math.max(S.best||0,S.mx)/50)*(g.lv>=16?2:1));
 const GCAP=()=>20+10*(S.tal.gb||0),HG=k=>ST&&ST.hg&&ST.hg.k===k?ST.hg.v:0;
 const TX={...Object.fromEntries(AF.map(a=>[a[0],a[1]])),wdmg:'武器傷害 {v}',blk:'+{v}% 格擋率'};
 const TB=[[1,.55,.7,40],[10,.7,.8,30],[25,.8,.9,18],[45,.9,1.05,9],[70,1.05,1.2,3],[100,1.25,1.4,1]];// 最後一階是 T0（t:0），舊詞綴沒有 t
@@ -374,7 +374,7 @@ if(S.v===1){S.v=2;S.c.au=0;S.c.dv=0;S.es=0;if(S.eq.rg){S.eq.r1=S.eq.rg;delete S.
   const fix=it=>{it.b=0;it.m=it.r===3?1.25:it.r===4?1.15:1;it.imp=mkImp(it.s,0,it.il);for(const a of it.a)if(a.t==null)a.t=0};
   S.inv.forEach(fix);Object.values(S.eq).forEach(x=>x&&fix(x));S.log.unshift(['裝備系統已更新：舊裝備保留詞綴，標示為「舊」，可用混沌石重洗。','grn'])}
 
-if(S.tp==null){S.tp={};S.tpr=1}if(S.lon==null)S.lon=[];if(S.ac==null)S.ac={k:[],t:2,kp:0,mx:300};if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.sd==null)S.sd=0;if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo>0){S.sh+=75*S.c.vo;S.log.unshift([`腐化改版：腐化石 ×${S.c.vo} 換成 ${75*S.c.vo} 碎片`,'grn'])}S.c.vo=0;if(S.wk==null){S.wk=Math.floor((Math.max(S.best||0,S.mx)-1)/100);S.bl=[0,0,0,0,0];S.wt=3}if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.jr==null)S.jr=[1,1,1,0,0];if(S.bk==null){S.bk={};S.bi=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}if(S.sk==null){S.sk='base';S.h8={};S.skn=1;if(S.hero&&S.lv>=80)S.h8[S.hero]=1}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
+if(S.tp==null){S.tp={};S.tpr=1}if(S.lon==null)S.lon=[];if(S.ac==null)S.ac={k:[],t:2,kp:0,mx:300};if(S.sort==null){S.sort='up';S.flt='all';S.min=0}if(S.sd==null)S.sd=0;if(S.hold==null){S.hold=0;S.ae=false}if(S.c.vo>0){S.sh+=75*S.c.vo;S.log.unshift([`腐化改版：腐化石 ×${S.c.vo} 換成 ${75*S.c.vo} 碎片`,'grn'])}S.c.vo=0;if(S.wk==null){S.wk=Math.floor((Math.max(S.best||0,S.mx)-1)/100);S.bl=[0,0,0,0,0];S.wt=3}if(S.c.es==null)S.c.es=0;if(S.hb==null){S.hero=null;S.hb={};S.hsw=false;S.fh=0}if(S.ex==null)S.ex={};if(S.mk==null)S.mk=0;if(S.mkf==null)S.mkf=S.f;if(S.fk==null){S.fk=[];S.fn=1;S.fs={}}if(S.jr==null)S.jr=[1,1,1,0,0];if(S.bk==null){S.bk={};S.bi=0}if(S.ks==null){S.ks=[];S.kb=0;S.run=null}if(S.lo==null){S.lo=[];S.li=0}if(S.sk==null){S.sk='base';S.h8={};S.skn=1;if(S.hero&&S.lv>=80)S.h8[S.hero]=1}for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===2&&it.n&&SUF[it.s]&&!SUF[it.s].includes(it.n.slice(-2)))it.n=it.n.slice(0,-2)+pick(SUF[it.s]);
 for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&it.u&&UNQ[it.u])it.n=(it.pr?'太古':'')+uNm(it);
 if(S.uq==null){S.uq={};for(const it of [...Object.values(S.eq),...S.lo.flatMap(e=>e?Object.values(e):[]),...S.inv])if(it&&it.r===3&&!it.u){it.u=pick(UK);S.uq[it.u]=1}}if(S.tal==null){S.tal={};S.ess=0;S.essT=0;S.reb=0;S.best=S.mx}
 if(S.c.so==null)S.c.so=0;if(S.gb==null){S.gb=[];S.gs={};gemMig()}
@@ -480,14 +480,16 @@ function kill(e){S.kc=(S.kc||0)+(e.mini?0:1);deathFx(e);if(ST.ab.a3&&BUG.length<
   while(S.xp>=Math.floor(15*1.22**S.lv)){S.xp-=Math.floor(15*1.22**S.lv);S.lv++;if(S.lv>=80&&S.hero)S.h8[S.hero]=1;recalc();S.hp=ST.mhp;dirty=true;log(`升級！等級 ${S.lv}`,'grn')}
   const il=f+(b?2:el?1:0),mf=ST.mf+(el?50:0)+(S.run?S.run.r:0)+(DIE===4?50:0),dr=(DIE===6?3:DIE===5?1.3:1)*ST.drop*(S.run?KDR*(1+S.run.q/100):1)*(hz?.5:1);
   let it=null;if(b&&S.run&&S.run.m.time)it=primal(mk(il,3),f);else if(R()<.0015*(1+mf/100)*(b?4:el?3:1)*dr)it=primal(mkSet(il),f);else if(b||el||R()<.3*dr)it=primal(mk(il,rollR(mf,b?2:el?1:0)),f);if(it){give(it);lootFx(e,it)}
-  if(b&&!S.run&&S.hero==='walk'&&ST.u.walkH){S.mk=Math.min(MKC(),S.mk+2);recalc()}if(b&&!S.run&&(R()<(TP('s5')?.7:.6)||S.hero==='walk'&&HB(1)==='a'&&S.mk>=10))addKey(f,ri(1,2));
+  if(b&&!S.run&&S.hero==='walk'&&ST.u.walkH){addMk(2,f);recalc()}if(b&&!S.run&&(R()<(TP('s5')?.7:.6)||S.hero==='walk'&&HB(1)==='a'&&S.mk>=10))addKey(f,ri(1,2));
   for(const c of CUR)if(R()<c[3]*(b?5:el?3:1)*(1+f/80)*(ST.drop>1?1.5:1)){S.c[c[0]]++;log(`獲得 ${c[1]}`,'dim');dirty=true}
   if(el)log(`擊殺精英 ${MT[e.ty].n}`,'dim');
   if(e.wb&&!S.run)kingWin(e.wb);
   if(++dieN>=8)rollDie();S.k++;if(S.run&&S.k>=kpf()){if(S.run.ph)runEnd(true);else{S.run.ph=1;S.k=0;clearField();log('鑰石層：守衛現身！','grn')}return}
   if(S.k>=kpf()){if(b)log(`擊敗第 ${f} 層守衛！`,'grn');if(hz){hz=false;const c=pick(CUR.slice(0,5)),n=ri(1,3),g=Math.round(20*(1+f/10));S.c[c[0]]+=n;S.sh+=g;log(`擊退怪群！獲得 ${c[1]} ×${n}、碎片 +${g}`,'grn');dirty=true}if((S.auto&&S.hold<=0)||b)nextFloor();else S.k=kpf()}}
 function MKC(){return(HB(2)==='a'?30:20)+(ST&&ST.u&&ST.u.walkH?10:0)+Math.round(HG('walkA'))}
-function nextFloor(){if(S.hero==='walk'&&!S.run&&S.k>=kpf()&&S.mk<MKC()){S.mk++;recalc();if(VX())fx({k:'ring',x:FW/2,y:FH/2,r:30,c:'#8a6bff',d:600,w:3})}S.f++;S.k=0;rollDie();if(S.f>S.mx){S.mx=S.f;if(S.mx===20&&!S.hero)log('英雄已解鎖！到「英雄」分頁選擇。','grn');S.best=Math.max(S.best,S.mx);recalc();dirty=true}clearField();if(S.f>=10&&!boss()&&R()<.12){hz=true;log(`第 ${S.f} 層：怪群來襲！`,'dim')}}
+// 印記的平均樓層 S.mkf：收束獎勵照它算，不看最深（否則回第 1 層疊滿就能領最深層的獎勵）；疊滿後新樓層仍會慢慢拉動平均
+function addMk(n,f){S.mkf=(S.mkf*S.mk+f*n)/(S.mk+n);S.mk=Math.max(S.mk,Math.min(MKC(),S.mk+n))}
+function nextFloor(){if(S.hero==='walk'&&!S.run&&S.k>=kpf()){const o=S.mk;addMk(1,S.f);if(S.mk>o)recalc();if(S.mk>o&&VX())fx({k:'ring',x:FW/2,y:FH/2,r:30,c:'#8a6bff',d:600,w:3})}S.f++;S.k=0;rollDie();if(S.f>S.mx){S.mx=S.f;if(S.mx===20&&!S.hero)log('英雄已解鎖！到「英雄」分頁選擇。','grn');S.best=Math.max(S.best,S.mx);recalc();dirty=true}clearField();if(S.f>=10&&!boss()&&R()<.12){hz=true;log(`第 ${S.f} 層：怪群來襲！`,'dim')}}
 
 const now=()=>performance.now(),D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function edge(){const sd=ri(0,3);return[sd<2?R()*FW:sd===2?-12:FW+12,sd>=2?R()*FH:sd===0?-12:FH+12]}
@@ -616,7 +618,7 @@ function bossAct(e,dt){if(e.wb)return kingAct(e,dt);const k=Math.floor(S.f/10)%B
   if(k===3&&!e.rg&&e.hp<e.max*.3){e.rg=1;e.aps*=2;e.spd*=1.5;fx({k:'ring',x:e.x,y:e.y,r:34,c:'#ff453a',d:500,w:4})}}
 // 深淵詞綴每一步的效果；gEat 是這一步靠「吃」回的血，shT 是坍縮這一步已經分攤過的傷害來源
 let gEat=0,shT={},eatT=0,eatD=0,kgT=0,ech=0;
-function tick(dt){const a=ST.ab,h0=S.hp,d0=dead;gEat=0;shT={};tick0(dt);const of=Object.keys(OFS);if(of.length){let ch=0;const has=Object.values(S.eq).some(x=>x&&x.ab==='b2');for(const i of of)if((OFS[i]-=dt)<=0||!has){delete OFS[i];ch=1}if(ch)recalc()}
+function tick(dt){S.rt=(S.rt||0)+dt;const a=ST.ab,h0=S.hp,d0=dead;gEat=0;shT={};tick0(dt);const of=Object.keys(OFS);if(of.length){let ch=0;const has=Object.values(S.eq).some(x=>x&&x.ab==='b2');for(const i of of)if((OFS[i]-=dt)<=0||!has){delete OFS[i];ch=1}if(ch)recalc()}
   if(EAT.length||eatD){eatT-=dt;const n=EAT.length;EAT=ST.ab.a0?EAT.filter(x=>(x.t-=dt)>0):[];if(EAT.length<n)eatD=1;if(eatD&&eatT<=0){eatT=3;eatD=0;recalc()}}
   if(dead>0||d0>0)return;
   if(a.b0&&S.hp>0)S.hp=Math.max(1,Math.min(S.hp,h0+gEat)-ST.mhp*.1*dt);
@@ -661,12 +663,14 @@ function tick0(dt){if(dead>0){dead-=dt;if(dead<=0){S.hp=ST.mhp;S.es=ST.es;clearF
   if(!S.run&&S.auto&&S.hold<=0&&!boss()&&S.k>=kpf()&&!EN.length)nextFloor();
   const live=EN.filter(e=>!e.mini).length,need=(S.run||(S.auto&&S.hold<=0)||boss())?kpf()-S.k:99;spT+=dt;
   const cap=Math.min(boss()?1:hz?14:MAXN(),need);if(live<cap&&spT>=SPI()){spT=0;if(boss())spawnE('B');else{const[x,y]=edge(),n=Math.min(cap-live,1+Math.floor(S.f/25));for(let i=0;i<n;i++)spawnE(pickType(),x+R()*24-12,y+R()*24-12)}}// 深層成群出現，範圍流派才有發揮空間
-  const dz=DZ.find(z=>D(H,z)<z.r+H.r+4),tg=nearest(H),reach=H.r+AR(14)+(ST.ab.b4?24:0)+ST.rng,hs=70*(1+ST.ms/100)*(PA.co>0?.8:1)*dt;
+  const dz=DZ.find(z=>D(H,z)<z.r+H.r+4),nr=nearest(H),reach=H.r+AR(14)+(ST.ab.b4?24:0)+ST.rng,hs=70*(1+ST.ms/100)*(PA.co>0?.8:1)*dt;
+  // 死亡決鬥：走向鎖定的 go；還搆不到時先打最近的 nr
+  const go=DUEL&&DUEL.hp>0&&EN.includes(DUEL)?DUEL:nr,tg=go&&D(H,go)>reach+go.r+1?nr:go;
   const still=ston>0||vanT>0,mute=vanT>0||ston>0&&!ST.tf.d;if(still);else if(dz){const d=D(H,dz)||1;H.x+=(H.x-dz.x)/d*hs*1.3;H.y+=(H.y-dz.y)/d*hs*1.3}
   else if(hopT>0){hopT-=dt;H.x+=hopX*dt;H.y+=hopY*dt}
-  else if(tg&&ST.rng>=RGF&&hopC<=0&&D(H,tg)<=tg.r+H.r+6)hop(tg);
+  else if(nr&&ST.rng>=RGF&&hopC<=0&&D(H,nr)<=nr.r+H.r+6)hop(nr);
   else{const p=dodge();if(p){const v=Math.hypot(p.vx,p.vy),c=(H.x-p.x)*p.vy-(H.y-p.y)*p.vx>0?1:-1;H.x+=p.vy/v*c*hs;H.y-=p.vx/v*c*hs}
-  else if(tg)stepTo(H,tg,hs,reach+tg.r-2);else stepTo(H,{x:FW/2,y:FH/2},40*dt,0)}
+  else if(go)stepTo(H,go,hs,reach+go.r-2);else stepTo(H,{x:FW/2,y:FH/2},40*dt,0)}
   H.x=Math.max(H.r,Math.min(FW-H.r,H.x));H.y=Math.max(H.r,Math.min(FH-H.r,H.y));
   const iv=1/ST.aps/(PA.co>0?.85:1)/(S.hero==='blood'&&HB(0)==='b'&&S.hp<ST.mhp*.5?1.25:1);pT=Math.min(pT+dt,iv);
   if(S.hero==='ash')ashTick(dt);else if(S.hero==='smith')smithTick(dt);else if(S.hero==='twin')twinTick(dt);else if(S.hero==='blood')bloodTick(dt);
@@ -881,9 +885,9 @@ function render0(){dirty=false;
     <p class="dim" style="margin-top:10px;font-size:13px">鎖定、強化、刻印的裝備會保留。</p></div>
     ${(n=>`<button id="bAll" style="width:100%;margin-bottom:12px" ${n?'':'disabled'}>照規則分解背包<small>${n?n+' 件':'沒有要分解的'}</small></button>`)(S.inv.filter(autoSalv).length)}
     <div class="box">${li('自動換裝','有更好的裝備時自動穿上',sw(S.ae,'id="bAE"'))}</div>`;
-  else if(v==='reb')h=`<div class="box"><h3>深淵轉生</h3><div class="kv"><div><span>這輪最深</span><b>${S.mx} 層</b></div><div><span>歷史最深</span><b>${S.best} 層</b></div><div><span>已轉生</span><b>${S.reb} 次</b></div><div><span>現在轉生可得</span><b>${fmt(ESS(S.mx))} 精華</b></div></div>
+  else if(v==='reb')h=`<div class="box"><h3>深淵轉生</h3><div class="kv"><div><span>這輪最深</span><b>${S.mx} 層</b></div><div><span>歷史最深</span><b>${S.best} 層</b></div><div><span>已轉生</span><b>${S.reb} 次</b></div><div><span>現在轉生可得</span><b>${fmt(RG())} 精華</b></div></div>
     <p class="dim" style="margin:10px 0 12px">樓層與等級歸零，其餘保留。</p>
-    <button id="bReb" class="${armReb?'on':'pri'}" style="width:100%" ${ESS(S.mx)<=0?'disabled':''}>${ESS(S.mx)<=0?'轉生<small>到第 30 層才能轉生</small>':armReb?'再按一次確認轉生':`轉生<small>+${fmt(ESS(S.mx))} 精華</small>`}</button></div>
+    <button id="bReb" class="${armReb?'on':'pri'}" style="width:100%" ${S.mx<30?'disabled':''}>${S.mx<30?'轉生<small>到第 30 層才能轉生</small>':armReb?'再按一次確認轉生':`轉生<small>+${fmt(RG())} 精華</small>`}</button></div>
     <div class="sec"><b>精華強化</b> 精華 ${fmt(S.ess)}</div><div class="box">${TAL.map(t=>{const L=TL(t[0]),mx=t[5]&&L>=t[5],c=tcost(t[0]);return li(`<b>${t[1]}</b> <span class="dim">${t[5]?L+'/'+t[5]:'Lv '+L}</span>`,t[2]+(t[5]?`<span class="lvp">${Array.from({length:t[5]},(_,i)=>`<i class="${i<L?'f':''}"></i>`).join('')}</span>`:''),mx?'<span class="dim" style="min-width:88px;text-align:center">已滿</span>':`<button data-tal="${t[0]}" style="min-width:88px" ${S.ess<c?'disabled':''}>升級<small>${fmt(c)} 精華</small></button>`)}).join('')}</div>`;
   else if(v==='set')h=`<div class="box">${li('顯示傷害數字','',sw(S.dn!==false,'id="bDN"'))}${li('完整戰鬥特效','關閉後僅保留重要特效',sw(S.vx!==false,'id="bVX"'))}${li('遊戲版本','',VER)}</div>
     <div class="box"><h3>存檔備份</h3><p class="dim" style="margin-bottom:10px">更換手機或清除網站資料前，請先匯出備份。</p>
@@ -902,7 +906,7 @@ function render0(){dirty=false;
     ['gem','技能寶石','主動、輔助、英雄寶石怎麼拿、怎麼鑲、怎麼升級',`<b>主動寶石</b>：鑲在頭盔、胸甲、手套、鞋子的技能孔，最多 4 個技能，同一種只能鑲一個。技能孔屬於欄位，換裝備不會掉。<br><b>輔助寶石</b>：鑲在這四件裝備的輔助孔，只作用在同一欄的技能。一鍵換裝會把輔助搬到新裝備，分解裝備時退回寶石袋。孔數看稀有度：普通、魔法 0～1，稀有 0～2，傳奇、套裝 1～2，太古再 +1；鑿孔石可以重洗。<br><b>英雄寶石</b>：鑲在武器欄，只有對應的英雄有效。<br><b>取得</b>：只從鑰石挑戰掉。主動寶石任何層都有；輔助寶石第 30 層起；第 50 層起掉落的等級提高；英雄寶石第 80 層起。<br><b>升級</b>：最高 20 級，花碎片和通貨：升到 2～5 級用混沌石、6～10 級神聖石、11 級起崇高石，16 級起特別貴。分解寶石只退碎片。主動寶石 Lv10 冷卻 −15%（沒有冷卻的改為傷害 +15%），Lv20 傷害 +20%。裝備上的「技能等級」可以讓寶石超過 20 級。<br><b>打造出太古</b>：稀有以上的裝備有至少 4 條詞綴而且全部 T0（工藝詞綴不算）時，自動變成太古，輔助孔 +1。`],
     ['king','世界王與腐化','五位世界王、深淵詞綴、腐化結果',`每 100 層有一位世界王，擊敗後才能前進，並可在「深淵 → 世界王」再次挑戰，次數最多累積 9 次。每次擊敗獲得 1 滴血。<br><b>腐化</b>：消耗 1 滴血腐化魔法以上的裝備，每件僅限 1 次：深淵詞綴 25%、突破極限 15%（一條詞綴約變兩倍）、無變化 40%、降階 15%、碎裂 5%（裝備消失）。之後只能強化。<br>${KING.map(K=>`<br><b style="color:${K[1]}">${K[0]}</b>：${K[2]}<br>${[3,4].map(j=>`<span class="dim">${K[j][0]}：${K[j][1]}</span>`).join('<br>')}`).join('<br>')}`],
     ['tree','天賦','點數、封號、命運之骰',`最深每 20 層獲得 1 點，首次擊敗每位世界王獲得 3 點。在同一條路投入點數，可解鎖更深的天賦；大節點需先點亮 8 格。每次轉生可免費重置 1 次。<br><b>封號</b>：點亮一條路的全部 12 格即可獲得，並減輕該路天賦的代價。第 1～5 個封號依序使傷害 +10%、+20%、+30%、+40%、+50%，每個另使生命 +10%，彼此相乘。<br><b>命運之骰</b>：1 點，敵人強化；2 點，獲得碎片；3 點，經驗 +50%；4 點，稀有度 +50%；5 點，掉落數量 +30%；6 點，掉落數量 ×3。`],
-    ['reb','轉生與精華','什麼時候轉生、精華怎麼算',`第 30 層起可以轉生，越深精華越多（第 50 層約 ${fmt(ESS(50))}、第 100 層約 ${fmt(ESS(100))}）。樓層和等級歸零，裝備、背包、通貨、碎片、強化全部保留。精華用來強化；深淵之力、深淵之軀沒有上限。`],
+    ['reb','轉生與精華','什麼時候轉生、精華怎麼算',`第 30 層起可以轉生，越深精華越多（第 50 層約 ${fmt(ESS(50))}、第 100 層約 ${fmt(ESS(100))}）。未突破歷史最深的樓層，精華 −50%，且依這輪時間累積，4 小時達到上限。樓層和等級歸零，裝備、背包、通貨、碎片、強化全部保留。精華用來強化；深淵之力、深淵之軀沒有上限。`],
     ['mon','怪物與守衛','怪物、精英、怪群、守衛技能',Object.values(MT).map(m=>`<b>${m.n}</b>（第 ${m.f} 層起）：${m.d}`).join('<br>')+'<br><b>精英</b>：金框，3 倍血量，帶隨機元素傷害，必掉魔法以上。<br><b>怪群</b>：第 10 層起偶爾出現，24 隻弱怪湧進來，打完給通貨和碎片。<br><br>守衛（每 10 層輪替）：<br>'+BOSSK.map(b=>`<b>${b[0]}</b>：${b[1]}`).join('<br>')],
     ['dmg','傷害與抗性','8 種屬性、異常、抗性與穿透',`<b>屬性</b>：${EK.map(k=>`<b style="color:${ELC[k]}">${EL[k]}</b>`).join('、')}。分四系：物理；元素（火、冰、電）；腐蝕（毒、暗）；秘能（虛、聖）。<br><b>異常</b>：物理流血、火焰點燃、冰冷凍結、閃電感電、毒素中毒、暗影凋零、虛空裂痕、神聖審判。該屬性在你傷害裡占越多，效果越強（流血只看詞綴）。<br><b>樓層</b>：每層有兩種弱點（傷害 +12%）和兩種抗性（−20%），寫在戰場右上。<br><b>穿透</b>：敵人平常有 15% 抗性，穿透可以把它打掉，最多打到 0。轉換和穿透每件裝備各最多一條。<br><b>真傷</b>：額外傷害，不管抗性，全身最多 15%。<br><b>你的抗性</b>：上限 75%，有「抗性上限」可到 80%。火、冰、電每 10 層 −6%，最多 −60%（現在 −${PEN(S.f)}%）；腐蝕、秘能天生 30%，不會降。<br><b>精英、守衛</b>打中你可能帶異常：著火、中毒會扣血，凍僵變慢，感電、灼目多受 15% 傷害，衰弱、侵蝕讓回復減半。`],
     ['af','詞綴規則','前後綴數量、階級 T5～T0、太古','每件最多 3 前綴＋3 後綴（魔法各 1）。能出哪些詞綴看底材，「更多 → 底材」查得到。階級 T5～T1 依物品等級 1／10／25／45／70 解鎖，T0 要物品等級 100 而且很稀有。第 100 層起，少數稀有以上的掉落是<b style="color:#ff6482">太古</b>：掉落的太古，基底和所有詞綴都是上限值；自己打造出來的可以用神聖石重骰數值。太古不能用混沌石。'],
@@ -980,9 +984,11 @@ function equip(it){delete it.nw;const b=best(it),put=(x,l)=>{S.inv=S.inv.filter(
   if(TH(S.eq.wp)&&S.eq.oh){S.inv.push(S.eq.oh);S.eq.oh=null}recalc()}
 const lkBlk=(i,b)=>S.eq[b.loc]?.lk||TH(i)&&S.eq.oh?.lk||i.s==='oh'&&TH(S.eq.wp)&&S.eq.wp.lk;
 function equipAll(){for(let g=0;g<30;g++){let bi=null,bv=.005;for(const i of S.inv){const b=best(i);if(b.rel>bv&&!lkBlk(i,b)){bv=b.rel;bi=i}}if(!bi)break;equip(bi)}}
-function rebirth(){const g=ESS(S.mx);if(g<=0)return false;S.ess+=g;S.essT+=g;S.reb++;S.best=Math.max(S.best,S.mx);
+// 轉生拿到的精華：這輪開始前的紀錄 S.pb 以內打 5 折、依這輪時間 S.rt 給（滿 4 小時全給，離線也算，擋一直轉生）；破紀錄的部分全額
+function RG(){const pb=S.pb||0;return Math.floor(ESS(Math.min(S.mx,pb))*.5*Math.min(1,(S.rt||0)/14400)+Math.max(0,ESS(S.mx)-ESS(pb)))}
+function rebirth(){const g=RG();if(S.mx<30)return false;S.ess+=g;S.essT+=g;S.reb++;S.best=Math.max(S.best,S.mx);
   const st=Math.max(1,Math.min(Math.floor(S.best/2),5*TL('st')));log(`第 ${S.reb} 次轉生：獲得 ${g} 深淵精華，從第 ${st} 層重新出發`,'grn');
-  S.f=st;S.mx=st;S.k=0;S.lv=1;S.xp=0;S.hold=0;S.fh=0;S.mk=0;S.tpr=1;if(S.hero)S.hsw=true;heroReset();clearField();recalc();S.hp=ST.mhp;S.es=ST.es;return true}
+  S.f=st;S.mx=st;S.pb=S.best;S.rt=0;S.k=0;S.lv=1;S.xp=0;S.hold=0;S.fh=0;S.mk=0;S.tpr=1;if(S.hero)S.hsw=true;heroReset();clearField();recalc();S.hp=ST.mhp;S.es=ST.es;return true}
 // 裝備方案：使用中的是 S.eq，其他方案存在 S.lo[i]（使用中的那格為 null）
 // 編輯別的方案：在角色的裝備頁、背包頁選了方案 loV 時，同步執行 fn 期間暫時把 S.eq 換成那套（CTX 記住使用中的是哪套），做完換回來；戰鬥、存檔都是計時器觸發，不會落在中間
 function inLo(fn){if(CTX)return fn();if(loV===S.li||loV>TL('lo'))loV=-1;if(loV<0||!(tab==='inv'||tab==='char'&&sub.char==='eq'))return fn();
@@ -1140,7 +1146,7 @@ function clk(b){
   else if(b.id==='bVX'){S.vx=S.vx===false;PT=[];GD=[];SHK=0;render()}
   else if(b.id==='bAE'){S.ae=!S.ae;render()}
   else if(b.id==='bBest'){equipAll();render()}
-  else if(b.id==='bMk'&&S.mk&&!S.run){const m=S.mk,g=Math.round(10*m*(1+S.mx/10)),n=Math.ceil(m/4),c=pick(CUR.slice(0,5));S.sh+=g;S.c[c[0]]+=n;if(m>=20)addKey(S.mx,ri(1,2));S.mk=0;recalc();log(`收束 ${m} 層印記：碎片 +${g}、${c[1]} ×${n}${m>=20?'、深淵鑰石':''}`,'grn');render()}
+  else if(b.id==='bMk'&&S.mk&&!S.run){const m=S.mk,f=Math.max(1,Math.round(S.mkf)),g=Math.round(10*m*(1+f/10)),n=Math.ceil(m/4),c=pick(CUR.slice(0,5));S.sh+=g;S.c[c[0]]+=n;if(m>=20)addKey(f,ri(1,2));S.mk=0;recalc();log(`收束 ${m} 層印記：碎片 +${g}、${c[1]} ×${n}${m>=20?'、深淵鑰石':''}`,'grn');render()}
   else if(b.id==='bJunk')junkSheet();
   else if(b.id==='bSd'){S.sd=S.sd?0:1;render()}
   else if(b.id==='bExt')extSheet();

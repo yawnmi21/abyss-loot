@@ -98,4 +98,19 @@ const piece = (s, n, r = 2) => { let it; do it = G.mk(100, r); while (it.s !== s
 // 14. 讀檔開局就會畫裝備格（孔位圓圈）：有孔的存檔不能在初始化時出錯（v1.82 曾因 SOC 用 const 宣告而整頁壞掉）
 { const G0 = load(), S0 = G0.S; S0.eq.hm = G0.mk(40, 2); S0.eq.hm.s = 'hm'; S0.eq.hm.so = [{ id: 7001, k: 'mul', lv: 1 }, null]; S0.inv.push({ ...G0.mk(40, 2), s: 'gl', so: [null] });
   const sv = JSON.parse(JSON.stringify(S0)); const G1 = load({ save: sv }); G1.render(); }
+// 15. 轉生後寶石升級費、分解退費不變（看歷史最深，不看這輪最深）
+{ const G = load(), S = G.S; S.mx = S.f = S.best = 200; const c = G.GUC(8); assert(G.rebirth()); assert(S.mx < 200); assert.strictEqual(G.GUC(8), c); }
+// 16. 深淵行者：在淺層疊的印記，收束獎勵照那些樓層算，不照最深層；舊存檔沒有 mkf 也要正常
+{ const G0 = load(), S0 = G0.S; S0.hero = 'walk'; S0.lv = 100; S0.tal = { str: 60, vit: 60 }; S0.mx = S0.best = 200; S0.f = 1; const sv = JSON.parse(JSON.stringify(S0)); delete sv.mkf;
+  const G = load({ save: sv }), S = G.S; S.auto = true; G.recalc(); for (let i = 0; i < 1800 && S.mk < 20; i++) G.step(1);
+  assert.strictEqual(S.mk, 20); assert(S.mkf > 5 && S.mkf < 21, '平均樓層 ' + S.mkf);
+  const sh = S.sh; S.ks = []; G.clk({ id: 'bMk', dataset: {} });
+  assert.strictEqual(S.mk, 0); assert.strictEqual(S.sh - sh, Math.round(200 * (1 + Math.round(S.mkf) / 10))); assert.strictEqual(S.ks[0].lv, Math.round(S.mkf));
+  const m = S.mkf; S.f = 30; S.k = 0; for (let i = 0; i < 300 && !S.mk; i++) G.step(1); assert(S.mk && S.mkf >= 29 && m < 21, '重新疊時從新樓層算起'); }
+// 17. 轉生精華：第一次全額；紀錄以內 5 折且依時間（4 小時全給）；破紀錄的部分全額；捷徑起點也不能原地連轉
+{ const G = load(), S = G.S, go = (mx, h) => { S.mx = mx; S.best = Math.max(S.best || 0, mx); S.rt = h * 3600; const e = S.ess; assert(G.rebirth()); return S.ess - e; };
+  S.ess = 0; S.mx = 29; assert(!G.rebirth()); assert.strictEqual(go(150, 0), G.ESS(150), '沒有紀錄時全額');
+  assert.strictEqual(go(150, 4), Math.floor(G.ESS(150) / 2)); assert.strictEqual(go(150, 99), Math.floor(G.ESS(150) / 2), '不超過 5 折'); assert.strictEqual(go(150, 2), Math.floor(G.ESS(150) / 4));
+  assert.strictEqual(go(170, 4), Math.floor(G.ESS(170) - G.ESS(150) / 2)); S.tal.st = 10; go(100, 4); assert.strictEqual(S.mx, 50); let e = S.ess; assert(G.rebirth()); assert.strictEqual(S.ess, e, '原地連轉拿 0');
+  const t = S.rt; G.step(10); assert(Math.abs(S.rt - t - 10) < .1); const sv = JSON.parse(JSON.stringify(S)); delete sv.pb; delete sv.rt; sv.mx = 100; const G2 = load({ save: sv }); e = G2.S.ess; assert(G2.rebirth()); assert.strictEqual(G2.S.ess - e, G2.ESS(100), '舊存檔第一次全額'); }
 console.log('寶石測試全部通過');
