@@ -109,3 +109,18 @@ console.log('v2 詞綴池 OK');
   const e = mkE(50); G.EN().push(e); G.hitE(e, 1000, 'hit'); const one = e.gv; for (let i = 0; i < 20; i++) G.hitE(e, 1000, 'hit'); assert(e.gv > one * 1.5 && e.gv <= one * 3.7, e.gv / one);
   G.setEq(B['技能觸發（秘術師）']()); const t = G.ST(); t.cc = 100; t.tru = 0; t.u = {}; const a = mkE(50), b = mkE(50); G.hitE(a, 1000, 'nova'); t.u = { star: 1 }; G.hitE(b, 1000, 'nova');
   assert(Math.abs((1e15 - b.hp) / (1e15 - a.hp) - (1 + (t.cm / 100 - 1) / 2)) < .05); G.EN().length = 0; console.log('新傳奇 OK'); }
+// 武器距離、遠程普攻、後跳、側閃飛彈、近戰減傷
+{ const B = require('./builds')(G, 60), mk = (b, u) => { const e = B['均衡基準（單手劍＋盾）'](); e.wp.b = b; e.wp.u = u; return e; };
+  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 6, 7].map((b) => G.stats(mk(b)).rng), [4, 8, 0, 70, 8, 28, 16, 50]);
+  assert.deepStrictEqual([G.stats(mk(0, 'fluff')).rng, G.stats(mk(3, 'fluff')).rng], [70, 70]);
+  const foe = (dx, o) => ({ x: 180 + dx, y: 120, r: 8, hp: 1e15, max: 1e15, ty: 'n', atk: 0, aps: 1, spd: 0, at: 0, in: 1, ...o });
+  const set = (b, u) => { G.setEq(mk(b, u)); Object.assign(S, { f: 51, k: 0, auto: false, hold: 99, gs: {}, hp: 1e12 }); G.EN().length = 0; G.PR().length = 0; G.H.x = 180; G.H.y = 120; };
+  const hit = (b, u) => { set(b, u); const e = foe(95); for (let i = 0; i < 60; i++) { G.EN().length = 0; G.EN().push(e); G.H.x = 180; G.H.y = 120; e.x = 275; e.y = 120; e.ot = 9; G.step(0.04); } return e.hp < e.max; };
+  assert.deepStrictEqual([hit(0), hit(3), hit(0, 'fluff')], [false, true, true]);
+  const jump = (b) => { for (let i = 0; i < 240; i++) { G.EN().length = 0; G.step(0.04); } set(b); // 先等冷卻
+     const e = foe(20); G.EN().push(e); let m = 0; for (let i = 0; i < 8; i++) { G.EN().length = 0; G.EN().push(e); G.step(0.04); m = Math.max(m, Math.hypot(G.H.x - 180, G.H.y - 120)); } return m; };
+  assert(jump(3) > 45 && jump(0) < 25, '後跳');
+  for (const a of [0, 1, 2, 3, 4, 5]) { set(0); G.EN().push(foe(20)); G.PR().push({ x: 180 + Math.cos(a) * 85, y: 120 + Math.sin(a) * 85, vx: -Math.cos(a) * 150, vy: -Math.sin(a) * 150, atk: 1, l: 3, mx: { fi: 1 }, src: { pj: 1 }, mark: 1 });
+    const p = G.PR()[0]; let near = 1e9; for (let i = 0; i < 20; i++) { G.EN().length = 0; G.EN().push(foe(20)); G.step(0.04); near = Math.min(near, Math.hypot(p.x - G.H.x, p.y - G.H.y)); } assert(near >= 12, '側閃 ' + a + ' ' + near); }
+  const dmg = (b, pj) => { set(b); const t = G.ST(); t.eva = t.blk = t.sdg = t.es = 0; S.es = 0; t.arm = 0; S.hp = 1e12; G.hurt(1e6, { pj, hp: 1, max: 1 }, { ph: 1 }); return 1e12 - S.hp; };
+  assert(Math.abs(dmg(0) / dmg(3) - .85) < .01 && Math.abs(dmg(0, 1) / dmg(3, 1) - 1) < .01, '近戰減傷'); console.log('近戰與遠程 OK'); }
