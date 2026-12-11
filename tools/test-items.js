@@ -52,23 +52,21 @@ for (let i = 0; i < 6000; i++) {
   if (it.r === 2 && ['hm', 'ch', 'gl', 'bt'].includes(it.s)) { rare++; if (it.a.some((x) => x.k === 'gml')) sk++; }
 }
 assert(sk / rare > 0.06 && sk / rare < 0.2, '稀有寶石等級比例 ' + sk / rare); // 期望約 10%，抽樣會飄
-const c0 = G.mk(80, 2); S.c.ch = 999; for (let i = 0; i < 300; i++) { G.craft(c0, 'ch'); for (const x of c0.a) assert(G.okAf(c0.s, x.k)); }
-// 6b. 混沌石一次只換一條、不動封印；封印上限 2；淬鍊成功升階、T1 失敗可能掉回 T2
+const c0 = G.mk(80, 2); S.c.es = 999; for (let i = 0; i < 300; i++) { G.setCK(G.AF[i % G.AF.length][0]); G.craft(c0, 'es'); for (const x of c0.a) assert(G.okAf(c0.s, x.k)); }
+// 6b. 混沌石不能直接用在裝備上；精髓一次只換一條、不動封印；封印上限 2；淬鍊成功升階、T1 失敗可能掉回 T2
 { let it; do it = G.mk(120, 2); while (it.a.filter((x) => G.AFK[x.k][4] !== 'k').length < 4);
   S.sh = 1e12; assert(G.seal(it, 0) && G.seal(it, 1) && !G.seal(it, 2)); const k0 = it.a[0].k, k1 = it.a[1].k;
-  for (let i = 0; i < 200; i++) { const n = it.a.length, ks = it.a.map((x) => x.k); assert(G.craft(it, 'ch'));
-    assert(it.a.length >= n - 1 && it.a.length <= n + 1, '混沌石只換一條'); assert(it.a.filter((x) => !ks.includes(x.k)).length <= 2); assert(it.a.some((x) => x.k === k0) && it.a.some((x) => x.k === k1)); }
+  S.c.ch = 9; assert(!G.craft(it, 'ch') && S.c.ch === 9, '混沌石不能洗詞綴');
+  S.c.es = 999; let used = 0; for (let i = 0; i < 200; i++) { const n = it.a.length, ks = it.a.map((x) => x.k), K = G.AF[i % G.AF.length][0]; G.setCK(K); if (!G.craft(it, 'es')) continue; used++;
+    assert(it.a.length >= n - 1 && it.a.length <= n + 1, '精髓只換一條'); assert.deepStrictEqual(it.a.map((x) => x.k).filter((k) => !ks.includes(k)), [K]); assert(it.a.some((x) => x.k === k0) && it.a.some((x) => x.k === k1)); } assert(used > 5, '精髓 ' + used);
   assert(G.seal(it, 0) && !it.a[0].sl);
   const x = it.a.find((y) => y.t >= 2 && G.canTp(it, y)) || it.a.find((y) => G.canTp(it, y)); x.t = 3; S.c.ch = 1e6; let up = 0, dn = 0;
   for (let i = 0; i < 4000 && x.t > 0; i++) { const r = G.temper(it, it.a.indexOf(x)); assert(r !== null); if (r < 0) { dn++; assert(x.t === 2); } if (r > 0) up++; }
   assert(x.t === 0 && up >= 3, '淬鍊 ' + x.t + ' ' + up); x.t = 1; for (let i = 0; i < 3000 && !dn; i++) { const r = G.temper(it, it.a.indexOf(x)); if (r < 0) { dn++; assert(x.t === 2); } else if (r > 0) x.t = 1; } assert(dn > 0, 'T1 失敗應該會掉階'); x.t = 0; assert(G.temper(it, it.a.indexOf(x)) === null, 'T0 不能再淬鍊');
   const lo = G.mk(80, 2), y = lo.a.find((z) => G.AFK[z.k][5] == null && z.t != null); y.t = 1; assert(!G.canTp(lo, y), '物品等級 80 不能升 T0'); }
-// 6d. 自動打造：洗到目標會停並封印；淬鍊停在目標階級；保留數量不會被用掉
-{ let it; do it = G.mk(120, 2); while (it.s !== 'wp'); S.sh = 1e12; S.c.ch = 1e5; S.ac = { k: ['cc', 'cm'], t: 3, kp: 0, mx: 1e9 };
-  const m = G.autoCraft(it, 'ch'); assert(/洗到了/.test(m), m); for (const k of ['cc', 'cm']) assert(it.a.some((x) => x.k === k && x.t <= 3 && x.sl), k + ' 應該封印');
-  const i = it.a.findIndex((x) => x.k === 'cc'); it.a[i].t = 3; G.setTp(i); S.ac.t = 2; G.autoCraft(it, 'tp'); assert(it.a[i].t <= 2, '淬鍊到 T2');
-  S.c.ch = 30; S.ac.kp = 25; S.ac.k = ['life']; it.a.forEach((x) => delete x.sl); const n0 = S.c.ch; G.autoCraft(it, 'ch'); assert(S.c.ch >= 25 && S.c.ch <= n0, '保留 ' + S.c.ch); }
-{ const it = G.mk(120, 2); S.c.ch = 99; S.ac = { k: ['flat', 'inc', 'skd', 'burn'], t: 3, kp: 0, mx: 99 }; it.s = 'wp'; const n = S.c.ch; assert(/不可能/.test(G.autoCraft(it, 'ch')) && S.c.ch === n, '前綴 4 條不能開始'); }
+// 6d. 自動淬鍊：停在目標階級；保留數量不會被用掉
+{ let it, i; do { it = G.mk(120, 2); i = it.a.findIndex((x) => x.t != null && !G.AFK[x.k][5]); } while (i < 0); it.a[i].t = 3; G.setTp(i); S.c.ch = 1e5; S.ac = { k: [], t: 2, kp: 0, mx: 1e9 }; G.autoCraft(it); assert(it.a[i].t === 2, '淬鍊到 T2');
+  it.a[i].t = 5; S.ac.t = 0; S.c.ch = 60; S.ac.kp = 25; G.autoCraft(it); assert(S.c.ch >= 25 && S.c.ch < 60, '保留 ' + S.c.ch); }
 // 7. 精髓、工藝台不能加上該部位不允許的詞綴
 const bt = G.mk(80, 2); bt.s = 'bt'; G.setCK('cc'); S.c.es = 5; assert(!G.craft(bt, 'es')); S.sh = 1e9; assert(!G.benchAdd(bt, 'cc'));
 // 8. 過濾規則：保留一律優先於自動分解與「分解無提升」
@@ -93,9 +91,18 @@ console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、�
 // 太古可以用神聖石重骰：留在 T0、數值在範圍內；全滿的太古介面不給用（重骰只會變差）
 { let it; do it = G.mk(120, 2); while (it.a.filter((x) => !G.AFK[x.k][5]).length < 4); for (const x of it.a) if (!G.AFK[x.k][5]) { x.t = 0; x.v = 1; } assert(G.prChk(it) && it.pr);
   S.c.dv = 5; assert(G.craft(it, 'dv') && S.c.dv === 4); for (const x of it.a) if (!G.AFK[x.k][5]) assert(x.t === 0 && x.v > 1, x.k); }
+// 神聖石不動封印的詞綴；沒有可重骰的就不消耗
+{ let it; do it = G.mk(120, 2); while (it.a.filter((x) => !G.AFK[x.k][5]).length < 2); it.cor = 0; S.sh = 1e9; S.c.dv = 2;
+  const L = it.a.filter((x) => !G.AFK[x.k][5]); it.a = L.slice(0, 2); for (const x of it.a) x.v = -7;
+  assert(G.seal(it, 0)); assert(G.craft(it, 'dv')); assert.strictEqual(it.a[0].v, -7, '封印的被重骰'); assert(it.a[1].v > 0);
+  assert(G.seal(it, 1)); assert(!G.craft(it, 'dv') && S.c.dv === 1, '全封印不該消耗');
+  it.pr = 1; S.inv = [it]; G.setSel(it.id); G.setTp(0); G.act('sl'); assert(!it.a[0].sl, '太古要能解封'); G.sheet(); S.inv = []; G.setSel(null); }
 console.log('太古神聖石 OK');
 // 選中的詞綴是 T0 或沒有階級（舊詞綴）時，裝備詳情要畫得出來（曾拋錯，看起來像自動打造沒反應）
-for (const t of [0, undefined, 3]) { const it = G.mk(110, 2); it.a[0].t = t; S.inv = [it]; G.setSel(it.id); G.setTp(0); G.act('lk'); S.inv = []; G.setSel(null); }
+for (const t of [0, undefined, 3]) { const it = G.mk(110, 2); it.a[0].t = t; S.inv = [it]; G.setSel(it.id); G.setTp(0); G.sheet(); G.setMk('x'); G.act('lk'); assert(/data-act="sl"/.test(G.elements.sh.innerHTML)); S.inv = []; G.setSel(null); }
+// 打造列：各稀有度、每顆通貨都畫得出來
+S.ex = { ign3: 1 }; for (let r = 0; r < 5; r++) for (const k of ['tr', 'au', 'al', 'dv', 'ex', 'es', 'bn', 'im', 'x']) { const it = r === 4 ? G.mkSet(90) : G.mk(90, r); S.inv = [it]; G.setSel(it.id); G.sheet(); G.setMk(k); G.sheet(); const h = G.elements.sh.innerHTML; assert(/data-mk=/.test(h) && !/undefined|NaN/.test(h), r + k); G.act('aco'); G.act('unb'); }
+S.inv = []; G.setSel(null);
 console.log('詳情面板 T0 OK');
 // v2：底材詞綴池、互斥、異常、穿透
 for (const s in G.BASES) G.BASES[s].forEach((_, b) => { const L = G.AF.filter((a) => G.okAf(s, a[0], b)); assert(L.length >= 13 && L.length <= 24, `${s}${b} ${L.length}`); for (const g of 'ps') assert(L.filter((a) => a[4] === g).length >= 3, s + b + g); });
@@ -118,13 +125,13 @@ console.log('v2 詞綴池 OK');
   const set = (b, u) => { G.setEq(mk(b, u)); Object.assign(S, { f: 51, k: 0, auto: false, hold: 99, gs: {}, hp: 1e12 }); G.EN().length = 0; G.PR().length = 0; G.H.x = 180; G.H.y = 120; };
   const hit = (b, u) => { set(b, u); const e = foe(95); for (let i = 0; i < 60; i++) { G.EN().length = 0; G.EN().push(e); G.H.x = 180; G.H.y = 120; e.x = 275; e.y = 120; e.ot = 9; G.step(0.04); } return e.hp < e.max; };
   assert.deepStrictEqual([hit(0), hit(3), hit(0, 'fluff')], [false, true, true]);
-  const jump = (b) => { for (let i = 0; i < 240; i++) { G.EN().length = 0; G.step(0.04); } set(b); // 先等冷卻
+  const jump = (b) => { for (let i = 0; i < 400; i++) { G.EN().length = 0; G.step(0.04); } set(b); // 先等冷卻
      const e = foe(20); G.EN().push(e); let m = 0; for (let i = 0; i < 8; i++) { G.EN().length = 0; G.EN().push(e); G.step(0.04); m = Math.max(m, Math.hypot(G.H.x - 180, G.H.y - 120)); } return m; };
   assert(jump(3) > 45 && jump(0) < 25, '後跳');
   for (const a of [0, 1, 2, 3, 4, 5]) { set(0); G.EN().push(foe(20)); G.PR().push({ x: 180 + Math.cos(a) * 85, y: 120 + Math.sin(a) * 85, vx: -Math.cos(a) * 150, vy: -Math.sin(a) * 150, atk: 1, l: 3, mx: { fi: 1 }, src: { pj: 1 }, mark: 1 });
     const p = G.PR()[0]; let near = 1e9; for (let i = 0; i < 20; i++) { G.EN().length = 0; G.EN().push(foe(20)); G.step(0.04); near = Math.min(near, Math.hypot(p.x - G.H.x, p.y - G.H.y)); } assert(near >= 12, '側閃 ' + a + ' ' + near); }
   const dmg = (b, pj) => { set(b); const t = G.ST(); t.eva = t.blk = t.sdg = t.es = 0; S.es = 0; t.arm = 0; S.hp = 1e12; G.hurt(1e6, { pj, hp: 1, max: 1 }, { ph: 1 }); return 1e12 - S.hp; };
-  assert(Math.abs(dmg(0) / dmg(3) - .85) < .01 && Math.abs(dmg(0, 1) / dmg(3, 1) - 1) < .01, '近戰減傷'); console.log('近戰與遠程 OK'); }
+  assert(Math.abs(dmg(0) / dmg(3) - .8) < .01 && Math.abs(dmg(0, 1) / dmg(3, 1) - 1) < .01, '近戰減傷'); console.log('近戰與遠程 OK'); }
 // 裝備比對：雙手武器會換下武器與副手、同一件比自己沒有差異、每一列都有名稱與數值
 { const e = B['均衡基準（單手劍＋盾）'](); G.setEq(e); const w = JSON.parse(JSON.stringify(e.wp)); w.id = 1e9; w.b = G.BASES.wp.findIndex((x) => x.th); const x = G.wear(w, 'wp');
   assert(x.e.wp === w && !x.e.oh); assert(G.cmpRows([e.wp], [e.wp]).every((r) => r[3] === 0)); const r = G.cmpRows([e.wp, e.oh], [w]); assert(r.length && r.every((q) => q[0] && !/NaN|undefined/.test(q.join()))); assert(G.wear(e.r2, 'r1').loc === 'r1'); console.log('裝備比對 OK'); }

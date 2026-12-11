@@ -6,7 +6,7 @@ S.lv = 90; S.mx = S.best = 120; S.auto = true;
 // 1. 腐化機率與結果
 { const n = {}, N = 20000; for (let i = 0; i < N; i++) { const it = G.mk(100, 2), m = G.corrupt(it, i % 5); assert(it.cor && it.lk); assert.strictEqual(G.corrupt(it, 0), null);
     const k = it.ab ? it.ab[0] : it._gone ? 'x' : it.a.some((x) => x.xl) ? 'l' : /掉到/.test(m) ? 'd' : 'n'; n[k] = (n[k] || 0) + 1; assert(it.a.every((x) => Number.isFinite(x.v) && x.v > 0)); }
-  for (const [k, p] of [['a', .2], ['b', .15], ['l', .25], ['x', .03]]) assert(Math.abs(n[k] / N - p) < .012, k + n[k]);
+  for (const [k, p] of [['a', .24], ['b', .18], ['l', .24], ['x', .03]]) assert(Math.abs(n[k] / N - p) < .012, k + n[k]);
   const it = G.mk(100, 2); it.a = [{ k: 'life', v: 1, t: 2 }]; G.corrupt(it, 0, .5); const top = G.AFK.life[2](100) * 1.4; assert(it.a[0].v > top, '超限要比 T0 上限高'); }
 // 2. 十種深淵詞綴：開兩分鐘都不會壞；裝上時攻或防要上升（萬鏡歸一要看詞綴）
 for (const hero of [null, 'cor', 'twin', 'blood']) for (const b of ['技能觸發（秘術師）', '均衡基準（單手劍＋盾）']) for (const k of 'ab') for (let i = 0; i < 5; i++) {

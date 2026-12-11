@@ -47,27 +47,27 @@ const tryCraft = (kind, pickFn) => {
   }
 };
 
-// 混沌石（v2：一次換一條，沒有復原）：選一件身上的稀有，先封印最有價值的 2 條，原地一直換到比原本好為止。
-// 洗的過程中仍穿著原本那件（等同玩家拿同底材的備用件在洗），但洗壞了不能回到原本的詞綴。一半混沌石留給淬鍊。
+// 精髓：隨機選一件身上的稀有，封印最有價值的 2 條，把詞綴換成平均提升最多的那條（沒有會提升的就留著）。
+// 裝在身上直接換，不能復原。混沌石全部拿去淬鍊。
 const val = (eq) => { const st = G.stats(eq); return Math.log(st.A) + 0.5 * Math.log(st.D); };
-let WIP = null;
-const chaosWork = () => {
-  let bud = Math.floor(S.c.ch / 2);
-  if (WIP && (!S.eq[WIP.loc] || S.eq[WIP.loc].id !== WIP.id)) WIP = null;
-  if (!WIP && bud > 0) {
+const essWork = () => {
+  for (let g = 0; g < 20 && S.c.es > 0; g++) {
     const locs = Object.keys(S.eq).filter((l) => { const x = S.eq[l]; return x && x.r === 2 && !x.pr && !x.cor; });
     if (!locs.length) return;
-    const loc = locs[Math.floor(Math.random() * locs.length)], c = JSON.parse(JSON.stringify(S.eq[loc]));
-    c.id = ++S.uid; c._cf = 1;
-    const v0 = val(S.eq), drop = c.a.map((x, i) => (x.cr ? -1 : v0 - val({ ...S.eq, [loc]: { ...c, a: c.a.filter((_, j) => j !== i) } })));
-    for (const i of drop.map((d, i) => [d, i]).sort((p, q) => q[0] - p[0]).slice(0, 2).map((p) => p[1])) if (drop[i] > 0) G.seal(c, i);
-    WIP = { loc, id: S.eq[loc].id, c, v0 };
-  }
-  while (WIP && bud-- > 0 && G.craft(WIP.c, 'ch')) {
-    if (val({ ...S.eq, [WIP.loc]: WIP.c }) > WIP.v0 + 1e-9) { S.eq[WIP.loc] = WIP.c; G.recalc(); WIP = null; }
+    const loc = locs[Math.floor(Math.random() * locs.length)], it = S.eq[loc], v0 = val(S.eq), w = (a) => v0 - val({ ...S.eq, [loc]: { ...it, a } });
+    for (const x of it.a) delete x.sl;
+    it.a.map((x, i) => [x.cr ? -1 : w(it.a.filter((_, j) => j !== i)), i]).sort((p, q) => q[0] - p[0]).slice(0, 2).forEach(([d, i]) => { if (d > 0) G.seal(it, i); });
+    let bk = null, bv = 1e-4;
+    for (const [k] of G.AF) {
+      if (!G.okAf(it.s, k, it.b) || it.a.some((x) => x.k === k)) continue;
+      let sum = 0, n = 0;
+      for (let t = 0; t < 3; t++) { const c = JSON.parse(JSON.stringify(it)), e = S.c.es; G.setCK(k); if (G.craft(c, 'es')) { n++; sum -= w(c.a); } S.c.es = e; }
+      if (n && sum / n > bv) { bv = sum / n; bk = k; }
+    }
+    if (bk) { G.setCK(bk); G.craft(it, 'es'); G.recalc(); }
   }
 };
-// 淬鍊：剩下的混沌石，優先淬鍊身上封印過的詞綴，挑最便宜（階級數字最大）的那條
+// 淬鍊：混沌石優先淬鍊身上封印過的詞綴，挑最便宜（階級數字最大）的那條
 const TS = { n: 0, c: 0, up: 0, dn: 0, z: 0 };
 const temperAll = () => {
   for (let g = 0; g < 2000; g++) {
@@ -106,7 +106,7 @@ for (let m = 1; m <= MIN; m++) {
     for (const it of [...S.inv]) if (it.r === 1 && S.c.al > 0) G.craft(it, 'al');
     tryCraft('ex', (x) => x && x.r >= 2 && x.a.length < 6);
     tryCraft('dv', (x) => x && x.r >= 2 && x.a.some((a) => a.t));
-    chaosWork();
+    essWork();
     temperAll();
     if (S.hero === 'cor') for (const x of Object.values(S.eq)) { const c = x && x.r >= 1 && !x.em && !x.cor ? Math.round(30 * (1 + x.il / 10)) : 0; if (c && S.sh >= c * 2) { S.sh -= c; x.em = 1; } } // 腐化之子：身上裝備刻侵蝕印記
     G.equipAll();
