@@ -8,7 +8,7 @@
     "sim:noreb": "node tools/sim-progress.js 300 --no-rebirth",
     "builds": "node tools/sim-builds.js 51 10 60",
     "shot": "python tools/screenshot.py 15",
-    "www": "node -e \"const f=require('fs');f.mkdirSync('www',{recursive:true});for(const n of ['index.html','sw.js','manifest.webmanifest','icon-512.png','apple-touch-icon.png'])f.copyFileSync(n,'www/'+n)\"",
+    "www": "node -e \"const f=require('fs');f.mkdirSync('www',{recursive:true});for(const n of ['index.html','sw.js','manifest.webmanifest','icon-512.png','apple-touch-icon.png'])f.copyFileSync(n,'www/'+n);f.cpSync('skins','www/skins',{recursive:true})\"",
     "ios:sync": "npm run www && npx cap sync ios",
     "ios:open": "npx cap open ios"
   },

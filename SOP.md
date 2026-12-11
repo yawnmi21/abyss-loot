@@ -248,8 +248,8 @@ node tools/test-hero.js
 |---|---|
 | `SKN` | 新增 `['鍵','名稱','解鎖條件文字',()=>判斷]`。鍵用小寫英文與數字；判斷只讀**跨轉生保留**的紀錄（`S.best`、`S.reb`、`S.uq`、`S.kb`、`S.h8`），不要用 `S.mx`、`S.lv`（轉生會重設） |
 | 新英雄 | 一併加 `['h英雄鍵','英雄名','以英雄名到達等級 80',()=>!!S.h8.英雄鍵]`（`S.h8` 在升級時自動記錄） |
-| 圖 | 照 `art/skins/提示詞.md` 的規格畫圖，存成 `art/skins/<鍵>.png`，執行 `python tools/embed-skins.py` 寫進 `index.html` 的 `SKI`（168×168 WebP）。原圖不進 git（`.gitignore`），只存在本機，要自己備份 |
-| 需要新紀錄時 | 新增 `S.xxx`，在預設值區補 `if(S.xxx==null)` |
+| 圖 | 照 `art/skins/提示詞.md` 的規格畫圖，存成 `art/skins/<鍵>.png`，執行 `python tools/embed-skins.py` 寫進 `index.html` 的 `SKI`（168×168 WebP）。同時產生放大圖 `skins/<鍵>.webp`（640×640，要進 git，點了才下載）。原圖不進 git（`.gitignore`），只存在本機，要自己備份 |
+| 需要新紀錄時 | 記在 `S.sx`（例 `S.sx.dust=1`）；看目前狀態的條件用 `skL('鍵',條件)`，達成一次就永久記住。`tools/test-skins.js` 補一項 |
 
 沒有圖的外觀會顯示預設圓形，可以先上條件、之後補圖。「更多 → 外觀」頁與紅點提示會自動更新；未解鎖的外觀只顯示灰色圓形、「？？？」與條件（不洩漏圖和名稱），名稱要等解鎖才看得到。
 
