@@ -6,8 +6,8 @@ S.lv = 90; S.mx = S.best = 120; S.auto = true;
 // 1. 腐化機率與結果
 { const n = {}, N = 20000; for (let i = 0; i < N; i++) { const it = G.mk(100, 2), m = G.corrupt(it, i % 5); assert(it.cor && it.lk); assert.strictEqual(G.corrupt(it, 0), null);
     const k = it.ab ? it.ab[0] : it._gone ? 'x' : it.a.some((x) => x.xl) ? 'l' : /掉到/.test(m) ? 'd' : 'n'; n[k] = (n[k] || 0) + 1; assert(it.a.every((x) => Number.isFinite(x.v) && x.v > 0)); }
-  for (const [k, p] of [['a', .15], ['b', .1], ['l', .15], ['x', .05]]) assert(Math.abs(n[k] / N - p) < .012, k + n[k]);
-  const it = G.mk(100, 2); it.a = [{ k: 'life', v: 1, t: 2 }]; G.corrupt(it, 0, .3); const top = G.AFK.life[2](100) * 1.4; assert(it.a[0].v > top, '超限要比 T0 上限高'); }
+  for (const [k, p] of [['a', .2], ['b', .15], ['l', .25], ['x', .03]]) assert(Math.abs(n[k] / N - p) < .012, k + n[k]);
+  const it = G.mk(100, 2); it.a = [{ k: 'life', v: 1, t: 2 }]; G.corrupt(it, 0, .5); const top = G.AFK.life[2](100) * 1.4; assert(it.a[0].v > top, '超限要比 T0 上限高'); }
 // 2. 十種深淵詞綴：開兩分鐘都不會壞；裝上時攻或防要上升（萬鏡歸一要看詞綴）
 for (const hero of [null, 'cor', 'twin', 'blood']) for (const b of ['技能觸發（秘術師）', '均衡基準（單手劍＋盾）']) for (const k of 'ab') for (let i = 0; i < 5; i++) {
   S.hero = hero; G.heroReset(); const e = wear(b); S.lo = [null, copy(e)]; S.f = 60; S.hold = 1e9; G.recalc(); const p0 = G.ST().A * G.ST().D; e.am.ab = k + i; G.setEq(e);
@@ -22,4 +22,7 @@ S.hero = null; S.lo = [];
   S.f = 101; G.startKing(2); assert(!S.run); G.startKing(1); assert(S.run && S.run.wb === 1); G.step(.5); G.EN().find((x) => x.wb).hp = 0; G.step(.2); assert(!S.run && S.wt === 2 && S.bl[0] === 2 && S.f === 101);
   G.startKing(1); G.step(.2); G.die(null); assert(!S.run && S.wt === 2); G.step(3);
   for (const n of [1, 2, 3, 4, 5, 8]) { S.wk = 10; S.wt = 9; G.startKing(n); S.hp = 1e30; for (let t = 0; t < 40; t++) { const x = G.EN().find((x) => x.wb); if (x) x.hp = x.max; S.hp = 1e30; G.step(1); assert(Number.isFinite(S.hp)); } if (S.run) G.runEnd(false, '測試'); } }
+// 鑰石：同一刻殺光最後幾隻，守衛仍要出現（曾經被剩下的屍體直接算成擊敗守衛）
+{ const G2 = require('./load-game')(), T = G2.S; let n = 0; for (let i = 0; i < 20; i++) { Object.assign(T, { lv: 80, f: 50, mx: 60, best: 60, k: 39, hold: 0, auto: true }); T.run = { lv: 50, rf: 60, au: true, m: {}, mods: [], q: 0, r: 0, x: 0, ph: 0 }; G2.EN().length = 0; T.hp = G2.ST().mhp;
+    for (let t = 0; t < 200 && G2.EN().length < 1; t++) { T.hp = G2.ST().mhp; G2.step(.05); } const e = G2.EN()[0]; if (!T.run || !e) continue; for (let j = 0; j < 3; j++) G2.EN().push({ ...e }); for (const x of G2.EN()) x.hp = 0; G2.step(.05); n++; assert(T.run && T.run.ph === 1 && T.k === 0, '鑰石守衛被跳過'); } assert(n > 10, n); }
 console.log('世界王與腐化測試全部通過');

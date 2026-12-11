@@ -21,8 +21,9 @@ assert(Math.abs(G.emul({ er: 'li' }) - (0.4 * 0.8 + 0.6 * 0.92)) < 1e-9);
 assert(Math.abs(G.emul({}, 'fi') - 1) < 1e-9 && Math.abs(G.emul({ er: 'co' }, 'co') - 0.8) < 1e-9); // 固定元素技能
 // 破界：元素 ×1.1 且無視抗性（弱點照算）、物理 ×0.7
 eq.am.u = 'pierce'; G.setEq(eq); assert(Math.abs(G.emul({ er: 'li' }) - (0.4 * 0.7 + 0.6 * 1.22)) < 1e-9); delete eq.am.u; G.setEq(eq);
-// 三相之主：三元素各 ≥20% 才啟動（元素特性 ×2）
-{ const e2 = B['三元素混合'](); G.setEq(e2); assert(G.ST().ee === 1); for (const l of ['am', 'r1', 'gl']) e2[l].set = 'H'; G.setEq(e2); assert(G.ST().ee === 2); }
+// 三相之主：三元素各 ≥14% 才啟動（元素特性 ×2）
+// 用沒有任何轉換詞綴的裝備測：曾用一件三條轉換的範本，遊戲裡做不出來，測試過了玩家卻開不了
+{ const e2 = B['均衡基準（單手劍＋盾）'](); G.setEq(e2); assert(G.ST().ee === 1); for (const l of ['am', 'r1', 'gl']) e2[l].set = 'H'; G.setEq(e2); assert(G.ST().ee === 2); }
 G.setEq(eq);
 // 每種傷害：全部主題、守衛主題（奇數）各自弱點與抗性次數相同
 const TR = []; for (let f = 1; f <= 40; f += 5) { S.f = f; TR.push(G.tres()); }
@@ -124,3 +125,12 @@ console.log('v2 詞綴池 OK');
     const p = G.PR()[0]; let near = 1e9; for (let i = 0; i < 20; i++) { G.EN().length = 0; G.EN().push(foe(20)); G.step(0.04); near = Math.min(near, Math.hypot(p.x - G.H.x, p.y - G.H.y)); } assert(near >= 12, '側閃 ' + a + ' ' + near); }
   const dmg = (b, pj) => { set(b); const t = G.ST(); t.eva = t.blk = t.sdg = t.es = 0; S.es = 0; t.arm = 0; S.hp = 1e12; G.hurt(1e6, { pj, hp: 1, max: 1 }, { ph: 1 }); return 1e12 - S.hp; };
   assert(Math.abs(dmg(0) / dmg(3) - .85) < .01 && Math.abs(dmg(0, 1) / dmg(3, 1) - 1) < .01, '近戰減傷'); console.log('近戰與遠程 OK'); }
+// 裝備比對：雙手武器會換下武器與副手、同一件比自己沒有差異、每一列都有名稱與數值
+{ const e = B['均衡基準（單手劍＋盾）'](); G.setEq(e); const w = JSON.parse(JSON.stringify(e.wp)); w.id = 1e9; w.b = G.BASES.wp.findIndex((x) => x.th); const x = G.wear(w, 'wp');
+  assert(x.e.wp === w && !x.e.oh); assert(G.cmpRows([e.wp], [e.wp]).every((r) => r[3] === 0)); const r = G.cmpRows([e.wp, e.oh], [w]); assert(r.length && r.every((q) => q[0] && !/NaN|undefined/.test(q.join()))); assert(G.wear(e.r2, 'r1').loc === 'r1'); console.log('裝備比對 OK'); }
+// 附加傷害換算：舊存檔（沒有 fv）換一次、只換一次，含其他方案與背包
+{ const load = require('./load-game'), s0 = JSON.parse(JSON.stringify(load().S)); assert.strictEqual(s0.fv, 3); const mk = (k, v) => ({ id: 7, s: 'wp', b: 0, il: 50, r: 2, m: 1, n: 'x', a: [{ k, v, t: 2 }], imp: [{ k: 'wdmg', v: 1000 }] });
+  delete s0.fv; s0.inv = [mk('flat', 100)]; s0.eq = { wp: mk('inc', 50) }; s0.lo = [null, { wp: mk('afi', 200) }]; const a = JSON.parse(JSON.stringify(load({ save: s0 }).S));
+  for (const q of [a, load({ save: a }).S]) assert.deepStrictEqual([q.inv[0].a[0].v, q.inv[0].imp[0].v, q.eq.wp.a[0].v, q.eq.wp.imp[0].v, q.lo[1].wp.a[0].v], [60, 1600, 40, 1600, 120]); const q2 = load({ save: { ...s0, fv: 2, inv: [mk('burn', 40)], eq: { wp: mk('inc', 50) }, lo: [null, null] } }).S; assert.deepStrictEqual([q2.inv[0].a[0].v, q2.inv[0].imp[0].v, q2.eq.wp.a[0].v], [26, 1000, 50], 'v2.6 的存檔只換算點燃'); console.log('附加傷害換算 OK'); }
+// 流派範本每一件都要是遊戲裡做得出來的（物品等級 20、60、110）
+{ const M = require('./builds'), G2 = require('./load-game')(); let n = 0; for (const il of [20, 60, 110]) { const b = M(G2, il); for (const k in b) for (const it of Object.values(b[k]())) if (it) { n++; assert.strictEqual(M.bad(G2, it), '', k); } } console.log('流派範本', n, '件都合規則'); }

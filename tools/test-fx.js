@@ -9,8 +9,8 @@ const heroes = [null, 'ash', 'smith', 'cor', 'walk', 'twin', 'sleep', 'blood'];
 const legs = Object.keys(G.UNQ);
 let n = 0;
 const ACT = ['nova', 'dash', 'orb', 'ovf', 'pre', 'mt', 'ac'], SUP = ['mul', 'are', 'chn', 'hst', 'foc', 'cvf', 'cvc', 'cvl', 'ign', 'lch'];
-for (const h of heroes) for (const br of ['aaaa', 'bbbb']) for (const bn of Object.keys(B)) {
-  Object.assign(S, { lv: 85, mx: 50, f: 50, best: 50, k: 0, auto: false, hold: 0, tal: {}, hero: h, hb: h ? { [h]: [...br] } : {}, mk: 15, salv: {} });
+for (const h of heroes) for (const br of ['a', 'b']) for (const bn of Object.keys(B)) {
+  Object.assign(S, { lv: 200, mx: 50, f: 50, best: 50, k: 0, auto: false, hold: 0, tal: {}, hero: h, hb: h ? { [h]: br } : {}, mk: 15, salv: {} });
   G.EN().length = 0; G.heroReset();
   const eq = B[bn](); eq.am.u = legs[n++ % legs.length]; G.setEq(eq);
   // v1.8 寶石：四個技能孔輪流鑲 7 種主動寶石、每件一顆輔助，英雄寶石輪流 A／B

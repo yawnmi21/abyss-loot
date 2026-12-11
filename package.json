@@ -3,6 +3,7 @@
   "private": true,
   "description": "深淵刷寶：刷寶無限增量掛機遊戲（單檔 index.html）",
   "scripts": {
+    "test": "node tools/test-all.js",
     "sim": "node tools/sim-progress.js 240",
     "sim:noreb": "node tools/sim-progress.js 300 --no-rebirth",
     "builds": "node tools/sim-builds.js 51 10 60",

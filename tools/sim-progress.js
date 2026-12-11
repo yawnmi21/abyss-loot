@@ -1,8 +1,8 @@
 // 長時間成長曲線模擬：模擬一個「會換裝、會洗裝、會強化、會轉生」的玩家。
-// 用法：node tools/sim-progress.js [分鐘=240] [--no-rebirth] [--no-craft] [--every=30] [--hero=鍵:分支4碼] [--loot]
+// 用法：node tools/sim-progress.js [分鐘=240] [--no-rebirth] [--no-craft] [--every=30] [--hero=鍵:路線] [--loot]
 // --loot：裝備循環健康檢查，每段時間印出換裝次數（掉落／洗裝）、平均強化等級、碎片花在強化的量，
 //         以及戰力拆解（拿掉該來源後攻擊／防禦戰力剩幾分之一，×N 表示該來源讓戰力變成 N 倍）。
-// 例：--hero=smith:a0a0（熔魂鐵匠，Lv20 選 A、Lv60 選 A；0 表示不選）。有英雄時會開啟普通～稀有自動分解。
+// 例：--hero=smith:a（熔魂鐵匠，走 A 路線）。有英雄時會開啟普通～稀有自動分解。
 // 輸出：每隔 N 分鐘的樓層／等級／戰力／抗性，以及到達每 10 層的時間（分鐘）。
 const load = require('./load-game');
 const args = process.argv.slice(2);
@@ -15,7 +15,7 @@ const EVERY = +((args.find((a) => a.startsWith('--every=')) || '--every=30').spl
 const G = load();
 const S = G.S;
 const HERO = (args.find((a) => a.startsWith('--hero=')) || '').slice(7);
-if (HERO) { const [k, b = '0000'] = HERO.split(':'); S.hero = k; S.hb = { [k]: [...b].map((c) => (c === '0' ? null : c)) }; S.salv = { 0: true, 1: true, 2: true }; G.recalc(); }
+if (HERO) { const [k, b] = HERO.split(':'); S.hero = k; S.hb = { [k]: b }; S.salv = { 0: true, 1: true, 2: true }; G.recalc(); }
 // 天賦盤：--tree=路的順序（預設 wdasm），每條路照編號點，大節點 8 點後點；--no-tree 不點
 const TREE = !args.includes('--no-tree'), TREE_ORDER = [...((args.find((a) => a.startsWith('--tree=')) || '--tree=wdasm').slice(7))].flatMap((p) => [0, 1, 2, 3, 4, 5, 6, 8, 10, 9, 11].map((i) => p + i));
 const reach = {};
@@ -108,7 +108,7 @@ for (let m = 1; m <= MIN; m++) {
     tryCraft('dv', (x) => x && x.r >= 2 && x.a.some((a) => a.t));
     chaosWork();
     temperAll();
-    if (S.hero === 'cor') for (const x of Object.values(S.eq)) { const c = x && x.r >= 1 && !x.em && !x.cor ? Math.round(30 * (1 + x.il / 10)) * 3 : 0; if (c && S.sh >= c * 2) { S.sh -= c; x.em = 1; } } // 腐化之子：身上裝備刻侵蝕印記
+    if (S.hero === 'cor') for (const x of Object.values(S.eq)) { const c = x && x.r >= 1 && !x.em && !x.cor ? Math.round(30 * (1 + x.il / 10)) : 0; if (c && S.sh >= c * 2) { S.sh -= c; x.em = 1; } } // 腐化之子：身上裝備刻侵蝕印記
     G.equipAll();
     // 碎片：優先強化身上最便宜的一件
     for (let g = 0; g < 200; g++) {

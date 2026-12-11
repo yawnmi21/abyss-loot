@@ -39,7 +39,7 @@ const piece = (s, n, r = 2) => { let it; do it = G.mk(100, r); while (it.s !== s
   assert(S.gb.some((x) => x.k === 'are'), '多的輔助退回寶石袋');
   S.inv = [c]; G.equip(c); assert(S.gb.some((x) => x.k === 'hst'), '0 孔：全部退回');
   // 分解：背包裡帶輔助的裝備
-  const d = piece('gl', 2); d.so[0] = g('foc', 2); S.inv = [d]; S.gb = []; G.setSel(d.id); G.act('sv'); assert(!S.inv.includes(d) && S.gb.some((x) => x.k === 'foc'), '分解要退回輔助');
+  const d = piece('gl', 2); d.so[0] = g('foc', 2); S.inv = [d]; S.gb = []; G.setSel(d.id); G.act('sv'); assert(S.inv.includes(d), '分解要按兩次'); G.act('sv'); assert(!S.inv.includes(d) && S.gb.some((x) => x.k === 'foc'), '分解要退回輔助');
   // 鑲嵌規則：同一件不能兩個同種輔助；同種主動寶石只能鑲一欄；英雄寶石只能進武器欄
   const e = piece('ch', 2); S.eq.ch = e; S.gb = [g('foc'), g('foc'), g('dash'), g('nova'), g('ashA')];
   assert(G.gemSo(S.gb[0].id, e, 0)); assert(!G.gemSo(S.gb[0].id, e, 1), '同種輔助');
@@ -70,7 +70,7 @@ const piece = (s, n, r = 2) => { let it; do it = G.mk(100, r); while (it.s !== s
 { const act = ['nova', 'dash', 'orb', 'ovf', 'pre', 'mt', 'ac'], sup = ['mul', 'are', 'chn', 'hst', 'foc', 'cvf', 'cvc', 'cvl', 'ign', 'lch'];
   const heroes = Object.keys(G.GEM).filter((k) => G.GEM[k][1] === 'h');
   for (let r = 0; r < heroes.length; r++) {
-    const hk = heroes[r], h = G.GEM[hk][5]; S.hero = h; S.hb = { [h]: ['a', 'a', 'a', r % 2 ? 'a' : 'b'] }; S.lv = 85; S.f = 45; S.mx = 45;
+    const hk = heroes[r], h = G.GEM[hk][5]; S.hero = h; S.hb = { [h]: r % 2 ? 'a' : 'b' }; S.lv = 200; S.f = 45; S.mx = 45;
     const e = blank(); for (const l of G.GSL) { e[l] = piece(l, 3, 3); }
     G.setEq(e); S.gs = { wp: g(hk, 20) }; G.GSL.forEach((l, i) => { S.gs[l] = g(act[(r + i) % act.length], 12); e[l].so = [0, 1, 2].map((j) => g(sup[(r + i * 3 + j) % sup.length], 10)); });
     G.recalc(); const st = G.ST(); assert(Number.isFinite(st.A) && st.A > 0 && Number.isFinite(st.D), hk);
@@ -107,10 +107,10 @@ const piece = (s, n, r = 2) => { let it; do it = G.mk(100, r); while (it.s !== s
   const sh = S.sh; S.ks = []; G.clk({ id: 'bMk', dataset: {} });
   assert.strictEqual(S.mk, 0); assert.strictEqual(S.sh - sh, Math.round(200 * (1 + Math.round(S.mkf) / 10))); assert.strictEqual(S.ks[0].lv, Math.round(S.mkf));
   const m = S.mkf; S.f = 30; S.k = 0; for (let i = 0; i < 300 && !S.mk; i++) G.step(1); assert(S.mk && S.mkf >= 29 && m < 21, '重新疊時從新樓層算起'); }
-// 17. 轉生精華：第一次全額；紀錄以內 5 折且依時間（4 小時全給）；破紀錄的部分全額；捷徑起點也不能原地連轉
+// 17. 轉生精華：第一次全額；紀錄以內 5 折且依時間（4 小時全給）；破紀錄的部分 ×2；捷徑起點也不能原地連轉
 { const G = load(), S = G.S, go = (mx, h) => { S.mx = mx; S.best = Math.max(S.best || 0, mx); S.rt = h * 3600; const e = S.ess; assert(G.rebirth()); return S.ess - e; };
-  S.ess = 0; S.mx = 29; assert(!G.rebirth()); assert.strictEqual(go(150, 0), G.ESS(150), '沒有紀錄時全額');
+  S.ess = 0; S.mx = 29; assert(!G.rebirth()); assert.strictEqual(go(150, 0), Math.floor(2 * G.ESS(150)), '沒有紀錄時 ×2');
   assert.strictEqual(go(150, 4), Math.floor(G.ESS(150) / 2)); assert.strictEqual(go(150, 99), Math.floor(G.ESS(150) / 2), '不超過 5 折'); assert.strictEqual(go(150, 2), Math.floor(G.ESS(150) / 4));
-  assert.strictEqual(go(170, 4), Math.floor(G.ESS(170) - G.ESS(150) / 2)); S.tal.st = 10; go(100, 4); assert.strictEqual(S.mx, 50); let e = S.ess; assert(G.rebirth()); assert.strictEqual(S.ess, e, '原地連轉拿 0');
-  const t = S.rt; G.step(10); assert(Math.abs(S.rt - t - 10) < .1); const sv = JSON.parse(JSON.stringify(S)); delete sv.pb; delete sv.rt; sv.mx = 100; const G2 = load({ save: sv }); e = G2.S.ess; assert(G2.rebirth()); assert.strictEqual(G2.S.ess - e, G2.ESS(100), '舊存檔第一次全額'); }
+  assert.strictEqual(go(170, 4), Math.floor(2 * (G.ESS(170) - G.ESS(150)) + G.ESS(150) / 2)); S.tal.st = 10; go(100, 4); assert.strictEqual(S.mx, 50); let e = S.ess; assert(G.rebirth()); assert.strictEqual(S.ess, e, '原地連轉拿 0');
+  const t = S.rt; G.step(10); assert(Math.abs(S.rt - t - 10) < .1); const sv = JSON.parse(JSON.stringify(S)); delete sv.pb; delete sv.rt; sv.mx = 100; const G2 = load({ save: sv }); e = G2.S.ess; assert(G2.rebirth()); assert.strictEqual(G2.S.ess - e, Math.floor(2 * G2.ESS(100)), '舊存檔第一次 ×2'); }
 console.log('寶石測試全部通過');

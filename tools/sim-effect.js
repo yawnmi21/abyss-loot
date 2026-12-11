@@ -1,7 +1,7 @@
 // 新內容強度量測：同一流派「有／沒有」新內容，比較攻擊戰力、實測打王 DPS（第 50 層）與清怪（第 51 層）。
 // 用法：
 //   node tools/sim-effect.js legend <特效鍵> [流派名稱]   例：node tools/sim-effect.js legend ign3 燃燒點燃
-//   node tools/sim-effect.js hero <英雄鍵> [分支 4 碼，0 表示不選] [流派名稱]   例：node tools/sim-effect.js hero ash aa00
+//   node tools/sim-effect.js hero <英雄鍵> [路線 a／b，後面可接等級，例如 a100；0 表示不選] [流派名稱]   例：node tools/sim-effect.js hero ash a60
 //   node tools/sim-effect.js set <套裝鍵> [流派名稱]   （把該套裝 3 件疊到流派上）
 //   node tools/sim-effect.js skill <主動寶石鍵> [流派名稱]   例：node tools/sim-effect.js skill ovf 法杖（Lv12 寶石鑲進空的技能孔）
 //   node tools/sim-effect.js support <輔助寶石鍵> <主動寶石鍵> [流派名稱]   例：node tools/sim-effect.js support chn dash（兩邊都鑲 Lv12 主動寶石，有的那邊頭盔加 Lv10 輔助）
@@ -16,7 +16,7 @@ const BUILDS = require('./builds')(G, IL);
 const want = kind === 'hero' || kind === 'support' ? a4 : a3;
 const bname = Object.keys(BUILDS).find((n) => n.startsWith(want || '均衡基準'));
 if (!bname) { console.log('找不到流派：', want, '\n可用：', Object.keys(BUILDS).join('、')); process.exit(1); }
-const hb = kind === 'hero' ? [...(a3 || '0000')].map((c) => (c === '0' ? null : c)) : [];
+const hb = kind === 'hero' ? a3 || '0' : ''; const hl = +hb.slice(1) || 200; // 等級：測到哪一階
 
 function run(on, F) {
   Object.assign(S, { lv: 85, mx: F, f: F, best: F, k: 0, auto: false, hold: 0, tal: {}, kc: 0, dc: 0, hero: null, hb: {}, fh: 0, mk: 0,
@@ -28,15 +28,15 @@ function run(on, F) {
   if (kind === 'legend' && key === 'ovfU') gem(G.GSL.find((l) => !S.gs[l]), 'ovf', 12); // 盈溢要有溢傷：有／無都鑲
   if (on && kind === 'skill') gem(G.GSL.find((l) => !S.gs[l]), key, 12);
   if (kind === 'support') { S.gs.hm = { id: ++S.uid, k: a3 || 'nova', lv: 12 }; eq.hm.so = [on ? { id: ++S.uid, k: key, lv: 10 } : null]; }
-  if (on && kind === 'hero') { S.hero = key; S.hb = { [key]: hb }; } // 深淵行者以疊滿印記量測（setEq 之後設定）
+  if (on && kind === 'hero') { S.hero = key; S.hb = { [key]: hb[0] }; S.lv = hl; } // 深淵行者以疊滿印記量測（setEq 之後設定）
   if (on && kind === 'set') {
     const st = G.SETS[key]; if (!st) { console.log('沒有這個套裝鍵：', key); process.exit(1); }
-    for (const sl of st.s) { const loc = sl === 'rg' ? 'r1' : sl; if (eq[loc]) eq[loc].set = key; }
+    for (const sl of st.s) { const loc = sl === 'rg' ? 'r1' : sl; if (eq[loc]) eq[loc] = require('./builds').asSet(G, eq[loc], key); }
   }
   const lh = kind === 'legend' && G.UNQ && G.UNQ[key] && G.UNQ[key][2]; // 英雄專屬傳奇：有／無都用該英雄（全 a 分支）量測
-  if (lh) { S.hero = lh; S.hb = { [lh]: ['a', 'a', 'a', 'a'] }; }
+  if (lh) { S.hero = lh; S.hb = { [lh]: 'a' }; S.lv = 200; }
   G.setEq(eq);
-  if (S.hero === 'walk') { S.mk = (S.hb.walk[2] === 'a' ? 30 : 20) + (G.ST().u.walkH ? 10 : 0); G.recalc(); }
+  if (S.hero === 'walk') { S.mk = 20 + (G.ST().u.walkH ? 10 : 0); G.recalc(); }
   const st = G.ST();
   let bd = 0, bt = 0; for (const k in G.DS) delete G.DS[k];
   for (let t = 0; t < MIN * 60; t += 0.05) {
