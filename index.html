@@ -145,7 +145,7 @@ button small{display:block;font:400 12px/1.35 var(--f);opacity:.7;margin-top:1px
 <div class="sheet" id="sh" hidden></div>
 <script>
 {
-const VER='v2.45'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
+const VER='v2.46'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+'%';
 // B 之後每 ×1000 用字母單位 aa、ab…az、ba…（double 上限約 1e308 ＝ cs）；M 以上 3 位有效數字
@@ -851,6 +851,7 @@ function tile(it,loc){const sc=loc?null:best(it),up=sc&&sc.rel>.005;
   return`<button class="it r${it.r}" data-id="${it.id}">${loc?`<em>${LN[loc]}</em>`:''}${it.nw?'<span class="nwd"></span>':''}<span style="flex:1;overflow:hidden"><b>${it.n||bname(it)}${EN_(it)}</b>${loc?`iLv${it.il} · <span class="sc" style="color:${scol(score(it))}">評分 ${score(it)}</span>${it.so&&it.so.length?SOC(it.so,S.gs[loc]):''}${it.pr?'<span class="tag pr">太古</span>':''}${it.cor?`<span class="tag cor">${it.ab?ABW(it)[0]:'腐'}</span>`:''}`:`<span class="sc" style="color:${scol(score(it))}">${score(it)}</span> ${TN[it.s]} iLv${it.il}${it.pr?'<span class="tag pr">太古</span>':''}${it.so&&it.so.length?SOC(it.so,S.gs[it.s]):''}${it.lk?'<span class="tag">鎖</span>':''}${it.cor?`<span class="tag cor">${it.ab?ABW(it)[0]:'腐'}</span>`:''}<br>${up?'<span class="upt">提升</span>':''}${arw('攻',sc.pA)} ${arw('防',sc.pD)}`}</span></button>`}
 // 更新紀錄（更多 → 更新）：[版本, 日期, 內容]，新版本加在最前面
 const CHG=[
+ ['v2.46','2026-12-12',['屬性頁改版，抗性改為列表','達到上限的數值顯示綠色']],
  ['v2.45','2026-12-12',['詞綴說明改寫得更清楚','屬性頁顯示各項上限與實際總計']],
  ['v2.44','2026-12-12',['打造頁改版，混沌石改為淬鍊專用','調整腐化機率、近戰與遠程平衡','修正神聖石會動到封印的詞綴']],
  ['v2.43','2026-12-12',['小幅調整與優化']],
