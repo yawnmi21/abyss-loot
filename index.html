@@ -145,7 +145,7 @@ button small{display:block;font:400 12px/1.35 var(--f);opacity:.7;margin-top:1px
 <div class="sheet" id="sh" hidden></div>
 <script>
 {
-const VER='v2.46'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
+const VER='v2.47'; // 遊戲版本：每次照 SOP 版本排程發布時改這裡（見 ROADMAP「版本紀錄」）
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+'%';
 // B 之後每 ×1000 用字母單位 aa、ab…az、ba…（double 上限約 1e308 ＝ cs）；M 以上 3 位有效數字
@@ -346,6 +346,7 @@ function tpLeft(){return tpMax()-Object.keys(S.tp).length}
 function tpWhy(k){const i=+k.slice(1);return TP(k)?'已點亮':tpN(k[0])<TROW[i]?`還差 ${TROW[i]-tpN(k[0])} 格`:tpLeft()<1?'點數不足':''}
 function tpBuy(k){if(!TREE[k[0]]||!TREE[k[0]][2][+k.slice(1)]||tpWhy(k))return false;S.tp[k]=1;recalc();return true}
 const ESS=d=>d<30?0:Math.floor(5*(d/10)**2.2);
+const PNR=.2;// 腐蝕、秘能吃的樓層懲罰比例
 const PEN=f=>{const n=Math.floor((f-1)/10);return Math.min(120,n<=10?n*8:80+(n-10)*3)},MIX0={ph:.46,fi:.1,co:.1,li:.1,ro:.12,ar:.12};
 const NA=1.4,CR=1.03,EZ=f=>Math.min(1,.45+.055*f),monAtk=f=>4*1.12**(f-1)*NA*CR**(f-1)*EZ(f),monHp=f=>25*1.15**(f-1)*CR**(f-1)*EZ(f);
 const KEY='abyss-loot-v1';
@@ -443,7 +444,7 @@ function stats(eq){const t=Z(),ab=t.ab={};if(Object.keys(OFS).length)eq=Object.f
   const w=eq.wp,aps=Math.min(5,(w?BASES.wp[w.b].aps:1.1)*(1+t.as/100)),dmg=D0*heroDm(t)*1.1**TL('str')*t.tb*(ee>1?1.3:1),cc=Math.min(75,5+t.cc),cm=150+t.cm,skm=sum(k=>gi(k)+t.iat+t.skd)/D0,sm={};for(const k in GCD2){const el=(t.sg[k]&&t.sg[k].el)||FEL[k],x=t.skd+(GCD2[k]?t.isp:t.iat);sm[k]=(el?T0*(1+(gi(el)+x)/100):sum(q=>gi(q)+x))/D0*t.km}
   const mhp=(50+S.lv*12+t.life)*Math.max(.1,1+t.lifep/100)*1.1**TL('vit')*t.hm*(ab.b4?5:1),arm=t.arm*(1+t.armp/100),blk=Math.min(60,t.blk),chill=Math.min(60,t.chill),w6=cc/100*(cm/100-1),wA=t.wm*(TP('w6')?(1+w6*3/4+(cm/100-1)/4)/(1+w6):1)*(TP('w7')?1+1.5/(3*aps+1):1)*(TP('w10')?1.8:1),dps=dmg*wA*aps*(1+t.dbl)*(1+cc/100*(cm/100-1))*(u.exe?1.55:t.exe?1.15:1);
   const h=monAtk(S.mx),hp_=h*(S.mx>=20?1-EMX:1),dr=Math.min(.8,arm/(arm+3*hp_)),dg=Math.min(.6,t.eva/(t.eva+4*h)),reg=1+t.reg+mhp*.005,pen=PEN(S.mx);
-  const rmx=75+Math.min(5,t.rmx),res={ph:dr,fi:Math.min(rmx,t.rf+t.ra-pen)/100,co:Math.min(rmx,t.rc+t.ra-pen)/100,li:Math.min(rmx,t.rl+t.ra-pen)/100,ro:Math.min(rmx,t.rro+t.ra-pen*.4)/100,ar:Math.min(rmx,t.rar+t.ra-pen*.4)/100},dred=Math.min(40,t.dred);
+  const rmx=75+Math.min(5,t.rmx),res={ph:dr,fi:Math.min(rmx,t.rf+t.ra-pen)/100,co:Math.min(rmx,t.rc+t.ra-pen)/100,li:Math.min(rmx,t.rl+t.ra-pen)/100,ro:Math.min(rmx,t.rro+t.ra-pen*PNR)/100,ar:Math.min(rmx,t.rar+t.ra-pen*PNR)/100},dred=Math.min(40,t.dred);
   const ctk=Math.min(40,t.ctk)/100,take=Object.entries(MIX0).reduce((s,[k,w])=>s+w*(1-res[k]),0)*(1-dred/100)*(1-.3*t.fdr/(t.fdr+h))-MIX0.ph*ctk*((1-res.ph)-(3-res.fi-res.co-res.li)/3)*(1-dred/100)*.9;
   // 攻擊戰力 = 實戰單體每秒傷害 × √清怪倍率（以 sim-builds.js 實測打王 DPS 校正；傳奇特效的係數也是實測：點燃不吃攻速、新星每 4 秒（×2，含凍結與範圍）、衝刺每 3 秒、電弧 ×2（連鎖）、火球約每秒 1.2 次）
   const be=(TP('a10')?1.9:1)*(TP('a8')?1.35:1),dot=(1+t.idt/100)*be,pnp=(.05*cv.po+t.psn/1000)*dot,ail=Math.min(4,20/aps)*pnp+.8*(t.rft/100+.2*cv.vo)*t.am*be+t.jdg/1000+.2*cv.ho+Math.min(15,t.tru)/100;
@@ -608,7 +609,7 @@ function dash(){let t=null,bd=-1;for(const e of EN){const d=D(H,e);if(e.hp>0&&d>
 function hurt(atk,e,mx){if(vanT>0)return;mx=mx||(e&&e.mx)||{ph:1};if(R()<Math.min(.6,ST.eva/(ST.eva+4*atk))){fx({k:'txt',x:H.x,y:H.y-16,s:'閃避',c:'#9fd3ff',d:500});if(ST.evd){evB=3;if(VX())fx({k:'gh',x:H.x,y:H.y,d:260})}return}
   if(ST.sdg&&!(mx.ph>=.5)&&R()*100<Math.min(40,ST.sdg)){fx({k:'txt',x:H.x,y:H.y-16,s:'閃避法術',c:'#c9a8ff',d:500});return}
   if(R()*100<ST.blk){fx({k:'txt',x:H.x,y:H.y-16,s:'格擋',c:'#ffe08a',d:500});thorns(e,1.5);return}
-  const pen=PEN(S.f)+(S.run&&S.run.m.pen?20:0);let tk=0;const rs=k=>Math.min(ST.rmx,(ELG[k]==='el'?ST[{fi:'rf',co:'rc',li:'rl'}[k]]-pen:ST[ELG[k]==='ro'?'rro':'rar']-pen*.4)+ST.ra)/100,ct=Math.min(40,ST.ctk)/100;// 腐蝕、秘能抗性受四成樓層懲罰
+  const pen=PEN(S.f)+(S.run&&S.run.m.pen?20:0);let tk=0;const rs=k=>Math.min(ST.rmx,(ELG[k]==='el'?ST[{fi:'rf',co:'rc',li:'rl'}[k]]-pen:ST[ELG[k]==='ro'?'rro':'rar']-pen*PNR)+ST.ra)/100,ct=Math.min(40,ST.ctk)/100;// 腐蝕、秘能抗性受四成樓層懲罰
   for(const k in mx){let a=atk*mx[k];if(k==='ph'){if(ct){for(const q of['fi','co','li'])tk+=a*ct/3*(1-rs(q));a*=1-ct}tk+=a*(1-Math.min(.8,ST.arm/(ST.arm+3*a)))}else tk+=a*(1-rs(k))}
   tk*=1-ST.dred/100;if(ST.rng<RGF&&!(e&&e.pj))tk*=1-MLR;if(ST.fdr)tk-=Math.min(ST.fdr,tk*.3);if(e&&e.wt>0)tk*=1-e.wv;if(PA.li>0||PA.ho>0)tk*=1.15;if(S.hero)tk=heroTake(tk,e);if(ST.ab.b3)tk*=2;if(TP('d6')&&!(mx.ph>=.5))tk*=1-.2*ST.dr;if(TP('d7')&&S.hp<ST.mhp*.35)tk*=.8;if(WHL&&tk>(ST.mhp+ST.es)*.2)WHL=ST.tf.m?WHL>>1:0;if(CD(4))tk*=.65;if(TP('d8')&&++rvN>=10){rvN=0;quake()}esD=2;const tk0=tk;if(TP('d10')){stg+=tk*.75;stgR=stg/5;tk*=.25}thorns(e,1);if(e&&S.run&&S.run.m.bl&&e.hp>0)e.hp=Math.min(e.max,e.hp+e.max*(e.b?.03:.1));
   if(S.es>0){const a=Math.min(S.es,tk);S.es-=a;if(a>=.5)dn(H.x,H.y-18,a,'nova');tk-=a}tk=heroSoak(tk);S.hp-=tk;if(tk>=.5&&!OFF&&S.dn!==false)fx({k:'dn',x:H.x+(R()*10-5),y:H.y-14,s:'-'+fmt(tk),c:'#ff5a5a',sz:14,d:700});
@@ -851,6 +852,7 @@ function tile(it,loc){const sc=loc?null:best(it),up=sc&&sc.rel>.005;
   return`<button class="it r${it.r}" data-id="${it.id}">${loc?`<em>${LN[loc]}</em>`:''}${it.nw?'<span class="nwd"></span>':''}<span style="flex:1;overflow:hidden"><b>${it.n||bname(it)}${EN_(it)}</b>${loc?`iLv${it.il} · <span class="sc" style="color:${scol(score(it))}">評分 ${score(it)}</span>${it.so&&it.so.length?SOC(it.so,S.gs[loc]):''}${it.pr?'<span class="tag pr">太古</span>':''}${it.cor?`<span class="tag cor">${it.ab?ABW(it)[0]:'腐'}</span>`:''}`:`<span class="sc" style="color:${scol(score(it))}">${score(it)}</span> ${TN[it.s]} iLv${it.il}${it.pr?'<span class="tag pr">太古</span>':''}${it.so&&it.so.length?SOC(it.so,S.gs[it.s]):''}${it.lk?'<span class="tag">鎖</span>':''}${it.cor?`<span class="tag cor">${it.ab?ABW(it)[0]:'腐'}</span>`:''}<br>${up?'<span class="upt">提升</span>':''}${arw('攻',sc.pA)} ${arw('防',sc.pD)}`}</span></button>`}
 // 更新紀錄（更多 → 更新）：[版本, 日期, 內容]，新版本加在最前面
 const CHG=[
+ ['v2.47','2026-12-12',['腐蝕、秘能抗性改版','太古裝備可以淬鍊崇高石加上的詞綴','詞綴說明統一寫法']],
  ['v2.46','2026-12-12',['屬性頁改版，抗性改為列表','達到上限的數值顯示綠色']],
  ['v2.45','2026-12-12',['詞綴說明改寫得更清楚','屬性頁顯示各項上限與實際總計']],
  ['v2.44','2026-12-12',['打造頁改版，混沌石改為淬鍊專用','調整腐化機率、近戰與遠程平衡','修正神聖石會動到封印的詞綴']],
@@ -951,7 +953,7 @@ function render0(){dirty=false;
     ['tree','天賦','點數、封號',`最深每 20 層獲得 1 點，首次擊敗每位世界王獲得 3 點。在同一條路投入點數，可解鎖更深的天賦；大節點需先點亮 8 格。每次轉生可免費重置 1 次。<br><b>封號</b>：點亮一條路的全部 12 格即可獲得，並強化該路的大節點。第 1～5 個封號依序使傷害 +10%、+20%、+30%、+40%、+50%，每個另使生命 +10%，彼此相乘。`],
     ['reb','轉生與精華','什麼時候轉生、精華怎麼算',`第 30 層起可以轉生，越深精華越多（第 50 層約 ${fmt(ESS(50))}、第 100 層約 ${fmt(ESS(100))}）。未突破歷史最深的樓層，精華 −50%，且依這輪時間累積，4 小時達到上限；突破的樓層，精華 ×2。樓層和等級歸零，裝備、背包、通貨、碎片、強化全部保留。精華用來強化；深淵之力、深淵之軀沒有上限。`],
     ['mon','怪物與守衛','怪物、精英、怪群、守衛技能',Object.values(MT).map(m=>`<b>${m.n}</b>（第 ${m.f} 層起）：${m.d}`).join('<br>')+'<br><b>精英</b>：金框，3 倍血量，帶隨機元素傷害，必掉魔法以上。<br><b>怪群</b>：第 10 層起偶爾出現，24 隻弱怪湧進來，打完給通貨和碎片。<br><br>守衛（每 10 層輪替）：<br>'+BOSSK.map(b=>`<b>${b[0]}</b>：${b[1]}`).join('<br>')],
-    ['dmg','傷害與抗性','8 種屬性、異常、抗性與穿透',`<b>屬性</b>：${EK.map(k=>`<b style="color:${ELC[k]}">${EL[k]}</b>`).join('、')}。分四系：物理；元素（火、冰、電）；腐蝕（毒、暗）；秘能（虛、聖）。<br><b>異常</b>：物理流血、火焰點燃、冰冷凍結、閃電感電、毒素中毒、暗影凋零、虛空裂痕、神聖審判。該屬性在你傷害裡占越多，效果越強（流血只看詞綴）。<br><b>樓層</b>：每層有兩種弱點（傷害 +12%）和兩種抗性（−20%），顯示於戰場右上。第 20 層起，敵人的傷害有 45% 為該層屬性，標示為「攻」。<br><b>穿透</b>：敵人平常有 15% 抗性，穿透可以把它打掉，最多打到 0。轉換和穿透每件裝備各最多一條。<br><b>真傷</b>：額外傷害，不管抗性，全身最多 15%。<br><b>你的抗性</b>：上限 75%，有「抗性上限」可到 80%。火、冰、電每 10 層 −8%，第 101 層後每 10 層 −3%，最多 −120%（現在 −${PEN(S.f)}%）；腐蝕、秘能為四成（現在 −${Math.round(PEN(S.f)*.4)}%）。<br><b>精英、守衛</b>打中你可能帶異常：著火、中毒會扣血，凍僵變慢，感電、灼目多受 15% 傷害，衰弱、侵蝕讓回復減半。`],
+    ['dmg','傷害與抗性','8 種屬性、異常、抗性與穿透',`<b>屬性</b>：${EK.map(k=>`<b style="color:${ELC[k]}">${EL[k]}</b>`).join('、')}。分四系：物理；元素（火、冰、電）；腐蝕（毒、暗）；秘能（虛、聖）。<br><b>異常</b>：物理流血、火焰點燃、冰冷凍結、閃電感電、毒素中毒、暗影凋零、虛空裂痕、神聖審判。該屬性在你傷害裡占越多，效果越強（流血只看詞綴）。<br><b>樓層</b>：每層有兩種弱點（傷害 +12%）和兩種抗性（−20%），顯示於戰場右上。第 20 層起，敵人的傷害有 45% 為該層屬性，標示為「攻」。<br><b>穿透</b>：敵人平常有 15% 抗性，穿透可以把它打掉，最多打到 0。轉換和穿透每件裝備各最多一條。<br><b>真傷</b>：額外傷害，不管抗性，全身最多 15%。<br><b>你的抗性</b>：上限 75%，有「抗性上限」可到 80%。火、冰、電每 10 層 −8%，第 101 層後每 10 層 −3%，最多 −120%（現在 −${PEN(S.f)}%）；腐蝕、秘能為${PNR*10} 成（現在 −${Math.round(PEN(S.f)*PNR)}%）。<br><b>精英、守衛</b>打中你可能帶異常：著火、中毒會扣血，凍僵變慢，感電、灼目多受 15% 傷害，衰弱、侵蝕讓回復減半。`],
     ['af','詞綴規則','前後綴數量、階級 T5～T0、太古','每件最多 3 前綴＋3 後綴（魔法各 1）。能出哪些詞綴看底材，「更多 → 底材」查得到。階級 T5～T1 依物品等級 1／10／25／45／70 解鎖，T0 要物品等級 100 而且很稀有。第 100 層起，少數稀有以上的掉落是<b style="color:#ff6482">太古</b>：掉落的太古，基底和所有詞綴都是上限值；自己打造出來的可以用神聖石重骰數值。太古不能用精髓；崇高石加上的詞綴可以淬鍊。'],
     ['etc','其他','死亡、離線、存檔','死亡會退 3 層並整備 60 秒。離線或切到背景最多結算 4 小時（「長眠」天賦可延長）。進度存在這台裝置的瀏覽器裡，記得到「設定」匯出備份。']];
     h=T.map(([k,n,d,x])=>acB('hlp',k,n,d,x,hlp===k)).join('')}
@@ -981,7 +983,7 @@ function charHtml(){const pen=PEN(S.mx);
     ${A.length?`<table class="cg" style="margin-top:8px">${A.map(x=>`<tr><td style="white-space:nowrap;width:5.5em"><i class="eld" style="background:${ELC[x[0]]}"></i>${x[2]}</td><td class="dim" style="text-align:left;font-size:14px">${x[3]}</td></tr>`).join('')}</table>`:''}${pn.length||ST.tru?`<p class="dim" style="margin:8px 0 0;font-size:13px">${[pn.length?'穿透：'+pn.join('、'):'',ST.tru?'真傷 '+CV(ST.tru,15,P(ST.tru))+`（${CAPS(15)}）`:''].filter(Boolean).join('　')}</p>`:''}</div>`})()}
   <div class="cols">${grp('攻擊',[['單體 DPS',fmt(ST.dps)],['每擊傷害',fmt(ST.dmg)],['攻擊速度',ST.aps.toFixed(2)+' 次/秒'],['暴擊率',R0(ST.cc)+'%','暴擊傷害 ×'+(ST.cm/100).toFixed(2)],['攻擊範圍','+'+R0(ST.area)+'%'],['技能傷害','+'+R0(ST.skd)+'%'],...(ST.cdr?[['技能冷卻',CV(ST.cdr,30,'−'+R0(ST.cdr)+'%'),CAPS(30)]]:[])])}
   ${grp('防禦',[['生命',fmt(ST.mhp)],['能量護盾',fmt(ST.es)],['物理減傷',CV(ST.dr0,.8,pct(ST.dr0)),CAPS(80)],['閃避',CV(ST.dg0,.6,pct(ST.dg0)),CAPS(60)],['格擋',CV(ST.blk0,60,R0(ST.blk0)+'%'),CAPS(60)],['傷害減免',CV(ST.dred0,40,R0(ST.dred0)+'%'),CAPS(40)],...[['sdg','法術閃避',40],['ail','異常縮短',80],['ctk','承受轉換',40]].filter(x=>ST[x[0]]).map(([k,n,c])=>[n,CV(ST[k],c,R0(ST[k])+'%'),CAPS(c)]),...(ST.fdr?[['固定減傷',fmt(ST.fdr)+' 點','每擊最多減 30%']]:[])])}</div>
-  ${grp(`抗性<small>第 ${S.mx} 層火、冰、電 −${pen}%，腐蝕、秘能 −${Math.round(pen*.4)}%</small>`,[['火焰','fi',ST.rf-pen],['冰冷','co',ST.rc-pen],['閃電','li',ST.rl-pen],['腐蝕','ro',ST.rro-pen*.4],['秘能','ar',ST.rar-pen*.4]].map(([n,k,v])=>[n,R0(v+ST.ra)<0?`<b class="red">${R0(v+ST.ra)}%</b>`:CV(v+ST.ra,ST.rmx,R0(v+ST.ra)+'%'),CAPS(ST.rmx)]))}
+  ${grp(`抗性<small>第 ${S.mx} 層火、冰、電 −${pen}%，腐蝕、秘能 −${Math.round(pen*PNR)}%</small>`,[['火焰','fi',ST.rf-pen],['冰冷','co',ST.rc-pen],['閃電','li',ST.rl-pen],['腐蝕','ro',ST.rro-pen*PNR],['秘能','ar',ST.rar-pen*PNR]].map(([n,k,v])=>[n,R0(v+ST.ra)<0?`<b class="red">${R0(v+ST.ra)}%</b>`:CV(v+ST.ra,ST.rmx,R0(v+ST.ra)+'%'),CAPS(ST.rmx)]))}
   <div class="cols">${grp('續航與其他',[['每秒回復',fmt(ST.reg)],['擊中回復',fmt(ST.loh)],['移動速度','+'+R0(ST.ms)+'%'],['物品稀有度','+'+R0(ST.mf)+'%'],['掉落倍率','×'+ST.drop.toFixed(2)]])}
   ${grp('精華強化',[['傷害','×'+XM(TL('str'))],['生命與護盾','×'+XM(TL('vit'))],['經驗','+'+TL('xp')*20+'%'],['全部抗性','+'+TL('res')*3+'%'],['深淵精華',fmt(S.ess)]])}</div>`}
 function setBlock(k,sc){const s=SETS[k],c=sc[k]||0;return`<div class="set"><h4>${s.n}（${c}/3）</h4><p>${s.s.map(x=>TN[x]).join('、')}</p>${s.b.map((b,i)=>`<p class="${c>=i+2?'ok':''}">${i+2} 件：${b[0]}</p>`).join('')}</div>`}
