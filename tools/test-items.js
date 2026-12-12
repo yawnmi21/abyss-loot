@@ -98,6 +98,10 @@ console.log('通過：名稱 2000 件、精髓 2 項、T0 出現', t0, '條、�
   assert(G.seal(it, 1)); assert(!G.craft(it, 'dv') && S.c.dv === 1, '全封印不該消耗');
   it.pr = 1; S.inv = [it]; G.setSel(it.id); G.setTp(0); G.act('sl'); assert(!it.a[0].sl, '太古要能解封'); G.sheet(); S.inv = []; G.setSel(null); }
 console.log('太古神聖石 OK');
+// 太古上崇高石加的詞綴（非 T0）要能淬鍊，介面也要有按鈕
+{ let it; do it = G.mk(120, 2); while (it.a.filter((x) => !G.AFK[x.k][5]).length < 4); it.pr = 1; it.a = it.a.filter((x) => !G.AFK[x.k][5]).slice(0, 4); it.a.forEach((x) => { x.t = 0; }); it.a[3].t = 3;
+  assert(G.canTp(it, it.a[3]) && !G.canTp(it, it.a[0]), '太古非 T0 詞綴可淬鍊、T0 不行');
+  S.inv = [it]; G.setSel(it.id); G.sheet(); G.setMk("x"); G.setTp(3); G.act('lk'); G.act('lk'); assert(/data-act="tp"/.test(G.elements.sh.innerHTML), '太古淬鍊按鈕'); S.inv = []; G.setSel(null); }
 // 選中的詞綴是 T0 或沒有階級（舊詞綴）時，裝備詳情要畫得出來（曾拋錯，看起來像自動打造沒反應）
 for (const t of [0, undefined, 3]) { const it = G.mk(110, 2); it.a[0].t = t; S.inv = [it]; G.setSel(it.id); G.setTp(0); G.sheet(); G.setMk('x'); G.act('lk'); assert(/data-act="sl"/.test(G.elements.sh.innerHTML)); S.inv = []; G.setSel(null); }
 // 打造列：各稀有度、每顆通貨都畫得出來
