@@ -1137,7 +1137,7 @@ function act(a){const[it,loc]=find(sel);if(!it||S.wh.includes(it)&&!['wo','lk','
   else if(a==='crp'){if(!armCor)armCor=true;else{armCor=false;if(!it.cor&&it.r>=1&&S.bl[bKg]>0){S.bl[bKg]--;const m=corrupt(it,bKg);corMsg='腐化：'+m;log(`${iname(it)} ${corMsg}`,it._gone?'red':m==='沒有變化'?'dim':'grn');
     if(it._gone){if(it.pr&&it.r===3)S.sx.dust=1;unSo(it);if(loc)S.eq[loc]=null;else S.inv=S.inv.filter(i=>i!==it);recalc();render();return brk(it)}if(it.ab||it.a.some(x=>x.xl)){abF=Date.now()+1200;abX=!it.ab};if(loc)recalc()}}}
   else if(a==='sl'){if(seal(it,tpI))corMsg=(AFS[it.a[tpI].k]||'')+(it.a[tpI].sl?' 已封印':' 已解封')}
-  else if(a==='tp'){const r=temper(it,tpI);if(r!=null){{const x=it.a[tpI],n=AFS[x.k]||'';corMsg=r>0?`升階成功：${n} 升到 T${x.t}${it.pr&&it.a.filter(y=>!y.cr&&!AFK[y.k][5]).every(y=>y.t===0)?'，打造出太古！':''}`:r<0?`掉階了：${n} 掉回 T${x.t}`:'沒升上去'};if(loc)recalc()}}
+  else if(a==='tp'){const p0=it.pr,r=temper(it,tpI);if(r!=null){{const x=it.a[tpI],n=AFS[x.k]||'';corMsg=r>0?`升階成功：${n} 升到 T${x.t}${!p0&&it.pr?'，打造出太古！':''}`:r<0?`掉階了：${n} 掉回 T${x.t}`:'沒升上去'};if(loc)recalc()}}
   else if(a==='aco'){const x=it.a[tpI];if(x&&S.ac.t>=x.t){S.ac.t=x.t-1;acO=true}else acO=!acO}
   else if(a==='atp')return acStart(it)
   else if(a==='unb'){it.a=it.a.filter(x=>!x.cr);corMsg='已移除工藝詞綴';if(loc)recalc()}
