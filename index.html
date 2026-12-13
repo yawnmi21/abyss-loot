@@ -352,7 +352,7 @@ const NA=1.4,CR=1.03,EZ=f=>Math.min(1,.45+.055*f),monAtk=f=>4*1.12**(f-1)*NA*CR*
 const KEY='abyss-loot-v1';
 
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-let hopC=0,hopT=0,hopX=0,hopY=0,tpP='w',tpS='w0',armTp=false,loV=-1,CTX=null,dTb='mk',cSel='ch',armSell='',AC=null,bKg=-1,armCor=false,abF=0,abX=false,cpO=false,cpL='',cxT='u',cxG='',armSv=false,armAll=false,verS=VER,fkG=-1,bsS='wp',bsB=-1,cxSel='',hlp='',sub={inv:'inv',shop:'cur',char:'eq',abyss:'key',more:'codex'},armReb=false,aeT=0,OFF=null,tab='char',sel=null,swp=0,whP=0,armReset=false,armImp=false,armExt=false,impK='',craftK='',tpI=0,mkS='',acO=false,nC=0,hz=false,corMsg='',HX=newHX(),shM=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0,preT=0,preL=0,ovN=0,mT=0,aT=0,gSel=0,gBack=0,PK={};
+let hopC=0,hopT=0,hopX=0,hopY=0,tpP='w',tpS='w0',armTp=false,loV=-1,CTX=null,dTb='mk',cSel='ch',armSell='',AC=null,bKg=-1,armCor=false,abF=0,abX=false,eatO=false,cpO=false,cpL='',cxT='u',cxG='',armSv=false,armAll=false,verS=VER,fkG=-1,bsS='wp',bsB=-1,cxSel='',hlp='',sub={inv:'inv',shop:'cur',char:'eq',abyss:'key',more:'codex'},armReb=false,aeT=0,OFF=null,tab='char',sel=null,swp=0,whP=0,armReset=false,armImp=false,armExt=false,impK='',craftK='',tpI=0,mkS='',acO=false,nC=0,hz=false,corMsg='',HX=newHX(),shM=0,saveTxt='',saveMsg='',LOCK=false,ST=null,pT=0,dead=0,dirty=true,cd=0,esD=0,EN=[],PR=[],DZ=[],FX=[],H={x:180,y:120,r:9},FW=360,FH=240,spT=0,nT=0,dT=0,oA=0,preT=0,preL=0,ovN=0,mT=0,aT=0,gSel=0,gBack=0,PK={};
 const SHG={hit:1,tur:1,tw:1,pre:1}; // 盾衛擋得住的傷害來源
 const roll=(a,il,m)=>{const av=TB.filter(t=>il>=t[0]);let u=R()*av.reduce((s,t)=>s+t[3],0),i=0;for(;i<av.length-1;i++){u-=av[i][3];if(u<=0)break}
   const L=LV(a[0],il);return{k:a[0],v:a[5]?a[2](il):GLV(a,5-i)??Math.max(1,Math.round(a[2](L)*(av[i][1]+R()*(av[i][2]-av[i][1]))*m)),t:5-i}};
@@ -977,7 +977,7 @@ function charHtml(){const pen=PEN(S.mx);
     for(const k of UK)if(ST.u[k])rows.push(['傳奇・'+UNQ[k][0],UNQ[k][1]]);
     const abD={};for(const it of Object.values(S.eq))if(it&&it.ab&&ST.ab[it.ab]&&!abD[it.ab]){abD[it.ab]=1;const[n,d]=ABW(it);let x='';
       if(it.ab==='a0'&&EAT.length){const sm={};for(const{it:e}of EAT)for(const y of[...(e.imp||[]),...(e.a||[])])if(y.k!=='mf'&&TX[y.k])sm[y.k]=(sm[y.k]||0)+y.v;
-        x=`<br>吞食 ${EAT.length}／10 件，最短剩 ${Math.ceil(Math.min(...EAT.map(e=>e.t)))} 秒<span style="display:block;margin-top:4px;font-size:13px;line-height:1.5">${Object.entries(sm).map(([k,v])=>TX[k].replace('{v}',v>=1e4?fmt(v):R0(v))).join('<br>')}</span>`}
+        x=`<br>吞食 ${EAT.length}／10 件，最短剩 ${Math.ceil(Math.min(...EAT.map(e=>e.t)))} 秒<button data-eato="1" aria-expanded="${eatO}" style="display:flex;width:100%;justify-content:space-between;align-items:center;min-height:44px;padding:0;background:none;text-align:left;color:inherit"><span>借到 ${Object.keys(sm).length} 條屬性</span><span style="color:var(--em)">${eatO?'收合':'展開'}</span></button>${eatO?`<span style="display:block;font-size:13px;line-height:1.5">${Object.entries(sm).map(([k,v])=>TX[k].replace('{v}',v>=1e4?fmt(v):R0(v))).join('<br>')}</span>`:''}`}
       if(it.ab==='b2')x=Object.entries(OFS).map(([i,t])=>{const o=Object.values(S.eq).find(y=>y&&y.id===+i);return o?`<br>${iname(o)} 失效，剩 ${Math.ceil(t)} 秒`:''}).join('');
       rows.push(['深淵・'+n,d+x])}
     return rows.length?`<div class="box"><h3>啟用中</h3><table class="cg">${rows.map(r=>`<tr><td style="white-space:nowrap;vertical-align:top">${r[0]}</td><td class="dim" style="text-align:left">${r[1]}</td></tr>`).join('')}</table></div>`:''})()}
@@ -1214,6 +1214,7 @@ function clk(b){
   else if(b.dataset.cg){cxG=cxG===b.dataset.cg?'':b.dataset.cg;render()}
   else if(b.dataset.cx){cxSel=cxSel===b.dataset.cx?'':b.dataset.cx;render()}
   else if(b.dataset.ver){verS=verS===b.dataset.ver?'':b.dataset.ver;render()}
+  else if(b.dataset.eato){eatO=!eatO;render()}
   else if(b.dataset.hlp){hlp=hlp===b.dataset.hlp?'':b.dataset.hlp;render()}
   else if(b.dataset.tpp){tpP=b.dataset.tpp;tpS=tpP+'0';armTp=false;render()}
   else if(b.dataset.tps){tpS=b.dataset.tps;render()}
