@@ -975,6 +975,11 @@ function charHtml(){const pen=PEN(S.mx);
   ${(()=>{const sc=setCount(S.eq),rows=[];if(S.hero)rows.push(['英雄',HERO[S.hero].n+(S.hb[S.hero]?'・'+HERO[S.hero][S.hb[S.hero]][0]:'')]);
     for(const k in sc)if(sc[k]>=2)rows.push([SETS[k].n+`（${sc[k]}/3）`,SETS[k].b.filter((b,i)=>sc[k]>=i+2).map(b=>b[0]).join('；')]);
     for(const k of UK)if(ST.u[k])rows.push(['傳奇・'+UNQ[k][0],UNQ[k][1]]);
+    const abD={};for(const it of Object.values(S.eq))if(it&&it.ab&&ST.ab[it.ab]&&!abD[it.ab]){abD[it.ab]=1;const[n,d]=ABW(it);let x='';
+      if(it.ab==='a0'&&EAT.length){const sm={};for(const{it:e}of EAT)for(const y of[...(e.imp||[]),...(e.a||[])])if(y.k!=='mf'&&TX[y.k])sm[y.k]=(sm[y.k]||0)+y.v;
+        x=`<br>吞食 ${EAT.length}／10 件，最短剩 ${Math.ceil(Math.min(...EAT.map(e=>e.t)))} 秒<span style="display:block;margin-top:4px;font-size:13px;line-height:1.5">${Object.entries(sm).map(([k,v])=>TX[k].replace('{v}',v>=1e4?fmt(v):R0(v))).join('<br>')}</span>`}
+      if(it.ab==='b2')x=Object.entries(OFS).map(([i,t])=>{const o=Object.values(S.eq).find(y=>y&&y.id===+i);return o?`<br>${iname(o)} 失效，剩 ${Math.ceil(t)} 秒`:''}).join('');
+      rows.push(['深淵・'+n,d+x])}
     return rows.length?`<div class="box"><h3>啟用中</h3><table class="cg">${rows.map(r=>`<tr><td style="white-space:nowrap;vertical-align:top">${r[0]}</td><td class="dim" style="text-align:left">${r[1]}</td></tr>`).join('')}</table></div>`:''})()}
   ${(()=>{const c=ST.cv,on=EK.filter(k=>c[k]>.005).sort((a,b)=>c[b]-c[a]),P=x=>R0(x)+'%',d=1+ST.idt/100,[w,r]=tres(),
     A=[['ph',ST.bld,'流血',`每秒 ${P(ST.bld*d)} 傷害，5 秒`],['fi',ST.burn,'點燃',`每秒 ${P(ST.burn*d)} 傷害，3 秒`],['co',c.co||ST.frz,'凍結',`${P(20*c.co*ST.ee*(ST.u.frostH?1.5:1)+ST.frz)} 機率，1 秒`],['li',c.li||ST.shk,'感電',`敵人受到的傷害 +${P(25*c.li*ST.ee*(ST.u.shockJ?2:1)+ST.shk)}`],['po',c.po||ST.psn,'中毒',`每層每秒 ${((5*c.po+ST.psn/10)*d).toFixed(1)}%，最多 20 層`],['sh',c.sh||ST.wth,'凋零',`敵人傷害 ${CV(15*c.sh+ST.wth,50,'−'+P(15*c.sh+ST.wth))}，每擊回復 ${(Math.min(50,15*c.sh+ST.wth)/100).toFixed(2)}% 生命<br><small>${CAPS(50)}</small>`],['vo',c.vo||ST.rft,'裂痕',`累積 ${P(20*c.vo+ST.rft)} 傷害，3 秒後引爆`],['ho',c.ho||ST.jdg,'審判',`每 10 擊追加 ${P(200*c.ho+ST.jdg)}`]].filter(x=>x[1]>.005),
